@@ -9,6 +9,50 @@ defined( 'ABSPATH' ) || exit;
 
 get_header( 'shop' );
 
+/**
+ * Ensure we have a product loop even if the main query stayed on the page object.
+ *
+ * @return WP_Query|null
+ */
+$kjs_product_query = null;
+if ( ( is_shop() || is_product_taxonomy() ) && ! have_posts() ) {
+	$args = array(
+		'post_type'           => 'product',
+		'post_status'         => 'publish',
+		'ignore_sticky_posts' => 1,
+		'posts_per_page'      => (int) apply_filters( 'loop_shop_per_page', 12 ),
+		'paged'               => max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) ),
+	);
+	if ( is_product_taxonomy() ) {
+		$term = get_queried_object();
+		if ( $term && ! empty( $term->taxonomy ) ) {
+			$args['tax_query'] = array(
+				array(
+					'taxonomy' => $term->taxonomy,
+					'field'    => 'term_id',
+					'terms'    => (int) $term->term_id,
+				),
+			);
+		}
+	}
+	$kjs_product_query = new WP_Query( $args );
+	if ( $kjs_product_query->have_posts() ) {
+		$GLOBALS['wp_query'] = $kjs_product_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		wc_setup_loop(
+			array(
+				'columns'      => 4,
+				'name'         => 'products',
+				'is_shortcode' => false,
+				'is_paginated' => true,
+				'total'        => (int) $kjs_product_query->found_posts,
+				'total_pages'  => (int) $kjs_product_query->max_num_pages,
+				'per_page'     => (int) $kjs_product_query->get( 'posts_per_page' ),
+				'current_page' => (int) max( 1, $kjs_product_query->get( 'paged' ) ),
+			)
+		);
+	}
+}
+
 ob_start();
 ?>
 <section class="kjs-shop-archive">
@@ -35,9 +79,12 @@ ob_start();
 		<?php
 		do_action( 'woocommerce_before_shop_loop' );
 		woocommerce_product_loop_start();
-		while ( have_posts() ) {
-			the_post();
-			wc_get_template_part( 'content', 'product' );
+		if ( wc_get_loop_prop( 'total' ) || have_posts() ) {
+			while ( have_posts() ) {
+				the_post();
+				do_action( 'woocommerce_shop_loop' );
+				wc_get_template_part( 'content', 'product' );
+			}
 		}
 		woocommerce_product_loop_end();
 		do_action( 'woocommerce_after_shop_loop' );
@@ -48,6 +95,10 @@ ob_start();
 </section>
 <?php
 $archive_html = ob_get_clean();
+
+if ( $kjs_product_query instanceof WP_Query ) {
+	wp_reset_postdata();
+}
 ?>
 
 <div class="kjs-desktop">

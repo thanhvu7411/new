@@ -72,6 +72,10 @@ function kjs_woocommerce_setup(): void {
 	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
 	remove_action( 'woocommerce_after_shop_loop', 'woocommerce_catalog_ordering', 10 );
 
+	// Always show products on the shop page (not category tiles).
+	add_filter( 'pre_option_woocommerce_shop_page_display', static fn() => '' );
+	add_filter( 'pre_option_woocommerce_category_archive_display', static fn() => '' );
+
 	// Custom homepage-style cards own markup/hooks.
 	remove_action( 'woocommerce_before_shop_loop_item', 'woocommerce_template_loop_product_link_open', 10 );
 	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_product_link_close', 5 );
