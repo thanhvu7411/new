@@ -37,7 +37,7 @@
 .kjs-brand-mark {
 	width: 44px;
 	height: 44px;
-	border-radius: 14px;
+	border-radius: 100%;
 	display: grid;
 	place-items: center;
 	font-weight: 800;
