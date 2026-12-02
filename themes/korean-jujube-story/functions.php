@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.0.0' );
+define( 'KJS_THEME_VERSION', '1.0.1' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 
@@ -22,12 +22,15 @@ function kjs_theme_setup(): void {
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
-	add_theme_support( 'custom-logo', array(
-		'height'      => 120,
-		'width'       => 120,
-		'flex-height' => true,
-		'flex-width'  => true,
-	) );
+	add_theme_support(
+		'custom-logo',
+		array(
+			'height'      => 120,
+			'width'       => 120,
+			'flex-height' => true,
+			'flex-width'  => true,
+		)
+	);
 
 	register_nav_menus(
 		array(
@@ -38,7 +41,7 @@ function kjs_theme_setup(): void {
 add_action( 'after_setup_theme', 'kjs_theme_setup' );
 
 /**
- * Front-end assets (Tailwind CDN + Lucide + theme CSS/JS).
+ * Front-end assets — local Tailwind build + vendored Lucide (no unpinned CDNs).
  */
 function kjs_enqueue_assets(): void {
 	$is_home_tpl = is_page_template( 'page-templates/homepage.php' );
@@ -51,9 +54,16 @@ function kjs_enqueue_assets(): void {
 	);
 
 	wp_enqueue_style(
+		'kjs-tailwind',
+		KJS_THEME_URI . '/assets/css/tailwind.css',
+		array(),
+		KJS_THEME_VERSION
+	);
+
+	wp_enqueue_style(
 		'kjs-inline-pc',
 		KJS_THEME_URI . '/assets/css/inline-pc.css',
-		array(),
+		array( 'kjs-tailwind' ),
 		KJS_THEME_VERSION
 	);
 
@@ -64,27 +74,12 @@ function kjs_enqueue_assets(): void {
 		KJS_THEME_VERSION
 	);
 
-	wp_enqueue_script(
-		'tailwindcdn',
-		'https://cdn.tailwindcss.com',
-		array(),
-		null,
-		false
-	);
-
-	wp_enqueue_script(
-		'kjs-tailwind-config',
-		KJS_THEME_URI . '/assets/js/tailwind-config.js',
-		array( 'tailwindcdn' ),
-		KJS_THEME_VERSION,
-		false
-	);
-
+	// Vendored Lucide UMD 0.468.0 (assets/js/lucide.min.js) — not unpkg @latest.
 	wp_enqueue_script(
 		'lucide',
-		'https://unpkg.com/lucide@latest',
+		KJS_THEME_URI . '/assets/js/lucide.min.js',
 		array(),
-		null,
+		'0.468.0',
 		true
 	);
 
