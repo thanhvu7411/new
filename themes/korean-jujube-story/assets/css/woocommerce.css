@@ -162,220 +162,76 @@
 	}
 }
 
+/* Reset Woo list-item chrome so homepage Tailwind card wins */
 .woocommerce ul.products li.product,
 .woocommerce-page ul.products li.product,
-.kjs-pg-card {
+.woocommerce ul.products li.kjs-home-product {
 	width: auto !important;
 	max-width: none !important;
 	margin: 0 !important;
 	float: none !important;
 	padding: 0 !important;
-	list-style: none;
+	list-style: none !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	text-align: left !important;
 }
 
-.kjs-pg-card__inner {
-	height: 100%;
-	background: #fff;
-	border: 1px solid rgba(200, 162, 82, 0.3);
-	border-radius: 1.5rem;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	box-shadow: 0 12px 30px -22px rgba(61, 28, 24, 0.5);
-	transition: box-shadow 0.3s ease, transform 0.3s ease;
+.woocommerce ul.products li.product .onsale {
+	display: none !important;
 }
 
-.kjs-pg-card:hover .kjs-pg-card__inner,
-.group:hover .kjs-pg-card__inner {
-	box-shadow: 0 18px 40px -20px rgba(61, 28, 24, 0.55);
-}
-
-.kjs-pg-card__media {
-	position: relative;
-	display: block;
-	aspect-ratio: 4 / 3;
-	overflow: hidden;
-	background: #faf6f0;
-}
-
-.kjs-pg-card__media img,
-.kjs-pg-card__img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
-	transition: transform 0.5s ease;
-}
-
-.kjs-pg-card:hover .kjs-pg-card__media img,
-.group:hover .kjs-pg-card__media img {
-	transform: scale(1.05);
-}
-
-.kjs-pg-card__badge {
-	position: absolute;
-	top: 0.75rem;
-	left: 0.75rem;
-	background: #7b1e26;
-	color: #fff;
-	font-size: 0.6875rem;
-	font-weight: 600;
-	padding: 0.25rem 0.75rem;
-	border-radius: 999px;
-	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-	z-index: 1;
-}
-
-.kjs-pg-card__tag {
-	position: absolute;
-	right: 0.625rem;
-	bottom: 0.625rem;
-	background: rgba(255, 253, 249, 0.95);
-	backdrop-filter: blur(4px);
-	color: #2e5a36;
-	font-size: 0.625rem;
-	font-weight: 700;
-	padding: 0.25rem 0.625rem;
-	border-radius: 0.5rem;
-	border: 1px solid rgba(46, 90, 54, 0.2);
-	z-index: 1;
-}
-
-.kjs-pg-card__body {
-	padding: 1.25rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
-}
-
-.kjs-pg-card__title {
-	margin: 0;
-	font-family: "Playfair Display", Georgia, serif;
-	font-size: 1.125rem;
-	font-weight: 700;
-	line-height: 1.35;
-	color: #1c1917;
-}
-
-.kjs-pg-card__title a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.kjs-pg-card:hover .kjs-pg-card__title,
-.group:hover .kjs-pg-card__title {
-	color: #7b1e26;
-}
-
-.kjs-pg-card__meta {
-	list-style: none;
-	margin: 0;
-	padding: 0.75rem;
-	display: grid;
-	gap: 0.375rem;
-	font-size: 0.75rem;
-	color: #57534e;
-	background: rgba(250, 246, 240, 0.8);
-	border: 1px solid rgba(200, 162, 82, 0.25);
-	border-radius: 1rem;
-}
-
-.kjs-pg-card__meta li {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	margin: 0 !important;
-	padding: 0 !important;
-	width: auto !important;
-	float: none !important;
-}
-
-.kjs-pg-card__meta span {
-	color: #78716c;
-}
-
-.kjs-pg-card__meta strong {
-	color: #292524;
-	font-weight: 700;
-	text-align: right;
-}
-
-.kjs-pg-card__meta strong.is-forest {
-	color: #2e5a36;
-}
-
-.kjs-pg-card__feature {
-	display: block !important;
-	padding-top: 0.35rem !important;
-	border-top: 1px solid rgba(200, 162, 82, 0.2);
-	font-size: 0.6875rem;
-	line-height: 1.45;
-	color: #44403c;
-}
-
-.kjs-pg-card__feature .label {
-	color: #7b1e26;
-	font-weight: 700;
-	margin-right: 0.25rem;
-}
-
-.kjs-pg-card__footer {
-	padding: 0.25rem 1.25rem 1.25rem;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-}
-
-.kjs-pg-card__price-label {
-	display: block;
-	font-size: 0.6875rem;
-	color: #a8a29e;
-}
-
-.kjs-pg-card__price-value,
-.kjs-pg-card__price-value .amount,
-.kjs-pg-card__price-value .woocommerce-Price-amount {
-	font-family: "Playfair Display", Georgia, serif;
-	font-size: 1.25rem;
-	font-weight: 800;
-	color: #7b1e26;
-	line-height: 1.2;
-}
-
-.kjs-pg-card__cart,
-.woocommerce ul.products li.product .kjs-pg-card__cart {
-	display: inline-flex !important;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0.65rem 1rem !important;
-	border-radius: 0.75rem !important;
+.woocommerce ul.products li.kjs-home-product a.button,
+.woocommerce ul.products li.kjs-home-product a.add_to_cart_button {
+	/* Keep homepage button look; don't let Woo .button styles win */
 	background: #7b1e26 !important;
 	color: #fff !important;
+	border: 0 !important;
+	border-radius: 0.75rem !important;
+	padding: 0.625rem 1rem !important;
 	font-size: 0.75rem !important;
 	font-weight: 600 !important;
 	line-height: 1.2 !important;
-	border: 0 !important;
 	text-decoration: none !important;
-	box-shadow: 0 4px 10px rgba(123, 30, 38, 0.2);
-	transition: background 0.2s ease, transform 0.15s ease;
-	white-space: nowrap;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
 }
 
-.kjs-pg-card__cart:hover,
-.woocommerce ul.products li.product .kjs-pg-card__cart:hover {
+.woocommerce ul.products li.kjs-home-product a.button:hover,
+.woocommerce ul.products li.kjs-home-product a.add_to_cart_button:hover {
 	background: #5e151b !important;
 	color: #fff !important;
 }
 
-.kjs-pg-card__cart:active {
-	transform: scale(0.95);
+.woocommerce ul.products li.kjs-home-product .kjs-home-product__price,
+.woocommerce ul.products li.kjs-home-product .kjs-home-product__price .amount,
+.woocommerce ul.products li.kjs-home-product .kjs-home-product__price del,
+.woocommerce ul.products li.kjs-home-product .kjs-home-product__price ins {
+	background: transparent !important;
+	text-decoration: none;
+	font-family: "Playfair Display", Georgia, serif;
+	font-weight: 800;
+	font-size: 1.25rem;
+	color: #7b1e26;
+	line-height: 1.2;
 }
 
-/* Generic Woo buttons still themed */
-.woocommerce a.button,
+.woocommerce ul.products li.kjs-home-product .kjs-home-product__price del {
+	opacity: 0.55;
+	font-size: 0.85rem;
+	margin-right: 0.35rem;
+}
+
+.woocommerce ul.products li.kjs-home-product ul li {
+	width: auto !important;
+	float: none !important;
+	margin: 0 !important;
+	list-style: none !important;
+}
+
+/* Generic Woo buttons (cart/checkout etc.) */
+.woocommerce a.button:not(.add_to_cart_button):not([class*="rounded-xl"]),
 .woocommerce button.button,
 .woocommerce input.button,
 .woocommerce #respond input#submit {
@@ -386,7 +242,7 @@
 	font-weight: 600 !important;
 }
 
-.woocommerce a.button:hover,
+.woocommerce a.button:not(.add_to_cart_button):not([class*="rounded-xl"]):hover,
 .woocommerce button.button:hover {
 	background: #5e151b !important;
 }
