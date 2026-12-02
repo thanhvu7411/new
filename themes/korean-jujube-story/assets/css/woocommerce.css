@@ -126,6 +126,15 @@
 	box-shadow: 0 6px 14px -8px rgba(123, 30, 38, 0.7);
 }
 
+/* Kill Woo clearfix pseudo-elements that break CSS grid */
+.woocommerce .products ul::after,
+.woocommerce .products ul::before,
+.woocommerce ul.products::after,
+.woocommerce ul.products::before {
+	display: none !important;
+	content: none !important;
+}
+
 /* Product grid — 4 / row on desktop (same as homepage) */
 .woocommerce ul.products,
 .woocommerce-page ul.products {
