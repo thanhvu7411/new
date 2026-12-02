@@ -1,0 +1,13 @@
+
+.kjs-desktop{display:none}
+.kjs-mobile{display:block}
+@media (min-width:1024px){.kjs-desktop{display:block}.kjs-mobile{display:none!important}}
+.kjs-mobile-shell{width:100%;min-height:100vh;position:relative;background:#FAF6F0;display:flex;flex-direction:column}
+.kjs-mobile .no-scrollbar::-webkit-scrollbar{display:none}
+.kjs-mobile .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+.kjs-lamda-form form,.kjs-lamda-form .lamda-form{display:flex;flex-direction:column;gap:.85rem}
+.kjs-lamda-form label{display:block;font-size:12px;font-weight:600;color:#44403c;margin-bottom:4px}
+.kjs-lamda-form input[type=text],.kjs-lamda-form input[type=email],.kjs-lamda-form input[type=tel],.kjs-lamda-form textarea,.kjs-lamda-form select{width:100%;padding:.65rem 1rem;border-radius:.75rem;border:1px solid rgba(200,162,82,.4);background:#fff;font-size:.875rem}
+.kjs-lamda-form input:focus,.kjs-lamda-form textarea:focus{outline:none;border-color:#7B1E26}
+.kjs-lamda-form button[type=submit],.kjs-lamda-form input[type=submit],.kjs-lamda-form .lamda-form-submit{width:100%;padding:.85rem 1rem;border-radius:9999px;background:#7B1E26;color:#fff;font-weight:600;font-size:.875rem;border:0;cursor:pointer}
+.kjs-lamda-form button[type=submit]:hover,.kjs-lamda-form input[type=submit]:hover{background:#5E151B}
