@@ -9,12 +9,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.3.2' );
+define( 'KJS_THEME_VERSION', '1.3.3' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
+define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
 
 require_once KJS_THEME_DIR . '/inc/forms.php';
 require_once KJS_THEME_DIR . '/inc/theme-options.php';
+
+/**
+ * Font Awesome Free (local) — v7 with v5 + v4 class / font-face compatibility.
+ */
+function kjs_enqueue_fontawesome(): void {
+	$base = KJS_THEME_URI . '/assets/vendor/fontawesome/css';
+	$ver  = KJS_FONTAWESOME_VERSION;
+
+	wp_enqueue_style( 'kjs-fontawesome', $base . '/all.min.css', array(), $ver );
+	wp_enqueue_style( 'kjs-fontawesome-v5-font-face', $base . '/v5-font-face.min.css', array( 'kjs-fontawesome' ), $ver );
+	wp_enqueue_style( 'kjs-fontawesome-v4-font-face', $base . '/v4-font-face.min.css', array( 'kjs-fontawesome' ), $ver );
+	wp_enqueue_style( 'kjs-fontawesome-v4-shims', $base . '/v4-shims.min.css', array( 'kjs-fontawesome', 'kjs-fontawesome-v4-font-face' ), $ver );
+}
 
 /**
  * Theme supports.
@@ -37,7 +51,7 @@ function kjs_theme_setup(): void {
 add_action( 'after_setup_theme', 'kjs_theme_setup' );
 
 /**
- * Front-end assets — local Tailwind build + vendored Lucide (no unpinned CDNs).
+ * Front-end assets — local Tailwind build + vendored Lucide + Font Awesome (no unpinned CDNs).
  */
 function kjs_enqueue_assets(): void {
 	wp_enqueue_style(
@@ -46,6 +60,8 @@ function kjs_enqueue_assets(): void {
 		array(),
 		null
 	);
+
+	kjs_enqueue_fontawesome();
 
 	wp_enqueue_style(
 		'kjs-tailwind',

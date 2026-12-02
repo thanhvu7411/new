@@ -245,10 +245,13 @@ function kjs_enqueue_options_assets( string $hook ): void {
 	}
 
 	wp_enqueue_media();
+	if ( function_exists( 'kjs_enqueue_fontawesome' ) ) {
+		kjs_enqueue_fontawesome();
+	}
 	wp_enqueue_style(
 		'kjs-admin-options',
 		KJS_THEME_URI . '/assets/css/admin-options.css',
-		array(),
+		array( 'kjs-fontawesome' ),
 		KJS_THEME_VERSION
 	);
 	wp_enqueue_script(
