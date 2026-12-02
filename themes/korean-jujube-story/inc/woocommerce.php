@@ -58,19 +58,29 @@ function kjs_woocommerce_setup(): void {
 	add_theme_support( 'wc-product-gallery-lightbox' );
 	add_theme_support( 'wc-product-gallery-slider' );
 
-	// Compact catalog.
+	// Catalog: 4 products / row, no default sorting UI.
 	add_filter( 'loop_shop_per_page', static fn() => 12 );
-	add_filter( 'loop_shop_columns', static fn() => 3 );
+	add_filter( 'loop_shop_columns', static fn() => 4 );
 	add_filter( 'woocommerce_product_thumbnails_columns', static fn() => 4 );
 	add_filter( 'woocommerce_output_related_products_args', static function ( $args ) {
-		$args['posts_per_page'] = 3;
-		$args['columns']        = 3;
+		$args['posts_per_page'] = 4;
+		$args['columns']        = 4;
 		return $args;
 	} );
 
-	// Custom card markup owns its own links.
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_catalog_ordering', 30 );
+	remove_action( 'woocommerce_before_shop_loop', 'woocommerce_result_count', 20 );
+	remove_action( 'woocommerce_after_shop_loop', 'woocommerce_catalog_ordering', 10 );
+
+	// Custom homepage-style cards own markup/hooks.
 	remove_action( 'woocommerce_before_shop_loop_item', 'woocommerce_template_loop_product_link_open', 10 );
 	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_product_link_close', 5 );
+	remove_action( 'woocommerce_before_shop_loop_item_title', 'woocommerce_show_product_loop_sale_flash', 10 );
+	remove_action( 'woocommerce_before_shop_loop_item_title', 'woocommerce_template_loop_product_thumbnail', 10 );
+	remove_action( 'woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title', 10 );
+	remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5 );
+	remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_price', 10 );
+	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
 }
 
 /**
@@ -238,24 +248,68 @@ function kjs_render_product_specs_under_title(): void {
 add_action( 'woocommerce_single_product_summary', 'kjs_render_product_specs_under_title', 6 );
 
 /**
- * Compact specs for archive cards.
+ * Category filter pills (homepage-style) for shop / product archives.
  */
-function kjs_render_loop_product_specs(): void {
-	global $product;
-	if ( ! $product instanceof WC_Product ) {
+function kjs_render_shop_category_filter(): void {
+	if ( ! is_shop() && ! is_product_taxonomy() ) {
 		return;
 	}
-	$id     = $product->get_id();
-	$origin = kjs_get_product_meta( $id, '_kjs_origin' );
-	$region = kjs_get_product_meta( $id, '_kjs_region' );
-	$spec   = kjs_get_product_meta( $id, '_kjs_spec' );
-	$bits   = array_filter( array( $origin, $region, $spec ) );
-	if ( ! $bits ) {
+
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => true,
+			'parent'     => 0,
+		)
+	);
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
 		return;
 	}
-	echo '<p class="kjs-loop-specs">' . esc_html( implode( ' · ', $bits ) ) . '</p>';
+
+	$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
+	$current  = 'all';
+	if ( is_product_category() ) {
+		$obj = get_queried_object();
+		if ( $obj && ! empty( $obj->slug ) ) {
+			$current = (string) $obj->slug;
+		}
+	}
+	?>
+	<div class="kjs-shop-filters" id="category-tabs" role="navigation" aria-label="<?php echo esc_attr__( 'Lọc danh mục', 'korean-jujube-story' ); ?>">
+		<a href="<?php echo esc_url( $shop_url ); ?>" class="kjs-cat-btn<?php echo 'all' === $current ? ' is-active' : ''; ?>" data-cat="all">
+			<?php echo esc_html__( 'Tất cả', 'korean-jujube-story' ); ?>
+		</a>
+		<?php foreach ( $terms as $term ) : ?>
+			<?php
+			// Skip uncategorized.
+			if ( 'uncategorized' === $term->slug ) {
+				continue;
+			}
+			?>
+			<a href="<?php echo esc_url( get_term_link( $term ) ); ?>" class="kjs-cat-btn<?php echo $current === $term->slug ? ' is-active' : ''; ?>" data-cat="<?php echo esc_attr( $term->slug ); ?>">
+				<?php echo esc_html( $term->name ); ?>
+			</a>
+		<?php endforeach; ?>
+	</div>
+	<?php
 }
-add_action( 'woocommerce_after_shop_loop_item_title', 'kjs_render_loop_product_specs', 8 );
+
+/**
+ * Badge text for loop cards.
+ */
+function kjs_product_loop_badge( WC_Product $product ): string {
+	if ( $product->is_on_sale() ) {
+		return __( 'Khuyến mãi', 'korean-jujube-story' );
+	}
+	if ( $product->is_featured() ) {
+		return __( 'Nổi bật', 'korean-jujube-story' );
+	}
+	$cats = get_the_terms( $product->get_id(), 'product_cat' );
+	if ( $cats && ! is_wp_error( $cats ) ) {
+		return (string) $cats[0]->name;
+	}
+	return __( 'Nhập khẩu chính ngạch', 'korean-jujube-story' );
+}
 
 /**
  * Normalized cart lines for sidebar panels.

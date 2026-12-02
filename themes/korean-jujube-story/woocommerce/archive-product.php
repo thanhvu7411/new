@@ -1,6 +1,6 @@
 <?php
 /**
- * The Template for displaying product archives (shop / categories).
+ * Product archives — homepage-style heading, category filters, 4-col grid.
  *
  * @package Korean_Jujube_Story
  */
@@ -9,29 +9,44 @@ defined( 'ABSPATH' ) || exit;
 
 get_header( 'shop' );
 
-$heading = woocommerce_page_title( false );
-
 ob_start();
-if ( woocommerce_product_loop() ) {
-	?>
-	<header class="kjs-wc-archive-header">
-		<?php if ( apply_filters( 'woocommerce_show_page_title', true ) ) : ?>
-			<h1 class="kjs-wc-archive-title font-serif"><?php woocommerce_page_title(); ?></h1>
-		<?php endif; ?>
-		<?php do_action( 'woocommerce_archive_description' ); ?>
+?>
+<section class="kjs-shop-archive">
+	<header class="kjs-shop-archive__header">
+		<div class="kjs-shop-archive__intro">
+			<div class="kjs-shop-archive__eyebrow">
+				<span class="kjs-shop-archive__rule"></span>
+				<span><?php echo esc_html__( 'Danh mục chính ngạch', 'korean-jujube-story' ); ?></span>
+			</div>
+			<?php if ( apply_filters( 'woocommerce_show_page_title', true ) ) : ?>
+				<h1 class="kjs-shop-archive__title font-serif"><?php woocommerce_page_title(); ?></h1>
+			<?php endif; ?>
+			<?php do_action( 'woocommerce_archive_description' ); ?>
+			<?php if ( ! term_description() && is_shop() ) : ?>
+				<p class="kjs-shop-archive__desc">
+					<?php echo esc_html__( 'Tập trung chuyên sâu vào dòng Táo đỏ Hàn Quốc Boeun nguyên bản và các bộ quà tặng sức khỏe sang trọng, minh bạch nguồn gốc trên từng bao bì.', 'korean-jujube-story' ); ?>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php kjs_render_shop_category_filter(); ?>
 	</header>
-	<?php
-	do_action( 'woocommerce_before_shop_loop' );
-	woocommerce_product_loop_start();
-	while ( have_posts() ) {
-		the_post();
-		wc_get_template_part( 'content', 'product' );
-	}
-	woocommerce_product_loop_end();
-	do_action( 'woocommerce_after_shop_loop' );
-} else {
-	do_action( 'woocommerce_no_products_found' );
-}
+
+	<?php if ( woocommerce_product_loop() ) : ?>
+		<?php
+		do_action( 'woocommerce_before_shop_loop' );
+		woocommerce_product_loop_start();
+		while ( have_posts() ) {
+			the_post();
+			wc_get_template_part( 'content', 'product' );
+		}
+		woocommerce_product_loop_end();
+		do_action( 'woocommerce_after_shop_loop' );
+		?>
+	<?php else : ?>
+		<?php do_action( 'woocommerce_no_products_found' ); ?>
+	<?php endif; ?>
+</section>
+<?php
 $archive_html = ob_get_clean();
 ?>
 
