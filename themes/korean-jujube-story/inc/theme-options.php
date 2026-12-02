@@ -32,15 +32,68 @@ function kjs_default_options(): array {
 		'float_1_icon'    => 'route',
 		'float_1_url'     => '',
 		'float_2_label'   => 'Sản phẩm',
-		'float_2_icon'    => 'shopping-bag',
+		'float_2_icon'    => 'bag-shopping',
 		'float_2_url'     => '',
 		'float_3_label'   => 'Chứng nhận',
-		'float_3_icon'    => 'shield-check',
+		'float_3_icon'    => 'shield-halved',
 		'float_3_url'     => '',
 		'float_4_label'   => 'Hợp tác B2B',
 		'float_4_icon'    => 'handshake',
 		'float_4_url'     => '',
 	);
+}
+
+/**
+ * Map legacy Lucide names → Font Awesome Free solid.
+ *
+ * @return array<string,string>
+ */
+function kjs_fa_icon_aliases(): array {
+	return array(
+		'home'           => 'house',
+		'shopping-bag'   => 'bag-shopping',
+		'shopping-cart'  => 'cart-shopping',
+		'shield-check'   => 'shield-halved',
+		'check-circle'   => 'circle-check',
+		'check-circle-2' => 'circle-check',
+		'package'        => 'box',
+		'package-check'  => 'box',
+		'phone-call'     => 'phone',
+		'mail'           => 'envelope',
+		'map-pin'        => 'location-dot',
+		'globe'          => 'globe',
+		'info'           => 'circle-info',
+		'x'              => 'xmark',
+		'menu'           => 'bars',
+		'search'         => 'magnifying-glass',
+	);
+}
+
+/**
+ * Normalize an icon slug to Font Awesome Free solid name.
+ */
+function kjs_normalize_fa_icon( string $icon, string $fallback = 'circle' ): string {
+	$icon = strtolower( trim( $icon ) );
+	$icon = preg_replace( '/^(fa[srb]?|fa-solid|fa-regular|fa-brands)\s+/', '', $icon ) ?: '';
+	$icon = preg_replace( '/^fa-/', '', $icon ) ?: '';
+	$icon = preg_replace( '/[^a-z0-9-]/', '', $icon ) ?: '';
+	if ( '' === $icon ) {
+		return $fallback;
+	}
+	$aliases = kjs_fa_icon_aliases();
+	if ( isset( $aliases[ $icon ] ) ) {
+		$icon = $aliases[ $icon ];
+	}
+	return $icon ?: $fallback;
+}
+
+/**
+ * Markup for a Font Awesome solid icon.
+ */
+function kjs_fa_icon_html( string $icon, string $extra_class = '' ): string {
+	$icon  = kjs_normalize_fa_icon( $icon );
+	$class = trim( 'fa-solid fa-' . $icon . ' ' . $extra_class );
+	return '<i class="' . esc_attr( $class ) . '" aria-hidden="true"></i>';
 }
 
 /**
@@ -138,9 +191,7 @@ function kjs_get_float_items(): array {
 		if ( '' === $label ) {
 			continue;
 		}
-		if ( '' === $icon ) {
-			$icon = 'circle';
-		}
+		$icon = kjs_normalize_fa_icon( $icon, 'circle' );
 		if ( '' === $url ) {
 			$url = $defaults[ $i ] ?? home_url( '/' );
 		}
@@ -227,8 +278,8 @@ function kjs_sanitize_options( $input ): array {
 
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : $defaults[ "float_{$i}_label" ];
-		$icon = isset( $input[ "float_{$i}_icon" ] ) ? strtolower( (string) $input[ "float_{$i}_icon" ] ) : $defaults[ "float_{$i}_icon" ];
-		$out[ "float_{$i}_icon" ]  = preg_replace( '/[^a-z0-9-]/', '', $icon ) ?: $defaults[ "float_{$i}_icon" ];
+		$raw_icon                  = isset( $input[ "float_{$i}_icon" ] ) ? (string) $input[ "float_{$i}_icon" ] : $defaults[ "float_{$i}_icon" ];
+		$out[ "float_{$i}_icon" ]  = kjs_normalize_fa_icon( $raw_icon, $defaults[ "float_{$i}_icon" ] );
 		$out[ "float_{$i}_url" ]   = isset( $input[ "float_{$i}_url" ] ) ? esc_url_raw( (string) $input[ "float_{$i}_url" ] ) : '';
 	}
 
@@ -265,12 +316,38 @@ function kjs_enqueue_options_assets( string $hook ): void {
 		'kjs-admin-options',
 		'kjsAdminOptions',
 		array(
-			'justSaved'   => isset( $_GET['settings-updated'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			'chooseLogo'  => __( 'Chọn logo', 'korean-jujube-story' ),
-			'useLogo'     => __( 'Dùng ảnh này', 'korean-jujube-story' ),
-			'removeLabel' => __( 'Xóa logo', 'korean-jujube-story' ),
+			'justSaved'     => isset( $_GET['settings-updated'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			'chooseLogo'    => __( 'Chọn logo', 'korean-jujube-story' ),
+			'useLogo'       => __( 'Dùng ảnh này', 'korean-jujube-story' ),
+			'removeLabel'   => __( 'Xóa logo', 'korean-jujube-story' ),
+			'iconsUrl'      => KJS_THEME_URI . '/assets/vendor/fontawesome/icons-solid.json',
+			'pickIcon'      => __( 'Chọn icon Font Awesome', 'korean-jujube-story' ),
+			'searchIcons'   => __( 'Tìm icon…', 'korean-jujube-story' ),
+			'noIcons'       => __( 'Không tìm thấy icon.', 'korean-jujube-story' ),
+			'clearIcon'     => __( 'Xóa', 'korean-jujube-story' ),
 		)
 	);
+}
+
+/**
+ * Admin float-menu icon picker field.
+ */
+function kjs_admin_fa_icon_field( int $index, string $value ): void {
+	$value = kjs_normalize_fa_icon( $value, 'circle' );
+	$name  = KJS_OPTIONS_KEY . '[float_' . $index . '_icon]';
+	?>
+	<div class="kjs-field kjs-fa-picker" data-kjs-fa-picker>
+		<span class="kjs-label"><?php echo esc_html__( 'Icon (Font Awesome)', 'korean-jujube-story' ); ?></span>
+		<input type="hidden" class="kjs-fa-picker__input" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+		<div class="kjs-fa-picker__row">
+			<button type="button" class="button kjs-fa-picker__trigger" aria-haspopup="dialog">
+				<span class="kjs-fa-picker__preview"><?php echo kjs_fa_icon_html( $value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				<span class="kjs-fa-picker__name"><?php echo esc_html( $value ); ?></span>
+			</button>
+			<button type="button" class="button kjs-fa-picker__clear"><?php echo esc_html__( 'Xóa', 'korean-jujube-story' ); ?></button>
+		</div>
+	</div>
+	<?php
 }
 
 /**
@@ -424,7 +501,7 @@ function kjs_render_options_page(): void {
 								<svg aria-hidden="true"><use href="#i-info"/></svg>
 								<div>
 									<p><strong><?php echo esc_html__( 'Mục 1 — Trang chủ', 'korean-jujube-story' ); ?></strong> — <?php echo esc_html__( 'luôn trỏ về trang chủ, không chỉnh tại đây.', 'korean-jujube-story' ); ?></p>
-									<p><?php echo esc_html__( 'Icon Lucide (vd: route, shopping-bag, shield-check, handshake, package).', 'korean-jujube-story' ); ?></p>
+									<p><?php echo esc_html__( 'Chọn icon từ danh sách Font Awesome Free (solid).', 'korean-jujube-story' ); ?></p>
 								</div>
 							</div>
 
@@ -440,10 +517,7 @@ function kjs_render_options_page(): void {
 											<span class="kjs-label"><?php echo esc_html__( 'Nhãn', 'korean-jujube-story' ); ?></span>
 											<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_label]" value="<?php echo esc_attr( $opts[ "float_{$i}_label" ] ); ?>">
 										</label>
-										<label class="kjs-field">
-											<span class="kjs-label"><?php echo esc_html__( 'Icon', 'korean-jujube-story' ); ?></span>
-											<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_icon]" value="<?php echo esc_attr( $opts[ "float_{$i}_icon" ] ); ?>" placeholder="route">
-										</label>
+										<?php kjs_admin_fa_icon_field( $i, (string) $opts[ "float_{$i}_icon" ] ); ?>
 										<label class="kjs-field">
 											<span class="kjs-label"><?php echo esc_html__( 'Liên kết', 'korean-jujube-story' ); ?></span>
 											<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_url]" value="<?php echo esc_attr( $opts[ "float_{$i}_url" ] ); ?>" placeholder="<?php echo esc_attr( $float_defaults[ $i ] ?? '' ); ?>">
@@ -538,6 +612,21 @@ function kjs_render_options_page(): void {
 			<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="button button-primary button-hero">
 				<?php echo esc_html__( 'Lưu cài đặt', 'korean-jujube-story' ); ?>
 			</button>
+		</div>
+
+		<div id="kjs-fa-modal" class="kjs-fa-modal" hidden>
+			<div class="kjs-fa-modal__backdrop" data-kjs-fa-close></div>
+			<div class="kjs-fa-modal__panel" role="dialog" aria-modal="true" aria-labelledby="kjs-fa-modal-title">
+				<header class="kjs-fa-modal__header">
+					<h3 id="kjs-fa-modal-title"><?php echo esc_html__( 'Chọn icon Font Awesome', 'korean-jujube-story' ); ?></h3>
+					<button type="button" class="button-link kjs-fa-modal__x" data-kjs-fa-close aria-label="<?php echo esc_attr__( 'Đóng', 'korean-jujube-story' ); ?>">&times;</button>
+				</header>
+				<div class="kjs-fa-modal__toolbar">
+					<input type="search" id="kjs-fa-modal-search" class="regular-text" placeholder="<?php echo esc_attr__( 'Tìm icon…', 'korean-jujube-story' ); ?>" autocomplete="off">
+					<span class="kjs-fa-modal__count" id="kjs-fa-modal-count"></span>
+				</div>
+				<div class="kjs-fa-modal__grid" id="kjs-fa-modal-grid" tabindex="0"></div>
+			</div>
 		</div>
 	</div>
 	<?php
@@ -656,17 +745,16 @@ function kjs_render_mobile_float_nav(): void {
 	?>
 	<nav class="kjs-float-nav" aria-label="<?php echo esc_attr__( 'Menu nhanh mobile', 'korean-jujube-story' ); ?>">
 		<a href="<?php echo esc_url( $home ); ?>" class="kjs-float-nav__item<?php echo $is_home ? ' is-active' : ''; ?>">
-			<i data-lucide="home" class="kjs-float-nav__icon"></i>
+			<?php echo kjs_fa_icon_html( 'house', 'kjs-float-nav__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<span class="kjs-float-nav__label"><?php echo esc_html__( 'Trang chủ', 'korean-jujube-story' ); ?></span>
 		</a>
 		<?php foreach ( $items as $item ) : ?>
 			<?php
 			$url    = trailingslashit( $item['url'] );
 			$active = ( ! $is_home && untrailingslashit( $url ) === untrailingslashit( $current ) );
-			$icon   = preg_replace( '/[^a-z0-9-]/', '', strtolower( $item['icon'] ) ) ?: 'circle';
 			?>
 			<a href="<?php echo esc_url( $item['url'] ); ?>" class="kjs-float-nav__item<?php echo $active ? ' is-active' : ''; ?>">
-				<i data-lucide="<?php echo esc_attr( $icon ); ?>" class="kjs-float-nav__icon"></i>
+				<?php echo kjs_fa_icon_html( $item['icon'], 'kjs-float-nav__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<span class="kjs-float-nav__label"><?php echo esc_html( $item['label'] ); ?></span>
 			</a>
 		<?php endforeach; ?>

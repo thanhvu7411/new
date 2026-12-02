@@ -59,7 +59,7 @@
 }
 .kjs-float-nav__item:hover{color:#7B1E26}
 .kjs-float-nav__item.is-active{color:#7B1E26;font-weight:700}
-.kjs-float-nav__icon{width:16px;height:16px;stroke-width:2}
+.kjs-float-nav__icon{width:auto;height:auto;font-size:16px;line-height:1}
 .kjs-float-nav__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kjs-float-nav.is-covered{visibility:hidden;pointer-events:none}
 @media (max-width:1023px){
