@@ -276,7 +276,7 @@ function kjs_render_options_page(): void {
 							</div>
 							<p class="kjs-logo-actions">
 								<button type="button" class="button" id="kjs-logo-upload"><?php echo esc_html__( 'Chọn / đổi logo', 'korean-jujube-story' ); ?></button>
-								<button type="button" class="button-link-delete" id="kjs-logo-remove" <?php disabled( ! $logo_id ); ?>><?php echo esc_html__( 'Xóa logo', 'korean-jujube-story' ); ?></button>
+								<button type="button" class="button kjs-btn-danger" id="kjs-logo-remove" <?php disabled( ! $logo_id ); ?>><?php echo esc_html__( 'Xóa logo', 'korean-jujube-story' ); ?></button>
 							</p>
 						</div>
 

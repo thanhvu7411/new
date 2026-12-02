@@ -275,8 +275,36 @@
 .kjs-logo-actions {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	flex-wrap: wrap;
+	gap: 8px;
 	margin: 0;
+}
+
+.kjs-logo-actions .button {
+	min-height: 32px;
+	line-height: 2.15384615;
+	padding: 0 12px;
+	font-size: 13px;
+}
+
+.kjs-logo-actions .kjs-btn-danger {
+	color: #b32d2e;
+	border-color: #b32d2e;
+	background: #fff;
+}
+
+.kjs-logo-actions .kjs-btn-danger:hover,
+.kjs-logo-actions .kjs-btn-danger:focus {
+	color: #fff;
+	border-color: #b32d2e;
+	background: #b32d2e;
+}
+
+.kjs-logo-actions .kjs-btn-danger:disabled,
+.kjs-logo-actions .kjs-btn-danger[disabled] {
+	color: #a7aaad !important;
+	border-color: #dcdcde !important;
+	background: #f6f7f7 !important;
 }
 
 .kjs-savebar {
