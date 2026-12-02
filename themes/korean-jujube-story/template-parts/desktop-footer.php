@@ -25,11 +25,9 @@ $initials     = kjs_site_initials();
 
                 <div class="lg:col-span-4 space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden">
-                            <?php
-                            $logo = kjs_get_logo_url( 'thumbnail' );
-                            if ( $logo ) :
-                                ?>
+                        <?php $logo = kjs_get_logo_url( 'thumbnail' ); ?>
+                        <div class="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden<?php echo $logo ? '' : ' rounded-full bg-cream-light'; ?>">
+                            <?php if ( $logo ) : ?>
                                 <img src="<?php echo esc_url( $logo ); ?>" alt="" class="kjs-brand-logo-img">
                             <?php else : ?>
                                 <span class="font-serif font-extrabold text-burgundy text-base"><?php echo esc_html( $initials ?: 'KJS' ); ?></span>

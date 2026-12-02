@@ -496,7 +496,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </footer>
 
         </main>
-        <div id="mobile-drawer" class="absolute inset-0 z-40 hidden">
+        <div id="mobile-drawer" class="absolute inset-0 z-50 hidden">
             <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="toggleDrawer(false)"></div>
             <div class="relative w-72 h-full bg-cream-light shadow-2xl border-r border-champagne/40 flex flex-col justify-between p-5">
                 <div>

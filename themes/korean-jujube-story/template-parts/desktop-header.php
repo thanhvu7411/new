@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <div class="flex items-center justify-between h-20">
                 <!-- Logo & Slogan -->
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-3.5 group">
-                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-12 h-12', 'svg_class' => 'w-10 h-10' ) ); ?>
+                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-12 h-12', 'svg_class' => 'w-10 h-10', 'variant' => 'desktop' ) ); ?>
                     <div class="flex flex-col">
                         <span class="font-serif font-extrabold text-lg sm:text-xl tracking-wide text-burgundy leading-none">
                             <?php echo esc_html( kjs_get_option( 'site_name' ) ); ?>

@@ -693,6 +693,9 @@
         function toggleDrawer(open) {
             const drawer = document.getElementById('mobile-drawer');
             drawer.classList.toggle('hidden', !open);
+            document.querySelectorAll('.kjs-float-nav').forEach(function (nav) {
+                nav.classList.toggle('is-covered', !!open);
+            });
         }
 
         function drawerNav(id) {
