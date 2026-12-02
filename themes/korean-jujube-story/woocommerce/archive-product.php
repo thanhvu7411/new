@@ -15,7 +15,16 @@ get_header( 'shop' );
  * @return WP_Query|null
  */
 $kjs_product_query = null;
-if ( ( is_shop() || is_product_taxonomy() ) && ! have_posts() ) {
+$kjs_needs_products = false;
+if ( is_shop() || is_product_taxonomy() ) {
+	if ( ! have_posts() ) {
+		$kjs_needs_products = true;
+	} else {
+		// Shop page can leave the Page object in the main query — force a product loop.
+		$kjs_needs_products = ( 'product' !== get_post_type() );
+	}
+}
+if ( $kjs_needs_products ) {
 	$args = array(
 		'post_type'           => 'product',
 		'post_status'         => 'publish',
