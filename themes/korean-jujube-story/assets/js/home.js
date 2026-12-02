@@ -52,9 +52,7 @@
         ];
 
         // Cart State
-        let cart = [
-            { id: 1, qty: 1 }
-        ];
+        let cart = [];
         let currentCategory = 'all';
         let currentSearch = '';
 
@@ -470,7 +468,7 @@
             }
         ];
 
-        let mobileCart = [{ id: 1, qty: 1 }];
+        let mobileCart = [];
         let mCat = 'all';
         let mSearch = '';
 
@@ -712,6 +710,7 @@
 
         function showMobileToast(msg) {
             const box = document.getElementById('mobile-toast');
+            if (!box) return;
             const el = document.createElement('div');
             el.className = 'bg-burgundy text-white px-3.5 py-2 rounded-full shadow-lg border border-champagne/60 text-[11px] font-medium flex items-center gap-1.5 transition-all';
             el.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 text-champagne-light shrink-0"></i><span>${msg}</span>`;

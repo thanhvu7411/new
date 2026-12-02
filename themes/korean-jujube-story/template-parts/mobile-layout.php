@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 ?>
 <div class="kjs-mobile-shell">
+        <div id="mobile-toast" class="absolute top-20 left-4 right-4 z-50 pointer-events-none flex justify-center"></div>
         <header class="sticky top-0 z-30 bg-cream-light/95 backdrop-blur-md border-b border-champagne/30 px-3.5 h-14 flex items-center justify-between shrink-0">
             <!-- Left: Hamburger Menu Button -->
             <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl flex items-center justify-center text-burgundy hover:bg-burgundy-soft active:scale-95 transition-all" aria-label="Mở menu">
@@ -31,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </button>
                 <button onclick="openSheet('cart-sheet')" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-burgundy hover:bg-burgundy-soft active:scale-95 transition-all" aria-label="Giỏ hàng">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                    <span id="mobile-cart-badge" class="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center shadow-xs">1</span>
+                    <span id="mobile-cart-badge" class="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
                 </button>
             </div>
         </header>
