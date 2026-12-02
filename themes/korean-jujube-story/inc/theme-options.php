@@ -1,8 +1,6 @@
 <?php
 /**
- * Theme options — giao diện tab hiện đại (kiểu lamda-extra).
- *
- * Tab đầu: Thông tin chung + vị trí menu chính / footer.
+ * Theme options — menu cha «Tùy chỉnh» (kiểu lamda-extra).
  *
  * @package Korean_Jujube_Story
  */
@@ -12,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const KJS_OPTIONS_KEY  = 'kjs_theme_options';
-const KJS_OPTIONS_SLUG = 'kjs-theme-options';
+const KJS_OPTIONS_SLUG = 'kjs-tuy-chinh';
 
 /**
  * Default site identity (khớp nội dung HTML gốc).
@@ -97,28 +95,12 @@ function kjs_site_initials( int $max = 3 ): string {
 }
 
 /**
- * Homepage section URL that works from any page.
- *
- * @param string $hash Section id with or without leading #.
- */
-function kjs_section_url( string $hash ): string {
-	$hash = ltrim( $hash, '#' );
-	return home_url( '/#' . $hash );
-}
-
-/**
- * Make hash-only menu links resolve to the homepage when not already there,
- * and optionally attach a close-overlay onclick for mobile/drawer contexts.
+ * Close overlay onclick for mobile/drawer contexts.
  *
  * @param array<string,string> $atts Link attributes.
  * @return array<string,string>
  */
 function kjs_nav_link_attributes( array $atts ): array {
-	if ( ! empty( $atts['href'] ) && isset( $atts['href'][0] ) && '#' === $atts['href'][0] ) {
-		if ( ! is_page_template( 'page-templates/homepage.php' ) ) {
-			$atts['href'] = home_url( '/' ) . $atts['href'];
-		}
-	}
 	$close = isset( $GLOBALS['kjs_nav_close_js'] ) ? (string) $GLOBALS['kjs_nav_close_js'] : '';
 	if ( '' !== $close ) {
 		$atts['onclick'] = $close;
@@ -128,7 +110,7 @@ function kjs_nav_link_attributes( array $atts ): array {
 add_filter( 'nav_menu_link_attributes', 'kjs_nav_link_attributes' );
 
 /**
- * Register menus + options page.
+ * Register menus + top-level «Tùy chỉnh» admin page.
  */
 function kjs_options_bootstrap(): void {
 	register_nav_menus(
@@ -145,15 +127,17 @@ function kjs_options_bootstrap(): void {
 add_action( 'after_setup_theme', 'kjs_options_bootstrap', 20 );
 
 /**
- * Appearance → Giao diện KJS
+ * Top-level admin menu: Tùy chỉnh (under Dashboard).
  */
 function kjs_register_options_page(): void {
-	add_theme_page(
-		__( 'Giao diện KJS', 'korean-jujube-story' ),
-		__( 'Giao diện KJS', 'korean-jujube-story' ),
+	add_menu_page(
+		__( 'Tùy chỉnh', 'korean-jujube-story' ),
+		__( 'Tùy chỉnh', 'korean-jujube-story' ),
 		'edit_theme_options',
 		KJS_OPTIONS_SLUG,
-		'kjs_render_options_page'
+		'kjs_render_options_page',
+		'dashicons-admin-customizer',
+		3
 	);
 }
 
@@ -197,7 +181,7 @@ function kjs_sanitize_options( $input ): array {
 }
 
 function kjs_enqueue_options_assets( string $hook ): void {
-	if ( 'appearance_page_' . KJS_OPTIONS_SLUG !== $hook ) {
+	if ( 'toplevel_page_' . KJS_OPTIONS_SLUG !== $hook ) {
 		return;
 	}
 
@@ -228,32 +212,16 @@ function kjs_enqueue_options_assets( string $hook ): void {
 }
 
 /**
- * Render admin page.
+ * Render admin page — Thông tin chung only.
  */
 function kjs_render_options_page(): void {
 	if ( ! current_user_can( 'edit_theme_options' ) ) {
 		return;
 	}
 
-	$tabs = array(
-		'general' => array(
-			'label' => __( 'Thông tin chung', 'korean-jujube-story' ),
-			'icon'  => 'i-info',
-		),
-		'menus'   => array(
-			'label' => __( 'Menu', 'korean-jujube-story' ),
-			'icon'  => 'i-menu',
-		),
-	);
-
-	$active = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( ! isset( $tabs[ $active ] ) ) {
-		$active = 'general';
-	}
-
-	$form_id = 'kjs-options-form';
-	$opts    = kjs_get_options();
-	$logo_id = absint( $opts['logo_id'] );
+	$form_id  = 'kjs-options-form';
+	$opts     = kjs_get_options();
+	$logo_id  = absint( $opts['logo_id'] );
 	$logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
 	?>
 	<div class="wrap kjs-admin-wrap">
@@ -263,8 +231,8 @@ function kjs_render_options_page(): void {
 				<div class="kjs-brand">
 					<div class="kjs-brand-mark" aria-hidden="true">KJS</div>
 					<div>
-						<h1><?php echo esc_html__( 'Giao diện Korean Jujube Story', 'korean-jujube-story' ); ?></h1>
-						<p><?php echo esc_html__( 'Thông tin website hiển thị trên header và footer.', 'korean-jujube-story' ); ?></p>
+						<h1><?php echo esc_html__( 'Tùy chỉnh', 'korean-jujube-story' ); ?></h1>
+						<p><?php echo esc_html__( 'Thông tin chung hiển thị trên header và footer.', 'korean-jujube-story' ); ?></p>
 					</div>
 				</div>
 				<div class="kjs-hero-meta">
@@ -273,212 +241,134 @@ function kjs_render_options_page(): void {
 				</div>
 			</section>
 
-			<nav class="kjs-tabs" role="tablist" aria-label="<?php echo esc_attr__( 'Thiết lập giao diện', 'korean-jujube-story' ); ?>">
-				<?php foreach ( $tabs as $key => $tab ) : ?>
-					<?php
-					$url = add_query_arg(
-						array(
-							'page' => KJS_OPTIONS_SLUG,
-							'tab'  => $key,
-						),
-						admin_url( 'themes.php' )
-					);
-					$is_active = ( $active === $key );
-					?>
-					<a href="<?php echo esc_url( $url ); ?>" class="kjs-tab<?php echo $is_active ? ' is-active' : ''; ?>" role="tab" aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>">
-						<svg class="kjs-tab-icon" aria-hidden="true"><use href="#<?php echo esc_attr( $tab['icon'] ); ?>"/></svg>
-						<?php echo esc_html( $tab['label'] ); ?>
-					</a>
-				<?php endforeach; ?>
-			</nav>
+			<form id="<?php echo esc_attr( $form_id ); ?>" action="options.php" method="post">
+				<?php settings_fields( 'kjs_theme_options_group' ); ?>
 
-			<?php if ( 'menus' === $active ) : ?>
 				<section class="kjs-card">
 					<header class="kjs-card-header">
-						<div class="kjs-card-icon"><svg aria-hidden="true"><use href="#i-menu"/></svg></div>
+						<div class="kjs-card-icon"><svg aria-hidden="true"><use href="#i-info"/></svg></div>
 						<div>
-							<h2><?php echo esc_html__( 'Vị trí menu', 'korean-jujube-story' ); ?></h2>
-							<p><?php echo esc_html__( 'Gán menu WordPress vào header (chính) và footer.', 'korean-jujube-story' ); ?></p>
+							<h2><?php echo esc_html__( 'Thông tin chung', 'korean-jujube-story' ); ?></h2>
+							<p><?php echo esc_html__( 'Các trường này hiển thị trên header và footer.', 'korean-jujube-story' ); ?></p>
 						</div>
 					</header>
 					<div class="kjs-card-body">
-						<div class="kjs-note">
-							<svg aria-hidden="true"><use href="#i-info"/></svg>
-							<div>
-								<p><?php echo esc_html__( 'Theme đã đăng ký hai vị trí:', 'korean-jujube-story' ); ?></p>
-								<ul>
-									<li><strong><?php echo esc_html__( 'Menu chính (header)', 'korean-jujube-story' ); ?></strong> — <?php echo esc_html__( 'thanh điều hướng desktop / drawer mobile', 'korean-jujube-story' ); ?></li>
-									<li><strong><?php echo esc_html__( 'Menu footer', 'korean-jujube-story' ); ?></strong> — <?php echo esc_html__( 'hàng liên kết dưới chân trang', 'korean-jujube-story' ); ?></li>
-								</ul>
-								<p>
-									<a class="button button-primary" href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>">
-										<?php echo esc_html__( 'Mở Giao diện → Menu', 'korean-jujube-story' ); ?>
-									</a>
-								</p>
-							</div>
-						</div>
-						<?php
-						$locations = get_nav_menu_locations();
-						$menus     = wp_get_nav_menus();
-						?>
 						<div class="kjs-grid-2">
-							<div class="kjs-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Đang gán — Menu chính', 'korean-jujube-story' ); ?></span>
-								<p class="kjs-help"><?php echo esc_html( kjs_menu_location_label( $locations, $menus, 'primary' ) ); ?></p>
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Tên website', 'korean-jujube-story' ); ?></span>
+								<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[site_name]" value="<?php echo esc_attr( $opts['site_name'] ); ?>">
+							</label>
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Slogan ngắn (header)', 'korean-jujube-story' ); ?></span>
+								<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[tagline]" value="<?php echo esc_attr( $opts['tagline'] ); ?>">
+							</label>
+						</div>
+
+						<div class="kjs-field kjs-logo-field">
+							<span class="kjs-label"><?php echo esc_html__( 'Logo', 'korean-jujube-story' ); ?></span>
+							<input type="hidden" id="kjs-logo-id" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_id]" value="<?php echo esc_attr( (string) $logo_id ); ?>">
+							<div class="kjs-logo-preview" id="kjs-logo-preview">
+								<?php if ( $logo_url ) : ?>
+									<img src="<?php echo esc_url( $logo_url ); ?>" alt="">
+								<?php else : ?>
+									<span class="kjs-logo-placeholder"><?php echo esc_html__( 'Chưa chọn logo — header dùng biểu tượng mặc định', 'korean-jujube-story' ); ?></span>
+								<?php endif; ?>
 							</div>
-							<div class="kjs-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Đang gán — Menu footer', 'korean-jujube-story' ); ?></span>
-								<p class="kjs-help"><?php echo esc_html( kjs_menu_location_label( $locations, $menus, 'footer' ) ); ?></p>
-							</div>
+							<p class="kjs-logo-actions">
+								<button type="button" class="button" id="kjs-logo-upload"><?php echo esc_html__( 'Chọn / đổi logo', 'korean-jujube-story' ); ?></button>
+								<button type="button" class="button-link-delete" id="kjs-logo-remove" <?php disabled( ! $logo_id ); ?>><?php echo esc_html__( 'Xóa logo', 'korean-jujube-story' ); ?></button>
+							</p>
+						</div>
+
+						<label class="kjs-field">
+							<span class="kjs-label"><?php echo esc_html__( 'Giới thiệu ngắn', 'korean-jujube-story' ); ?></span>
+							<textarea class="large-text" rows="3" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[intro]"><?php echo esc_textarea( $opts['intro'] ); ?></textarea>
+							<span class="kjs-help"><?php echo esc_html__( 'Đoạn mô tả dưới thương hiệu ở footer.', 'korean-jujube-story' ); ?></span>
+						</label>
+
+						<label class="kjs-field">
+							<span class="kjs-label"><?php echo esc_html__( 'Tên pháp nhân / công ty', 'korean-jujube-story' ); ?></span>
+							<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[company_name]" value="<?php echo esc_attr( $opts['company_name'] ); ?>">
+						</label>
+
+						<div class="kjs-grid-2">
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'MST', 'korean-jujube-story' ); ?></span>
+								<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[tax_id]" value="<?php echo esc_attr( $opts['tax_id'] ); ?>">
+							</label>
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Hotline', 'korean-jujube-story' ); ?></span>
+								<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[hotline]" value="<?php echo esc_attr( $opts['hotline'] ); ?>">
+							</label>
+						</div>
+
+						<label class="kjs-field">
+							<span class="kjs-label"><?php echo esc_html__( 'Địa chỉ', 'korean-jujube-story' ); ?></span>
+							<input type="text" class="large-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[address]" value="<?php echo esc_attr( $opts['address'] ); ?>">
+						</label>
+
+						<div class="kjs-grid-2">
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Email', 'korean-jujube-story' ); ?></span>
+								<input type="email" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[email]" value="<?php echo esc_attr( $opts['email'] ); ?>">
+							</label>
+							<label class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Website', 'korean-jujube-story' ); ?></span>
+								<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[website]" value="<?php echo esc_attr( $opts['website'] ); ?>" placeholder="https://">
+							</label>
 						</div>
 					</div>
 				</section>
-			<?php else : ?>
-				<form id="<?php echo esc_attr( $form_id ); ?>" action="options.php" method="post">
-					<?php settings_fields( 'kjs_theme_options_group' ); ?>
-
-					<section class="kjs-card">
-						<header class="kjs-card-header">
-							<div class="kjs-card-icon"><svg aria-hidden="true"><use href="#i-info"/></svg></div>
-							<div>
-								<h2><?php echo esc_html__( 'Thông tin chung', 'korean-jujube-story' ); ?></h2>
-								<p><?php echo esc_html__( 'Các trường này hiển thị trên header và footer.', 'korean-jujube-story' ); ?></p>
-							</div>
-						</header>
-						<div class="kjs-card-body">
-							<div class="kjs-grid-2">
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'Tên website', 'korean-jujube-story' ); ?></span>
-									<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[site_name]" value="<?php echo esc_attr( $opts['site_name'] ); ?>">
-								</label>
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'Slogan ngắn (header)', 'korean-jujube-story' ); ?></span>
-									<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[tagline]" value="<?php echo esc_attr( $opts['tagline'] ); ?>">
-								</label>
-							</div>
-
-							<div class="kjs-field kjs-logo-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Logo', 'korean-jujube-story' ); ?></span>
-								<input type="hidden" id="kjs-logo-id" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_id]" value="<?php echo esc_attr( (string) $logo_id ); ?>">
-								<div class="kjs-logo-preview" id="kjs-logo-preview">
-									<?php if ( $logo_url ) : ?>
-										<img src="<?php echo esc_url( $logo_url ); ?>" alt="">
-									<?php else : ?>
-										<span class="kjs-logo-placeholder"><?php echo esc_html__( 'Chưa chọn logo — header dùng biểu tượng mặc định', 'korean-jujube-story' ); ?></span>
-									<?php endif; ?>
-								</div>
-								<p class="kjs-logo-actions">
-									<button type="button" class="button" id="kjs-logo-upload"><?php echo esc_html__( 'Chọn / đổi logo', 'korean-jujube-story' ); ?></button>
-									<button type="button" class="button-link-delete" id="kjs-logo-remove" <?php disabled( ! $logo_id ); ?>><?php echo esc_html__( 'Xóa logo', 'korean-jujube-story' ); ?></button>
-								</p>
-							</div>
-
-							<label class="kjs-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Giới thiệu ngắn', 'korean-jujube-story' ); ?></span>
-								<textarea class="large-text" rows="3" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[intro]"><?php echo esc_textarea( $opts['intro'] ); ?></textarea>
-								<span class="kjs-help"><?php echo esc_html__( 'Đoạn mô tả dưới thương hiệu ở footer.', 'korean-jujube-story' ); ?></span>
-							</label>
-
-							<label class="kjs-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Tên pháp nhân / công ty', 'korean-jujube-story' ); ?></span>
-								<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[company_name]" value="<?php echo esc_attr( $opts['company_name'] ); ?>">
-							</label>
-
-							<div class="kjs-grid-2">
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'MST', 'korean-jujube-story' ); ?></span>
-									<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[tax_id]" value="<?php echo esc_attr( $opts['tax_id'] ); ?>">
-								</label>
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'Hotline', 'korean-jujube-story' ); ?></span>
-									<input type="text" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[hotline]" value="<?php echo esc_attr( $opts['hotline'] ); ?>">
-								</label>
-							</div>
-
-							<label class="kjs-field">
-								<span class="kjs-label"><?php echo esc_html__( 'Địa chỉ', 'korean-jujube-story' ); ?></span>
-								<input type="text" class="large-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[address]" value="<?php echo esc_attr( $opts['address'] ); ?>">
-							</label>
-
-							<div class="kjs-grid-2">
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'Email', 'korean-jujube-story' ); ?></span>
-									<input type="email" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[email]" value="<?php echo esc_attr( $opts['email'] ); ?>">
-								</label>
-								<label class="kjs-field">
-									<span class="kjs-label"><?php echo esc_html__( 'Website', 'korean-jujube-story' ); ?></span>
-									<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[website]" value="<?php echo esc_attr( $opts['website'] ); ?>" placeholder="https://">
-								</label>
-							</div>
-						</div>
-					</section>
-				</form>
-			<?php endif; ?>
+			</form>
 		</main>
 
-		<?php if ( 'general' === $active ) : ?>
-			<div class="kjs-savebar">
-				<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="button button-primary button-hero">
-					<?php echo esc_html__( 'Lưu cài đặt', 'korean-jujube-story' ); ?>
-				</button>
-			</div>
-		<?php endif; ?>
+		<div class="kjs-savebar">
+			<button type="submit" form="<?php echo esc_attr( $form_id ); ?>" class="button button-primary button-hero">
+				<?php echo esc_html__( 'Lưu cài đặt', 'korean-jujube-story' ); ?>
+			</button>
+		</div>
 	</div>
 	<?php
-}
-
-/**
- * @param array<string,int> $locations Menu locations.
- * @param WP_Term[]         $menus     Menus.
- */
-function kjs_menu_location_label( array $locations, array $menus, string $location ): string {
-	if ( empty( $locations[ $location ] ) ) {
-		return __( 'Chưa gán menu', 'korean-jujube-story' );
-	}
-	$menu_id = (int) $locations[ $location ];
-	foreach ( $menus as $menu ) {
-		if ( (int) $menu->term_id === $menu_id ) {
-			return $menu->name;
-		}
-	}
-	return __( 'Chưa gán menu', 'korean-jujube-story' );
 }
 
 function kjs_admin_render_svg_sprite(): void {
 	?>
 	<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 		<symbol id="i-info" viewBox="0 0 24 24"><path fill="currentColor" d="M11 10h2v8h-2v-8Zm0-4h2v2h-2V6Zm1-4a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/></symbol>
-		<symbol id="i-menu" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></symbol>
 		<symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="m9.2 16.2-4.4-4.4 1.4-1.4 3 3 8.6-8.6 1.4 1.4-10 10Z"/></symbol>
 	</svg>
 	<?php
 }
 
 /**
- * Primary nav markup. Falls back to homepage section links if no menu.
+ * Fallback nav items: Trang chủ only (menus are independent WP menus → pages).
+ *
+ * @return array<int,array{0:string,1:string,2:bool}>
+ */
+function kjs_fallback_nav_items(): array {
+	return array(
+		array( __( 'Trang chủ', 'korean-jujube-story' ), home_url( '/' ), true ),
+	);
+}
+
+/**
+ * Primary nav markup. Falls back to Trang chủ if no menu assigned.
  *
  * @param string $context desktop|mobile|drawer|inner-mobile.
  */
 function kjs_render_primary_nav( string $context = 'desktop' ): void {
-	// Drawer closes + scrolls via home.js click delegation (desktop hash → sec-*).
 	$close_js = 'mobile' === $context
 		? 'toggleMobileMenu()'
-		: ( 'inner-mobile' === $context ? 'toggleInnerMobileMenu()' : '' );
+		: ( 'drawer' === $context
+			? 'toggleDrawer(false)'
+			: ( 'inner-mobile' === $context ? 'toggleInnerMobileMenu()' : '' ) );
 
 	$fallback = static function () use ( $context, $close_js ): void {
-		$items = array(
-			array( __( 'Trang chủ', 'korean-jujube-story' ), home_url( '/' ), true ),
-			array( __( 'Về chúng tôi', 'korean-jujube-story' ), kjs_section_url( 'core-values' ), false ),
-			array( __( 'Hành trình & Chất lượng', 'korean-jujube-story' ), kjs_section_url( 'journey' ), false ),
-			array( __( 'Sản phẩm', 'korean-jujube-story' ), kjs_section_url( 'products' ), false ),
-			array( __( 'Chứng nhận & Truy xuất', 'korean-jujube-story' ), kjs_section_url( 'certifications' ), false ),
-			array( __( 'Hợp tác B2B', 'korean-jujube-story' ), kjs_section_url( 'b2b-section' ), false ),
-			array( __( 'Liên hệ', 'korean-jujube-story' ), kjs_section_url( 'footer' ), false ),
-		);
+		$items = kjs_fallback_nav_items();
 
 		if ( in_array( $context, array( 'mobile', 'drawer', 'inner-mobile' ), true ) ) {
 			echo '<ul class="kjs-mobile-nav space-y-2">';
-			foreach ( $items as $i => $item ) {
+			foreach ( $items as $item ) {
 				[ $label, $url, $current ] = $item;
 				$cls = $current
 					? 'block px-3 py-2 rounded-lg font-semibold text-burgundy bg-burgundy-soft'

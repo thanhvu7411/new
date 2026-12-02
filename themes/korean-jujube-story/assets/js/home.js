@@ -695,66 +695,10 @@
             drawer.classList.toggle('hidden', !open);
         }
 
-        /** Map desktop / menu hashes → mobile section ids inside #mobile-scroll-area. */
-        const KJS_MOBILE_SECTION_MAP = {
-            '': 'sec-hero',
-            home: 'sec-hero',
-            'core-values': 'sec-journey',
-            story: 'sec-journey',
-            journey: 'sec-journey',
-            products: 'sec-products',
-            certifications: 'sec-certs',
-            certs: 'sec-certs',
-            commitment: 'sec-certs',
-            'b2b-section': 'sec-b2b',
-            b2b: 'sec-b2b',
-            footer: 'sec-footer',
-            'sec-hero': 'sec-hero',
-            'sec-journey': 'sec-journey',
-            'sec-products': 'sec-products',
-            'sec-certs': 'sec-certs',
-            'sec-b2b': 'sec-b2b',
-            'sec-footer': 'sec-footer',
-        };
-
-        function kjsMobileSectionFromHref(href) {
-            if (!href) return null;
-            let hash = '';
-            if (href.charAt(0) === '#') {
-                hash = href.slice(1);
-            } else {
-                try {
-                    const u = new URL(href, window.location.href);
-                    if (u.origin !== window.location.origin) return null;
-                    hash = (u.hash || '').replace(/^#/, '');
-                    if (!hash && (u.pathname === '/' || u.pathname === '')) hash = '';
-                    else if (!hash) return null;
-                } catch (e) {
-                    return null;
-                }
-            }
-            if (Object.prototype.hasOwnProperty.call(KJS_MOBILE_SECTION_MAP, hash)) {
-                return KJS_MOBILE_SECTION_MAP[hash];
-            }
-            return hash.indexOf('sec-') === 0 ? hash : null;
-        }
-
         function drawerNav(id) {
             toggleDrawer(false);
             scrollToSection(id);
         }
-
-        // Primary-menu links in the drawer use desktop hashes; route them to sec-* sections.
-        document.addEventListener('click', function (ev) {
-            const drawer = document.getElementById('mobile-drawer');
-            if (!drawer || drawer.classList.contains('hidden')) return;
-            const link = ev.target.closest && ev.target.closest('#mobile-drawer a');
-            if (!link) return;
-            const sec = kjsMobileSectionFromHref(link.getAttribute('href'));
-            if (!sec || !document.getElementById(sec)) return;
-            ev.preventDefault();
-            drawerNav(sec);
-        });
 
         function openSheet(id) {
             document.getElementById(id).classList.remove('hidden');
