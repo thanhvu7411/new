@@ -427,7 +427,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <!-- =============================================================
                  8. MOBILE FOOTER (Đầy đủ thông tin pháp nhân 2N VINA)
             ============================================================== -->
-            <footer class="mt-6 bg-burgundy-dark text-cream-light border-t-4 border-champagne px-5 pt-8 pb-10 space-y-5">
+            <footer id="sec-footer" class="mt-6 bg-burgundy-dark text-cream-light border-t-4 border-champagne px-5 pt-8 pb-10 space-y-5">
                 <div class="flex items-center gap-3">
                     <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-10 h-10', 'svg_class' => 'w-8 h-8' ) ); ?>
                     <div>

@@ -460,9 +460,10 @@ function kjs_admin_render_svg_sprite(): void {
  * @param string $context desktop|mobile|drawer|inner-mobile.
  */
 function kjs_render_primary_nav( string $context = 'desktop' ): void {
+	// Drawer closes + scrolls via home.js click delegation (desktop hash → sec-*).
 	$close_js = 'mobile' === $context
 		? 'toggleMobileMenu()'
-		: ( 'drawer' === $context ? 'toggleDrawer(false)' : ( 'inner-mobile' === $context ? 'toggleInnerMobileMenu()' : '' ) );
+		: ( 'inner-mobile' === $context ? 'toggleInnerMobileMenu()' : '' );
 
 	$fallback = static function () use ( $context, $close_js ): void {
 		$items = array(
