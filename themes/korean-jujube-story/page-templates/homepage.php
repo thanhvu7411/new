@@ -24,7 +24,14 @@ get_header();
 </div>
 
 <div class="kjs-mobile">
-	<?php get_template_part( 'template-parts/mobile', 'layout' ); ?>
+	<div class="kjs-mobile-shell">
+		<?php get_template_part( 'template-parts/mobile', 'header' ); ?>
+		<main id="mobile-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+			<?php get_template_part( 'template-parts/mobile', 'home' ); ?>
+			<?php get_template_part( 'template-parts/mobile', 'footer' ); ?>
+		</main>
+		<?php get_template_part( 'template-parts/mobile', 'overlays' ); ?>
+	</div>
 </div>
 
 <?php

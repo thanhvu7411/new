@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.3.1' );
+define( 'KJS_THEME_VERSION', '1.3.2' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 
@@ -40,8 +40,6 @@ add_action( 'after_setup_theme', 'kjs_theme_setup' );
  * Front-end assets — local Tailwind build + vendored Lucide (no unpinned CDNs).
  */
 function kjs_enqueue_assets(): void {
-	$is_home_tpl = is_page_template( 'page-templates/homepage.php' );
-
 	wp_enqueue_style(
 		'kjs-google-fonts',
 		'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap',
@@ -84,15 +82,14 @@ function kjs_enqueue_assets(): void {
 		'document.addEventListener("DOMContentLoaded",function(){if(window.lucide&&typeof lucide.createIcons==="function"){lucide.createIcons();}});'
 	);
 
-	if ( $is_home_tpl || is_front_page() ) {
-		wp_enqueue_script(
-			'kjs-home',
-			KJS_THEME_URI . '/assets/js/home.js',
-			array( 'lucide' ),
-			KJS_THEME_VERSION,
-			true
-		);
-	}
+	// Drawer / search / cart sheets — needed on every page (shared mobile chrome).
+	wp_enqueue_script(
+		'kjs-home',
+		KJS_THEME_URI . '/assets/js/home.js',
+		array( 'lucide' ),
+		KJS_THEME_VERSION,
+		true
+	);
 }
 add_action( 'wp_enqueue_scripts', 'kjs_enqueue_assets' );
 

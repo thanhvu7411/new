@@ -332,7 +332,17 @@ function kjs_render_options_page(): void {
 			<?php kjs_admin_render_svg_sprite(); ?>
 			<section class="kjs-hero">
 				<div class="kjs-brand">
-					<div class="kjs-brand-mark" aria-hidden="true">KJS</div>
+					<?php
+					$hero_icon = function_exists( 'get_site_icon_url' ) ? get_site_icon_url( 128 ) : '';
+					if ( ! $hero_icon ) {
+						$hero_icon = kjs_get_logo_url( 'thumbnail' );
+					}
+					?>
+					<?php if ( $hero_icon ) : ?>
+						<img class="kjs-brand-mark kjs-brand-mark--img" src="<?php echo esc_url( $hero_icon ); ?>" alt="" width="44" height="44" decoding="async">
+					<?php else : ?>
+						<div class="kjs-brand-mark" aria-hidden="true"><?php echo esc_html( kjs_site_initials() ); ?></div>
+					<?php endif; ?>
 					<div>
 						<h1><?php echo esc_html__( 'Tùy chỉnh', 'korean-jujube-story' ); ?></h1>
 						<p><?php echo esc_html__( 'Thông tin website, logo và menu float mobile.', 'korean-jujube-story' ); ?></p>

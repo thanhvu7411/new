@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     </div>
 
                     <!-- B2B Quick Badge -->
-                    <a href="#b2b-section" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy bg-burgundy-soft px-3 py-1.5 rounded-full border border-burgundy/15 hover:bg-burgundy hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( home_url( '/#b2b-section' ) ); ?>" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy bg-burgundy-soft px-3 py-1.5 rounded-full border border-burgundy/15 hover:bg-burgundy hover:text-white transition-colors">
                         <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
                         <span>Đối tác B2B</span>
                     </a>
