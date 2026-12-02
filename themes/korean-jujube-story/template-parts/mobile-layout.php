@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
             <!-- Center: Brand Logo -->
             <a href="#sec-hero" onclick="scrollToSection('sec-hero')" class="flex items-center gap-2 max-w-[58%]">
-                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-8 h-8 border', 'svg_class' => 'w-6 h-6' ) ); ?>
+                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-8 h-8', 'svg_class' => 'w-6 h-6', 'variant' => 'mobile' ) ); ?>
                 <div class="text-left leading-none min-w-0">
                     <span class="font-serif font-extrabold text-[12px] tracking-tight text-burgundy block truncate"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></span>
                     <?php if ( kjs_get_option( 'tagline' ) ) : ?>
@@ -496,28 +496,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </footer>
 
         </main>
-        <nav class="absolute bottom-0 left-0 right-0 z-30 bg-cream-light/95 backdrop-blur-md border-t border-champagne/35 px-1 py-1.5 grid grid-cols-5 items-center shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
-            <button onclick="scrollToSection('sec-hero', this)" class="bnav-btn flex flex-col items-center justify-center py-1 text-burgundy font-bold">
-                <i data-lucide="home" class="w-4 h-4"></i>
-                <span class="text-[10px] mt-1">Trang chủ</span>
-            </button>
-            <button onclick="scrollToSection('sec-journey', this)" class="bnav-btn flex flex-col items-center justify-center py-1 text-stone-500 hover:text-burgundy">
-                <i data-lucide="route" class="w-4 h-4"></i>
-                <span class="text-[10px] mt-1">Hành trình</span>
-            </button>
-            <button onclick="scrollToSection('sec-products', this)" class="bnav-btn flex flex-col items-center justify-center py-1 text-stone-500 hover:text-burgundy">
-                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                <span class="text-[10px] mt-1">Sản phẩm</span>
-            </button>
-            <button onclick="scrollToSection('sec-certs', this)" class="bnav-btn flex flex-col items-center justify-center py-1 text-stone-500 hover:text-burgundy">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                <span class="text-[10px] mt-1">Chứng nhận</span>
-            </button>
-            <button onclick="scrollToSection('sec-b2b', this)" class="bnav-btn flex flex-col items-center justify-center py-1 text-stone-500 hover:text-burgundy">
-                <i data-lucide="handshake" class="w-4 h-4"></i>
-                <span class="text-[10px] mt-1">Hợp tác B2B</span>
-            </button>
-        </nav>
         <div id="mobile-drawer" class="absolute inset-0 z-40 hidden">
             <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="toggleDrawer(false)"></div>
             <div class="relative w-72 h-full bg-cream-light shadow-2xl border-r border-champagne/40 flex flex-col justify-between p-5">

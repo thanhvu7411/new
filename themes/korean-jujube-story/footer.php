@@ -27,6 +27,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</footer>
 <?php endif; ?>
 
+<?php
+if ( function_exists( 'kjs_render_mobile_float_nav' ) ) {
+	kjs_render_mobile_float_nav();
+}
+?>
+
 <?php wp_footer(); ?>
 </body>
 </html>

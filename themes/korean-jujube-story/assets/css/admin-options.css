@@ -272,6 +272,35 @@
 	text-align: center;
 }
 
+.kjs-grid-3 {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 12px;
+}
+
+@media (min-width: 900px) {
+	.kjs-grid-3 {
+		grid-template-columns: 1fr 1fr 1.4fr;
+	}
+}
+
+.kjs-float-item {
+	padding: 14px 0;
+	border-top: 1px solid rgba(200, 162, 82, 0.22);
+}
+
+.kjs-float-item:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.kjs-float-item__title {
+	margin: 0 0 10px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #7b1e26;
+}
+
 .kjs-logo-actions {
 	display: flex;
 	align-items: center;

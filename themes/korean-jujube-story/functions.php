@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.2.1' );
+define( 'KJS_THEME_VERSION', '1.3.0' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 
@@ -77,6 +77,11 @@ function kjs_enqueue_assets(): void {
 		array(),
 		'0.468.0',
 		true
+	);
+
+	wp_add_inline_script(
+		'lucide',
+		'document.addEventListener("DOMContentLoaded",function(){if(window.lucide&&typeof lucide.createIcons==="function"){lucide.createIcons();}});'
 	);
 
 	if ( $is_home_tpl || is_front_page() ) {
