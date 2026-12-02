@@ -86,14 +86,20 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <div id="mobile-cart-items" class="flex-1 overflow-y-auto py-3 space-y-3 no-scrollbar"></div>
+                <div id="mobile-cart-items" class="flex-1 overflow-y-auto py-3 space-y-3 no-scrollbar">
+                    <?php
+                    if ( function_exists( 'kjs_get_cart_panel_html' ) ) {
+                            echo kjs_get_cart_panel_html( 'mobile' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    }
+                    ?>
+                </div>
                 <div class="pt-3 border-t border-champagne/30 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs text-stone-600 font-medium">Tổng thanh toán:</span>
-                        <span id="mobile-cart-total" class="font-serif font-extrabold text-lg text-burgundy">0đ</span>
+                        <span class="text-xs text-stone-600 font-medium"><?php echo esc_html__( 'Tổng thanh toán:', 'korean-jujube-story' ); ?></span>
+                        <span id="mobile-cart-total" class="font-serif font-extrabold text-lg text-burgundy"><?php echo function_exists( 'kjs_get_cart_total_html' ) ? wp_kses_post( kjs_get_cart_total_html() ) : '0đ'; ?></span>
                     </div>
-                    <button onclick="completeMobileOrder()" class="w-full py-3.5 rounded-full bg-burgundy text-white font-semibold text-xs shadow-lg">
-                        Đặt hàng ngay
+                    <button type="button" onclick="completeMobileOrder()" class="w-full py-3.5 rounded-full bg-burgundy text-white font-semibold text-xs shadow-lg">
+                        <?php echo esc_html__( 'Tiến hành thanh toán', 'korean-jujube-story' ); ?>
                     </button>
                 </div>
             </div>

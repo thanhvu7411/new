@@ -253,3 +253,12 @@
 .woocommerce-error {
 	border-top-color: #7b1e26 !important;
 }
+
+.kjs-cart-line.is-loading {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+html.kjs-cart-open {
+	overflow: hidden;
+}

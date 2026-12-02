@@ -16,23 +16,27 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </button>
             </div>
 
-            <!-- Cart Items List -->
+            <!-- Cart Items List (WooCommerce) -->
             <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
-                <!-- Rendered via JS -->
+                <?php
+                if ( function_exists( 'kjs_get_cart_panel_html' ) ) {
+                        echo kjs_get_cart_panel_html( 'desktop' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                }
+                ?>
             </div>
 
             <!-- Cart Footer -->
             <div class="p-5 bg-white border-t border-champagne/30 space-y-4">
                 <div class="flex items-center justify-between text-base">
-                    <span class="text-stone-600 font-medium">Tạm tính:</span>
-                    <span id="cart-total" class="font-serif font-extrabold text-xl text-burgundy">0đ</span>
+                    <span class="text-stone-600 font-medium"><?php echo esc_html__( 'Tạm tính:', 'korean-jujube-story' ); ?></span>
+                    <span id="cart-total" class="font-serif font-extrabold text-xl text-burgundy"><?php echo function_exists( 'kjs_get_cart_total_html' ) ? wp_kses_post( kjs_get_cart_total_html() ) : '0đ'; ?></span>
                 </div>
                 <p class="text-[11px] text-stone-500 flex items-center gap-1.5">
                     <i data-lucide="shield-check" class="w-4 h-4 text-forest shrink-0"></i>
-                    Sản phẩm kèm tem truy xuất lô hàng & hỗ trợ xuất hóa đơn VAT.
+                    <?php echo esc_html__( 'Sản phẩm kèm tem truy xuất lô hàng & hỗ trợ xuất hóa đơn VAT.', 'korean-jujube-story' ); ?>
                 </p>
-                <button onclick="checkoutOrder()" class="w-full py-3.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-sm shadow-lg transition-all">
-                    Tiến hành đặt hàng
+                <button type="button" onclick="checkoutOrder()" class="w-full py-3.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-sm shadow-lg transition-all">
+                    <?php echo esc_html__( 'Tiến hành thanh toán', 'korean-jujube-story' ); ?>
                 </button>
             </div>
         </div>

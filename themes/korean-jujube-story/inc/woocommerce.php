@@ -258,7 +258,58 @@ function kjs_render_loop_product_specs(): void {
 add_action( 'woocommerce_after_shop_loop_item_title', 'kjs_render_loop_product_specs', 8 );
 
 /**
- * Keep header cart badges in sync after AJAX add-to-cart.
+ * Normalized cart lines for sidebar panels.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function kjs_wc_cart_lines(): array {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return array();
+	}
+	$lines = array();
+	foreach ( WC()->cart->get_cart() as $key => $cart_item ) {
+		$product = $cart_item['data'] ?? null;
+		if ( ! $product instanceof WC_Product ) {
+			continue;
+		}
+		$product_id = $product->get_id();
+		$region     = kjs_get_product_meta( $product_id, '_kjs_region' );
+		$spec       = kjs_get_product_meta( $product_id, '_kjs_spec' );
+		$meta_bits  = array_filter( array( $region, $spec ) );
+		$image_id   = $product->get_image_id();
+		$image      = $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : wc_placeholder_img_src( 'thumbnail' );
+
+		$lines[] = array(
+			'key'           => (string) $key,
+			'name'          => $product->get_name(),
+			'url'           => get_permalink( $product->get_id() ),
+			'image'         => $image ? (string) $image : '',
+			'meta'          => implode( ' · ', $meta_bits ),
+			'qty'           => (int) $cart_item['quantity'],
+			'subtotal_html' => WC()->cart->get_product_subtotal( $product, (int) $cart_item['quantity'] ),
+		);
+	}
+	return $lines;
+}
+
+/**
+ * Cart panel markup for fragments / initial render.
+ */
+function kjs_get_cart_panel_html( string $context = 'desktop' ): string {
+	ob_start();
+	get_template_part( 'template-parts/cart', 'panel', array( 'context' => $context ) );
+	return (string) ob_get_clean();
+}
+
+function kjs_get_cart_total_html(): string {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return '0đ';
+	}
+	return wp_kses_post( WC()->cart->get_cart_subtotal() );
+}
+
+/**
+ * Keep header cart badges + sidebar panels in sync after AJAX add-to-cart.
  *
  * @param array<string,string> $fragments Fragments.
  * @return array<string,string>
@@ -267,6 +318,97 @@ function kjs_wc_cart_fragments( array $fragments ): array {
 	$count = (string) kjs_wc_cart_count();
 	$fragments['span#cart-badge']        = '<span id="cart-badge" class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold text-white bg-burgundy rounded-full">' . esc_html( $count ) . '</span>';
 	$fragments['span#mobile-cart-badge'] = '<span id="mobile-cart-badge" class="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center shadow-xs">' . esc_html( $count ) . '</span>';
+
+	$desktop = kjs_get_cart_panel_html( 'desktop' );
+	$mobile  = kjs_get_cart_panel_html( 'mobile' );
+	$total   = kjs_get_cart_total_html();
+
+	$fragments['div#cart-items-container']   = '<div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">' . $desktop . '</div>';
+	$fragments['div#mobile-cart-items']      = '<div id="mobile-cart-items" class="flex-1 overflow-y-auto py-3 space-y-3 no-scrollbar">' . $mobile . '</div>';
+	$fragments['span#cart-total']            = '<span id="cart-total" class="font-serif font-extrabold text-xl text-burgundy">' . $total . '</span>';
+	$fragments['span#mobile-cart-total']     = '<span id="mobile-cart-total" class="font-serif font-extrabold text-lg text-burgundy">' . $total . '</span>';
+
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'kjs_wc_cart_fragments' );
+
+/**
+ * AJAX: set cart item quantity (delta or absolute).
+ */
+function kjs_ajax_update_cart_item(): void {
+	check_ajax_referer( 'kjs_cart', 'nonce' );
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		wp_send_json_error( array( 'message' => 'No cart' ), 400 );
+	}
+
+	$key   = isset( $_POST['cart_key'] ) ? wc_clean( wp_unslash( (string) $_POST['cart_key'] ) ) : '';
+	$qty   = isset( $_POST['qty'] ) ? (int) $_POST['qty'] : null;
+	$delta = isset( $_POST['delta'] ) ? (int) $_POST['delta'] : null;
+
+	$cart = WC()->cart->get_cart();
+	if ( ! $key || ! isset( $cart[ $key ] ) ) {
+		wp_send_json_error( array( 'message' => 'Item not found' ), 404 );
+	}
+
+	$current = (int) $cart[ $key ]['quantity'];
+	if ( null !== $delta ) {
+		$qty = $current + $delta;
+	}
+	if ( null === $qty ) {
+		$qty = $current;
+	}
+	$qty = max( 0, $qty );
+
+	if ( $qty <= 0 ) {
+		WC()->cart->remove_cart_item( $key );
+	} else {
+		WC()->cart->set_quantity( $key, $qty, true );
+	}
+
+	WC()->cart->calculate_totals();
+
+	ob_start();
+	woocommerce_mini_cart(); // ensure session flush side-effects.
+	ob_end_clean();
+
+	wp_send_json_success(
+		array(
+			'fragments' => apply_filters( 'woocommerce_add_to_cart_fragments', array() ),
+			'count'     => kjs_wc_cart_count(),
+		)
+	);
+}
+add_action( 'wp_ajax_kjs_update_cart_item', 'kjs_ajax_update_cart_item' );
+add_action( 'wp_ajax_nopriv_kjs_update_cart_item', 'kjs_ajax_update_cart_item' );
+
+/**
+ * Front scripts for cart drawer.
+ */
+function kjs_enqueue_wc_cart_script(): void {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'kjs-wc-cart',
+		KJS_THEME_URI . '/assets/js/wc-cart.js',
+		array( 'jquery', 'kjs-home' ),
+		KJS_THEME_VERSION,
+		true
+	);
+	wp_localize_script(
+		'kjs-wc-cart',
+		'kjsCart',
+		array(
+			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+			'nonce'       => wp_create_nonce( 'kjs_cart' ),
+			'checkoutUrl' => wc_get_checkout_url(),
+			'cartUrl'     => wc_get_cart_url(),
+			'wcAjaxUrl'   => class_exists( 'WC_AJAX' ) ? WC_AJAX::get_endpoint( '%%endpoint%%' ) : '',
+			'i18n'        => array(
+				'empty'   => __( 'Giỏ hàng đang trống.', 'korean-jujube-story' ),
+				'updating'=> __( 'Đang cập nhật…', 'korean-jujube-story' ),
+			),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'kjs_enqueue_wc_cart_script', 30 );

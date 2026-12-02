@@ -41,20 +41,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                         <span>Đối tác B2B</span>
                     </a>
 
-                    <!-- Cart Button (WooCommerce) -->
-                    <?php if ( function_exists( 'wc_get_cart_url' ) ) : ?>
-                    <a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream hover:bg-cream-dark border border-champagne/40 text-stone-800 transition-all group" aria-label="<?php echo esc_attr__( 'Giỏ hàng', 'korean-jujube-story' ); ?>">
+                    <!-- Cart Button — opens slide-over sidebar -->
+                    <button type="button" onclick="toggleCart(true)" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream hover:bg-cream-dark border border-champagne/40 text-stone-800 transition-all group" aria-label="<?php echo esc_attr__( 'Giỏ hàng', 'korean-jujube-story' ); ?>">
                         <i data-lucide="shopping-bag" class="w-4 h-4 text-burgundy group-hover:scale-110 transition-transform"></i>
                         <span class="text-sm font-medium hidden sm:inline"><?php echo esc_html__( 'Giỏ hàng', 'korean-jujube-story' ); ?></span>
                         <span id="cart-badge" class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold text-white bg-burgundy rounded-full"><?php echo esc_html( (string) ( function_exists( 'kjs_wc_cart_count' ) ? kjs_wc_cart_count() : 0 ) ); ?></span>
-                    </a>
-                    <?php else : ?>
-                    <button onclick="toggleCart(true)" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream hover:bg-cream-dark border border-champagne/40 text-stone-800 transition-all group" aria-label="Giỏ hàng">
-                        <i data-lucide="shopping-bag" class="w-4 h-4 text-burgundy group-hover:scale-110 transition-transform"></i>
-                        <span class="text-sm font-medium hidden sm:inline">Giỏ hàng</span>
-                        <span id="cart-badge" class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold text-white bg-burgundy rounded-full">0</span>
                     </button>
-                    <?php endif; ?>
 
                     <!-- Mobile Hamburger -->
                     <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-burgundy hover:bg-burgundy-soft transition-colors" aria-label="Mở menu">

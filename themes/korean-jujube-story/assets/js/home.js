@@ -160,11 +160,15 @@
             renderProducts();
         }
 
-        // Cart Functions
+        // Cart Functions (prototype demo — skipped when WooCommerce cart script is active)
         function updateCartUI() {
+            if (window.kjsUseWooCart || window.kjsCart) {
+                return;
+            }
             const badge = document.getElementById('cart-badge');
             const container = document.getElementById('cart-items-container');
             const totalEl = document.getElementById('cart-total');
+            if (!badge || !container || !totalEl) return;
 
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
             badge.textContent = totalQty;
@@ -235,7 +239,12 @@
         }
 
         function toggleCart(open) {
+            if (window.kjsUseWooCart && window.kjsCart) {
+                // wc-cart.js owns the Woo drawer.
+                return;
+            }
             const drawer = document.getElementById('cart-drawer');
+            if (!drawer) return;
             if (open) {
                 drawer.classList.remove('hidden');
             } else {
@@ -244,6 +253,10 @@
         }
 
         function checkoutOrder() {
+            if (window.kjsCart && window.kjsCart.checkoutUrl) {
+                window.location.href = window.kjsCart.checkoutUrl;
+                return;
+            }
             if (cart.length === 0) {
                 showToast('Vui lòng chọn sản phẩm trước khi đặt hàng');
                 return;
@@ -557,9 +570,13 @@
         }
 
         function updateMobileCart() {
+            if (window.kjsUseWooCart || window.kjsCart) {
+                return;
+            }
             const badge = document.getElementById('mobile-cart-badge');
             const list = document.getElementById('mobile-cart-items');
             const totalEl = document.getElementById('mobile-cart-total');
+            if (!badge || !list || !totalEl) return;
 
             const count = mobileCart.reduce((s, i) => s + i.qty, 0);
             badge.textContent = count;
@@ -610,6 +627,10 @@
         }
 
         function completeMobileOrder() {
+            if (window.kjsCart && window.kjsCart.checkoutUrl) {
+                window.location.href = window.kjsCart.checkoutUrl;
+                return;
+            }
             if (!mobileCart.length) return;
             closeSheet('cart-sheet');
             mobileCart = [];
@@ -728,9 +749,9 @@
 
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof renderProducts === 'function') renderProducts();
-  if (typeof updateCartUI === 'function') updateCartUI();
+  if (!window.kjsCart && typeof updateCartUI === 'function') updateCartUI();
   if (typeof renderMobileProducts === 'function') renderMobileProducts();
-  if (typeof updateMobileCart === 'function') updateMobileCart();
-  if (typeof updateMobileCartUI === 'function') updateMobileCartUI();
+  if (!window.kjsCart && typeof updateMobileCart === 'function') updateMobileCart();
+  if (!window.kjsCart && typeof updateMobileCartUI === 'function') updateMobileCartUI();
   if (window.lucide && lucide.createIcons) lucide.createIcons();
 });
