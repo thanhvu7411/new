@@ -10,18 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </button>
 
             <!-- Center: Brand Logo -->
-            <a href="#sec-hero" onclick="scrollToSection('sec-hero')" class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-cream border border-burgundy/25 flex items-center justify-center shrink-0">
-                    <svg viewBox="0 0 64 64" class="w-6 h-6">
-                        <path d="M16 24 Q32 14 48 22" stroke="#2E5A36" stroke-width="3" fill="none" stroke-linecap="round"/>
-                        <path d="M24 20 C20 12, 12 14, 15 21 C18 23, 22 22, 24 20 Z" fill="#2E5A36"/>
-                        <ellipse cx="26" cy="39" rx="9" ry="12" transform="rotate(-12 26 39)" fill="#7B1E26"/>
-                        <ellipse cx="39" cy="41" rx="8.5" ry="11.5" transform="rotate(14 39 41)" fill="#94242E"/>
-                    </svg>
-                </div>
-                <div class="text-center leading-none">
-                    <span class="font-serif font-extrabold text-[13px] tracking-tight text-burgundy block">KOREAN JUJUBE</span>
-                    <span class="text-[9px] font-bold tracking-[0.22em] text-champagne-dark block mt-0.5">STORY</span>
+            <a href="#sec-hero" onclick="scrollToSection('sec-hero')" class="flex items-center gap-2 max-w-[58%]">
+                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-8 h-8 border', 'svg_class' => 'w-6 h-6' ) ); ?>
+                <div class="text-left leading-none min-w-0">
+                    <span class="font-serif font-extrabold text-[12px] tracking-tight text-burgundy block truncate"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></span>
+                    <?php if ( kjs_get_option( 'tagline' ) ) : ?>
+                    <span class="text-[9px] font-medium text-champagne-dark block mt-0.5 truncate"><?php echo esc_html( kjs_get_option( 'tagline' ) ); ?></span>
+                    <?php endif; ?>
                 </div>
             </a>
 
@@ -434,34 +429,55 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             ============================================================== -->
             <footer class="mt-6 bg-burgundy-dark text-cream-light border-t-4 border-champagne px-5 pt-8 pb-10 space-y-5">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-cream-light flex items-center justify-center font-serif font-extrabold text-burgundy text-sm shrink-0">
-                        KJS
-                    </div>
+                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-10 h-10', 'svg_class' => 'w-8 h-8' ) ); ?>
                     <div>
-                        <div class="font-serif font-extrabold text-sm text-white">KOREAN JUJUBE STORY</div>
-                        <div class="text-[10px] text-champagne-light">Táo đỏ Hàn Quốc chính ngạch</div>
+                        <div class="font-serif font-extrabold text-sm text-white"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></div>
+                        <?php if ( kjs_get_option( 'tagline' ) ) : ?>
+                        <div class="text-[10px] text-champagne-light"><?php echo esc_html( kjs_get_option( 'tagline' ) ); ?></div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
                 <div class="space-y-2 text-xs text-cream/90 border-t border-white/15 pt-4">
-                    <div class="font-bold text-champagne-light uppercase tracking-wider text-[11px]">Nhập khẩu & Phân phối</div>
-                    <div class="font-bold text-white">CÔNG TY TNHH TM DV 2N VINA</div>
-                    <div>MST: <strong class="text-white">0317274151</strong></div>
+                    <div class="font-bold text-champagne-light uppercase tracking-wider text-[11px]"><?php echo esc_html__( 'Nhập khẩu & Phân phối', 'korean-jujube-story' ); ?></div>
+                    <?php if ( kjs_get_option( 'company_name' ) ) : ?>
+                    <div class="font-bold text-white"><?php echo esc_html( kjs_get_option( 'company_name' ) ); ?></div>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'tax_id' ) ) : ?>
+                    <div>MST: <strong class="text-white"><?php echo esc_html( kjs_get_option( 'tax_id' ) ); ?></strong></div>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'address' ) ) : ?>
                     <div class="flex items-start gap-2">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-champagne-light shrink-0 mt-0.5"></i>
-                        <span>212 Trương Công Định, P. Tân Bình, TP.HCM</span>
+                        <span><?php echo esc_html( kjs_get_option( 'address' ) ); ?></span>
                     </div>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'hotline' ) ) : ?>
                     <div class="flex items-center gap-2">
                         <i data-lucide="phone-call" class="w-3.5 h-3.5 text-champagne-light shrink-0"></i>
-                        <a href="tel:0938850258" class="font-bold text-white">Hotline: 0938 850 258</a>
+                        <a href="tel:<?php echo esc_attr( kjs_hotline_tel() ); ?>" class="font-bold text-white">Hotline: <?php echo esc_html( kjs_get_option( 'hotline' ) ); ?></a>
                     </div>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'email' ) ) : ?>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="mail" class="w-3.5 h-3.5 text-champagne-light shrink-0"></i>
+                        <a href="mailto:<?php echo esc_attr( kjs_get_option( 'email' ) ); ?>" class="text-white"><?php echo esc_html( kjs_get_option( 'email' ) ); ?></a>
+                    </div>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'website' ) ) : ?>
                     <div class="flex items-center gap-2">
                         <i data-lucide="globe" class="w-3.5 h-3.5 text-champagne-light shrink-0"></i>
-                        <span>taodohanquoc.vn</span>
+                        <a href="<?php echo esc_url( kjs_get_option( 'website' ) ); ?>" class="text-white" target="_blank" rel="noopener noreferrer"><?php echo esc_html( preg_replace( '#^https?://#', '', kjs_get_option( 'website' ) ) ); ?></a>
                     </div>
+                    <?php endif; ?>
                 </div>
 
-                <!-- Ministry of Industry and Trade Badge -->
+                <?php if ( has_nav_menu( 'footer' ) ) : ?>
+                <div class="text-xs text-cream/80 border-t border-white/10 pt-3">
+                    <?php kjs_render_footer_nav(); ?>
+                </div>
+                <?php endif; ?>
+
                 <div class="pt-1">
                     <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white text-stone-900 shadow-sm">
                         <div class="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
@@ -475,7 +491,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </div>
 
                 <div class="text-[10px] text-cream/65 pt-3 border-t border-white/10">
-                    © 2026 Korean Jujube Story — Công ty TNHH TM DV 2N VINA.
+                    © <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( kjs_get_option( 'site_name' ) ); ?><?php echo kjs_get_option( 'company_name' ) ? ' — ' . esc_html( kjs_get_option( 'company_name' ) ) : ''; ?>.
                 </div>
             </footer>
 

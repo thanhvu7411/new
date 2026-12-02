@@ -11,3 +11,13 @@
 .kjs-lamda-form input:focus,.kjs-lamda-form textarea:focus{outline:none;border-color:#7B1E26}
 .kjs-lamda-form button[type=submit],.kjs-lamda-form input[type=submit],.kjs-lamda-form .lamda-form-submit{width:100%;padding:.85rem 1rem;border-radius:9999px;background:#7B1E26;color:#fff;font-weight:600;font-size:.875rem;border:0;cursor:pointer}
 .kjs-lamda-form button[type=submit]:hover,.kjs-lamda-form input[type=submit]:hover{background:#5E151B}
+
+.kjs-primary-nav a{color:inherit;text-decoration:none}
+.kjs-primary-nav a:hover{color:#DFC486}
+.kjs-mobile-nav{list-style:none;margin:0;padding:0}
+.kjs-mobile-nav a{display:block;padding:.5rem .75rem;border-radius:.5rem;color:#44403c;text-decoration:none}
+.kjs-mobile-nav a:hover{background:#FAF6F0}
+.kjs-footer-nav{list-style:none;margin:0;padding:0}
+.kjs-footer-nav a{color:inherit;text-decoration:none}
+.kjs-footer-nav a:hover{color:#DFC486}
+.kjs-brand-logo-img{width:100%;height:100%;object-fit:contain}

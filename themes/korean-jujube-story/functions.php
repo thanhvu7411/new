@@ -9,11 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.0.1' );
+define( 'KJS_THEME_VERSION', '1.1.0' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 
 require_once KJS_THEME_DIR . '/inc/forms.php';
+require_once KJS_THEME_DIR . '/inc/theme-options.php';
 
 /**
  * Theme supports.
@@ -31,12 +32,7 @@ function kjs_theme_setup(): void {
 			'flex-width'  => true,
 		)
 	);
-
-	register_nav_menus(
-		array(
-			'primary' => __( 'Menu chính', 'korean-jujube-story' ),
-		)
-	);
+	// Menu locations: primary + footer — registered in inc/theme-options.php.
 }
 add_action( 'after_setup_theme', 'kjs_theme_setup' );
 

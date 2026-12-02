@@ -13,28 +13,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <div class="flex items-center justify-between h-20">
                 <!-- Logo & Slogan -->
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-3.5 group">
-                    <!-- Custom Brand Emblem SVG -->
-                    <div class="w-12 h-12 rounded-full bg-cream border-2 border-burgundy/20 flex items-center justify-center shadow-sm group-hover:border-champagne transition-colors overflow-hidden relative">
-                        <svg viewBox="0 0 64 64" class="w-10 h-10">
-                            <circle cx="32" cy="32" r="30" fill="#FFFDF9"/>
-                            <!-- Branch & Leaves -->
-                            <path d="M16 24 Q32 14 48 22" stroke="#2E5A36" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                            <path d="M24 20 C20 12, 12 14, 15 21 C18 23, 22 22, 24 20 Z" fill="#2E5A36"/>
-                            <path d="M40 19 C44 11, 52 13, 49 20 C46 22, 42 21, 40 19 Z" fill="#3B7345"/>
-                            <!-- Two Plump Jujubes -->
-                            <ellipse cx="26" cy="38" rx="9" ry="12" transform="rotate(-12 26 38)" fill="#7B1E26"/>
-                            <ellipse cx="24" cy="35" rx="2.5" ry="5" transform="rotate(-12 24 35)" fill="#A8323C" opacity="0.7"/>
-                            <ellipse cx="39" cy="40" rx="8.5" ry="11.5" transform="rotate(14 39 40)" fill="#94242E"/>
-                            <ellipse cx="37" cy="37" rx="2.2" ry="4.5" transform="rotate(14 37 37)" fill="#C24651" opacity="0.7"/>
-                        </svg>
-                    </div>
+                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-12 h-12', 'svg_class' => 'w-10 h-10' ) ); ?>
                     <div class="flex flex-col">
                         <span class="font-serif font-extrabold text-lg sm:text-xl tracking-wide text-burgundy leading-none">
-                            KOREAN JUJUBE STORY
+                            <?php echo esc_html( kjs_get_option( 'site_name' ) ); ?>
                         </span>
+                        <?php if ( kjs_get_option( 'tagline' ) ) : ?>
                         <span class="hidden md:inline-block text-xs text-stone-600 mt-1.5 pl-3 border-l-2 border-champagne font-medium">
-                            Từ vùng trồng Hàn Quốc đến sản phẩm hoàn chỉnh tại Việt Nam
+                            <?php echo esc_html( kjs_get_option( 'tagline' ) ); ?>
                         </span>
+                        <?php endif; ?>
                     </div>
                 </a>
 
@@ -71,19 +59,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         <!-- Primary Navigation Bar (Desktop) -->
         <nav class="hidden lg:block bg-burgundy text-cream-light border-t border-burgundy-dark">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <ul class="flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide">
-                    <li>
-                        <a href="#" class="flex items-center gap-1.5 text-champagne-light font-semibold py-2 border-b-2 border-champagne">
-                            <i data-lucide="home" class="w-3.5 h-3.5"></i> Trang chủ
-                        </a>
-                    </li>
-                    <li><a href="#core-values" class="hover:text-champagne-light transition-colors py-2">Về chúng tôi</a></li>
-                    <li><a href="#journey" class="hover:text-champagne-light transition-colors py-2">Hành trình & Chất lượng</a></li>
-                    <li><a href="#products" class="hover:text-champagne-light transition-colors py-2">Sản phẩm</a></li>
-                    <li><a href="#certifications" class="hover:text-champagne-light transition-colors py-2">Chứng nhận & Truy xuất</a></li>
-                    <li><a href="#b2b-section" class="hover:text-champagne-light transition-colors py-2">Hợp tác B2B</a></li>
-                    <li><a href="#footer" class="hover:text-champagne-light transition-colors py-2">Liên hệ</a></li>
-                </ul>
+                <?php kjs_render_primary_nav( 'desktop' ); ?>
             </div>
         </nav>
 
@@ -93,12 +69,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <input type="text" onkeyup="filterProductsBySearch(this.value)" placeholder="Tìm kiếm sản phẩm..." 
                        class="w-full px-4 py-2 text-sm bg-cream border border-champagne/40 rounded-xl focus:outline-none focus:border-burgundy">
             </div>
-            <a href="#" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg font-semibold text-burgundy bg-burgundy-soft">Trang chủ</a>
-            <a href="#core-values" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Về chúng tôi</a>
-            <a href="#journey" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Hành trình & Chất lượng</a>
-            <a href="#products" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Sản phẩm</a>
-            <a href="#certifications" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Chứng nhận & Truy xuất</a>
-            <a href="#b2b-section" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Hợp tác B2B</a>
-            <a href="#footer" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream">Liên hệ</a>
+            <?php kjs_render_primary_nav( 'mobile' ); ?>
         </div>
     </header>
