@@ -31,6 +31,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<nav class="text-sm hidden md:block">
 				<?php kjs_render_primary_nav( 'desktop' ); ?>
 			</nav>
+			<button type="button" class="md:hidden p-2 rounded-xl text-burgundy hover:bg-burgundy-soft transition-colors" aria-label="<?php echo esc_attr__( 'Mở menu', 'korean-jujube-story' ); ?>" onclick="toggleInnerMobileMenu()">
+				<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+			</button>
+		</div>
+		<div id="kjs-inner-mobile-menu" class="hidden md:hidden border-t border-champagne/30 px-4 pt-3 pb-5 bg-cream-light">
+			<?php kjs_render_primary_nav( 'inner-mobile' ); ?>
 		</div>
 	</header>
+	<script>
+	function toggleInnerMobileMenu(){
+		var el=document.getElementById('kjs-inner-mobile-menu');
+		if(el){el.classList.toggle('hidden');}
+	}
+	</script>
 <?php endif; ?>

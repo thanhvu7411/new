@@ -17,9 +17,7 @@ $email        = kjs_get_option( 'email' );
 $hotline      = kjs_get_option( 'hotline' );
 $hotline_tel  = kjs_hotline_tel();
 $website      = kjs_get_option( 'website' );
-$initials     = function_exists( 'mb_substr' )
-	? mb_strtoupper( mb_substr( preg_replace( '/\s+/', '', $site_name ), 0, 3 ) )
-	: strtoupper( substr( preg_replace( '/\s+/', '', $site_name ), 0, 3 ) );
+$initials     = kjs_site_initials();
 ?>
     <footer id="footer" class="bg-burgundy-dark text-cream-light border-t-4 border-champagne mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">

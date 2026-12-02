@@ -522,29 +522,31 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="toggleDrawer(false)"></div>
             <div class="relative w-72 h-full bg-cream-light shadow-2xl border-r border-champagne/40 flex flex-col justify-between p-5">
                 <div>
-                    <div class="flex items-center justify-between pb-4 border-b border-champagne/30">
-                        <div>
-                            <div class="font-serif font-extrabold text-sm text-burgundy">KOREAN JUJUBE STORY</div>
-                            <div class="text-[10px] text-forest font-semibold">Vùng trồng Hàn Quốc → Việt Nam</div>
+                    <div class="flex items-center justify-between pb-4 border-b border-champagne/30 gap-2">
+                        <div class="min-w-0">
+                            <div class="font-serif font-extrabold text-sm text-burgundy truncate"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></div>
+                            <?php if ( kjs_get_option( 'tagline' ) ) : ?>
+                            <div class="text-[10px] text-forest font-semibold line-clamp-2"><?php echo esc_html( kjs_get_option( 'tagline' ) ); ?></div>
+                            <?php endif; ?>
                         </div>
-                        <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg bg-cream text-stone-600">
+                        <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg bg-cream text-stone-600 shrink-0">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    <ul class="mt-4 space-y-1.5 text-sm font-medium">
-                        <li><button onclick="drawerNav('sec-hero')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-burgundy-soft text-burgundy font-bold flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i> Trang chủ</button></li>
-                        <li><button onclick="drawerNav('sec-journey')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-cream flex items-center gap-2.5"><i data-lucide="route" class="w-4 h-4 text-forest"></i> Hành trình sản phẩm</button></li>
-                        <li><button onclick="drawerNav('sec-products')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-cream flex items-center gap-2.5"><i data-lucide="package" class="w-4 h-4 text-burgundy"></i> Sản phẩm nổi bật</button></li>
-                        <li><button onclick="drawerNav('sec-certs')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-cream flex items-center gap-2.5"><i data-lucide="file-check-2" class="w-4 h-4 text-champagne-dark"></i> Chứng nhận & Truy xuất</button></li>
-                        <li><button onclick="drawerNav('sec-b2b')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-stone-700 hover:bg-cream flex items-center gap-2.5"><i data-lucide="handshake" class="w-4 h-4 text-burgundy"></i> Hợp tác B2B & Đại lý</button></li>
-                    </ul>
+                    <div class="mt-4 text-sm font-medium">
+                        <?php kjs_render_primary_nav( 'drawer' ); ?>
+                    </div>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-burgundy text-white text-xs space-y-1.5">
-                    <div class="text-[10px] uppercase tracking-wider text-champagne-light font-bold">Hotline tư vấn trực tiếp</div>
-                    <a href="tel:0938850258" class="font-bold text-base block">0938 850 258</a>
-                    <div class="text-[10px] text-cream/80">CÔNG TY TNHH TM DV 2N VINA</div>
+                    <div class="text-[10px] uppercase tracking-wider text-champagne-light font-bold"><?php echo esc_html__( 'Hotline tư vấn trực tiếp', 'korean-jujube-story' ); ?></div>
+                    <?php if ( kjs_get_option( 'hotline' ) ) : ?>
+                    <a href="tel:<?php echo esc_attr( kjs_hotline_tel() ); ?>" class="font-bold text-base block"><?php echo esc_html( kjs_get_option( 'hotline' ) ); ?></a>
+                    <?php endif; ?>
+                    <?php if ( kjs_get_option( 'company_name' ) ) : ?>
+                    <div class="text-[10px] text-cream/80"><?php echo esc_html( kjs_get_option( 'company_name' ) ); ?></div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

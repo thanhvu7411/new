@@ -74,6 +74,60 @@ function kjs_hotline_tel(): string {
 }
 
 /**
+ * Initials from site name words (e.g. "KOREAN JUJUBE STORY" → "KJS").
+ */
+function kjs_site_initials( int $max = 3 ): string {
+	$name = trim( kjs_get_option( 'site_name' ) );
+	if ( '' === $name ) {
+		return 'KJS';
+	}
+	$parts   = preg_split( '/\s+/u', $name ) ?: array();
+	$letters = '';
+	foreach ( $parts as $part ) {
+		if ( '' === $part ) {
+			continue;
+		}
+		$ch       = function_exists( 'mb_substr' ) ? mb_substr( $part, 0, 1 ) : substr( $part, 0, 1 );
+		$letters .= function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $ch ) : strtoupper( $ch );
+		if ( function_exists( 'mb_strlen' ) ? mb_strlen( $letters ) >= $max : strlen( $letters ) >= $max ) {
+			break;
+		}
+	}
+	return $letters ?: 'KJS';
+}
+
+/**
+ * Homepage section URL that works from any page.
+ *
+ * @param string $hash Section id with or without leading #.
+ */
+function kjs_section_url( string $hash ): string {
+	$hash = ltrim( $hash, '#' );
+	return home_url( '/#' . $hash );
+}
+
+/**
+ * Make hash-only menu links resolve to the homepage when not already there,
+ * and optionally attach a close-overlay onclick for mobile/drawer contexts.
+ *
+ * @param array<string,string> $atts Link attributes.
+ * @return array<string,string>
+ */
+function kjs_nav_link_attributes( array $atts ): array {
+	if ( ! empty( $atts['href'] ) && isset( $atts['href'][0] ) && '#' === $atts['href'][0] ) {
+		if ( ! is_page_template( 'page-templates/homepage.php' ) ) {
+			$atts['href'] = home_url( '/' ) . $atts['href'];
+		}
+	}
+	$close = isset( $GLOBALS['kjs_nav_close_js'] ) ? (string) $GLOBALS['kjs_nav_close_js'] : '';
+	if ( '' !== $close ) {
+		$atts['onclick'] = $close;
+	}
+	return $atts;
+}
+add_filter( 'nav_menu_link_attributes', 'kjs_nav_link_attributes' );
+
+/**
  * Register menus + options page.
  */
 function kjs_options_bootstrap(): void {
@@ -401,61 +455,77 @@ function kjs_admin_render_svg_sprite(): void {
 }
 
 /**
- * Primary nav markup (desktop). Falls back to homepage anchors if no menu.
+ * Primary nav markup. Falls back to homepage section links if no menu.
+ *
+ * @param string $context desktop|mobile|drawer|inner-mobile.
  */
 function kjs_render_primary_nav( string $context = 'desktop' ): void {
-	$fallback = static function () use ( $context ): void {
-		if ( 'mobile' === $context ) {
-			?>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg font-semibold text-burgundy bg-burgundy-soft"><?php echo esc_html__( 'Trang chủ', 'korean-jujube-story' ); ?></a>
-			<a href="#core-values" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Về chúng tôi', 'korean-jujube-story' ); ?></a>
-			<a href="#journey" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Hành trình & Chất lượng', 'korean-jujube-story' ); ?></a>
-			<a href="#products" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Sản phẩm', 'korean-jujube-story' ); ?></a>
-			<a href="#certifications" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Chứng nhận & Truy xuất', 'korean-jujube-story' ); ?></a>
-			<a href="#b2b-section" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Hợp tác B2B', 'korean-jujube-story' ); ?></a>
-			<a href="#footer" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream"><?php echo esc_html__( 'Liên hệ', 'korean-jujube-story' ); ?></a>
-			<?php
+	$close_js = 'mobile' === $context
+		? 'toggleMobileMenu()'
+		: ( 'drawer' === $context ? 'toggleDrawer(false)' : ( 'inner-mobile' === $context ? 'toggleInnerMobileMenu()' : '' ) );
+
+	$fallback = static function () use ( $context, $close_js ): void {
+		$items = array(
+			array( __( 'Trang chủ', 'korean-jujube-story' ), home_url( '/' ), true ),
+			array( __( 'Về chúng tôi', 'korean-jujube-story' ), kjs_section_url( 'core-values' ), false ),
+			array( __( 'Hành trình & Chất lượng', 'korean-jujube-story' ), kjs_section_url( 'journey' ), false ),
+			array( __( 'Sản phẩm', 'korean-jujube-story' ), kjs_section_url( 'products' ), false ),
+			array( __( 'Chứng nhận & Truy xuất', 'korean-jujube-story' ), kjs_section_url( 'certifications' ), false ),
+			array( __( 'Hợp tác B2B', 'korean-jujube-story' ), kjs_section_url( 'b2b-section' ), false ),
+			array( __( 'Liên hệ', 'korean-jujube-story' ), kjs_section_url( 'footer' ), false ),
+		);
+
+		if ( in_array( $context, array( 'mobile', 'drawer', 'inner-mobile' ), true ) ) {
+			echo '<ul class="kjs-mobile-nav space-y-2">';
+			foreach ( $items as $i => $item ) {
+				[ $label, $url, $current ] = $item;
+				$cls = $current
+					? 'block px-3 py-2 rounded-lg font-semibold text-burgundy bg-burgundy-soft'
+					: 'block px-3 py-2 rounded-lg text-stone-700 hover:bg-cream';
+				$on  = $close_js ? ' onclick="' . esc_attr( $close_js ) . '"' : '';
+				printf(
+					'<li><a href="%s" class="%s"%s>%s</a></li>',
+					esc_url( $url ),
+					esc_attr( $cls ),
+					$on, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+					esc_html( $label )
+				);
+			}
+			echo '</ul>';
 			return;
 		}
 		?>
 		<ul class="flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide">
-			<li>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-1.5 text-champagne-light font-semibold py-2 border-b-2 border-champagne">
-					<i data-lucide="home" class="w-3.5 h-3.5"></i> <?php echo esc_html__( 'Trang chủ', 'korean-jujube-story' ); ?>
-				</a>
-			</li>
-			<li><a href="#core-values" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Về chúng tôi', 'korean-jujube-story' ); ?></a></li>
-			<li><a href="#journey" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Hành trình & Chất lượng', 'korean-jujube-story' ); ?></a></li>
-			<li><a href="#products" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Sản phẩm', 'korean-jujube-story' ); ?></a></li>
-			<li><a href="#certifications" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Chứng nhận & Truy xuất', 'korean-jujube-story' ); ?></a></li>
-			<li><a href="#b2b-section" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Hợp tác B2B', 'korean-jujube-story' ); ?></a></li>
-			<li><a href="#footer" class="hover:text-champagne-light transition-colors py-2"><?php echo esc_html__( 'Liên hệ', 'korean-jujube-story' ); ?></a></li>
+			<?php foreach ( $items as $item ) : ?>
+				<?php [ $label, $url, $current ] = $item; ?>
+				<li>
+					<a href="<?php echo esc_url( $url ); ?>" class="<?php echo $current ? 'flex items-center gap-1.5 text-champagne-light font-semibold py-2 border-b-2 border-champagne' : 'hover:text-champagne-light transition-colors py-2'; ?>">
+						<?php if ( $current ) : ?><i data-lucide="home" class="w-3.5 h-3.5"></i> <?php endif; ?>
+						<?php echo esc_html( $label ); ?>
+					</a>
+				</li>
+			<?php endforeach; ?>
 		</ul>
 		<?php
 	};
 
-	if ( 'mobile' === $context ) {
-		wp_nav_menu(
-			array(
-				'theme_location' => 'primary',
-				'container'      => false,
-				'menu_class'     => 'kjs-mobile-nav space-y-2',
-				'fallback_cb'    => $fallback,
-				'depth'          => 1,
-			)
-		);
-		return;
-	}
+	$GLOBALS['kjs_nav_close_js'] = $close_js;
+
+	$menu_class = 'desktop' === $context
+		? 'flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide kjs-primary-nav'
+		: 'kjs-mobile-nav space-y-2';
 
 	wp_nav_menu(
 		array(
 			'theme_location' => 'primary',
 			'container'      => false,
-			'menu_class'     => 'flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide kjs-primary-nav',
+			'menu_class'     => $menu_class,
 			'fallback_cb'    => $fallback,
 			'depth'          => 1,
 		)
 	);
+
+	$GLOBALS['kjs_nav_close_js'] = '';
 }
 
 /**
