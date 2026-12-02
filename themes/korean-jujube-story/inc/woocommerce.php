@@ -118,27 +118,156 @@ function kjs_wc_cart_url(): string {
 }
 
 /**
- * Metabox.
+ * Default Nhãn nổi bật terms.
+ *
+ * @return array<string,string> slug => name
  */
-function kjs_register_product_metabox(): void {
-	add_meta_box(
-		'kjs_product_info',
-		__( 'Thông tin sản phẩm (KJS)', 'korean-jujube-story' ),
-		'kjs_render_product_metabox',
-		'product',
-		'normal',
-		'high'
+function kjs_product_label_terms(): array {
+	return array(
+		'chu-luc-ban-chay' => 'Chủ lực · Bán chạy',
+		'qua-bieu-cao-cap'  => 'Quà biếu cao cấp',
+		'mau-moi'           => 'Mẫu mới',
 	);
 }
-add_action( 'add_meta_boxes', 'kjs_register_product_metabox' );
 
 /**
+ * Register product_label taxonomy + seed fixed terms.
+ */
+function kjs_register_product_label_taxonomy(): void {
+	$labels = array(
+		'name'          => __( 'Nhãn nổi bật', 'korean-jujube-story' ),
+		'singular_name' => __( 'Nhãn nổi bật', 'korean-jujube-story' ),
+		'search_items'  => __( 'Tìm nhãn', 'korean-jujube-story' ),
+		'all_items'     => __( 'Tất cả nhãn', 'korean-jujube-story' ),
+		'edit_item'     => __( 'Sửa nhãn', 'korean-jujube-story' ),
+		'update_item'   => __( 'Cập nhật nhãn', 'korean-jujube-story' ),
+		'add_new_item'  => __( 'Thêm nhãn', 'korean-jujube-story' ),
+		'new_item_name' => __( 'Tên nhãn mới', 'korean-jujube-story' ),
+		'menu_name'     => __( 'Nhãn nổi bật', 'korean-jujube-story' ),
+	);
+
+	register_taxonomy(
+		'product_label',
+		array( 'product' ),
+		array(
+			'labels'            => $labels,
+			'public'            => true,
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'show_in_nav_menus' => false,
+			'show_in_rest'      => true,
+			'hierarchical'      => false,
+			'query_var'         => true,
+			'rewrite'           => array( 'slug' => 'nhan-noi-bat' ),
+			'meta_box_cb'       => 'kjs_product_label_meta_box',
+		)
+	);
+
+	kjs_ensure_product_label_terms();
+
+	if ( '1.4.8' !== get_option( 'kjs_product_label_rewrite_ver' ) ) {
+		flush_rewrite_rules( false );
+		update_option( 'kjs_product_label_rewrite_ver', '1.4.8', false );
+	}
+}
+add_action( 'init', 'kjs_register_product_label_taxonomy', 20 );
+
+/**
+ * Ensure the three preset label terms exist.
+ */
+function kjs_ensure_product_label_terms(): void {
+	if ( ! taxonomy_exists( 'product_label' ) ) {
+		return;
+	}
+	foreach ( kjs_product_label_terms() as $slug => $name ) {
+		if ( ! term_exists( $slug, 'product_label' ) ) {
+			wp_insert_term( $name, 'product_label', array( 'slug' => $slug ) );
+		}
+	}
+}
+
+/**
+ * Single-select radio metabox for product_label (badge is one label).
+ *
  * @param WP_Post $post Post.
  */
-function kjs_render_product_metabox( $post ): void {
+function kjs_product_label_meta_box( $post ): void {
+	$terms    = get_terms(
+		array(
+			'taxonomy'   => 'product_label',
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	$selected = 0;
+	$current  = get_the_terms( $post->ID, 'product_label' );
+	if ( $current && ! is_wp_error( $current ) ) {
+		$selected = (int) $current[0]->term_id;
+	}
+
+	wp_nonce_field( 'kjs_product_label_save', 'kjs_product_label_nonce' );
+	echo '<div id="taxonomy-product_label" class="categorydiv">';
+	echo '<ul class="categorychecklist form-no-clear" style="margin:0">';
+	echo '<li><label class="selectit"><input type="radio" name="kjs_product_label" value="0"' . checked( $selected, 0, false ) . '> ' . esc_html__( '— Không chọn —', 'korean-jujube-story' ) . '</label></li>';
+	if ( ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $term ) {
+			printf(
+				'<li><label class="selectit"><input type="radio" name="kjs_product_label" value="%1$d"%2$s> %3$s</label></li>',
+				(int) $term->term_id,
+				checked( $selected, (int) $term->term_id, false ),
+				esc_html( $term->name )
+			);
+		}
+	}
+	echo '</ul></div>';
+}
+
+/**
+ * Persist product_label radio selection.
+ *
+ * @param int $post_id Post ID.
+ */
+function kjs_save_product_label( int $post_id ): void {
+	if ( ! isset( $_POST['kjs_product_label_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kjs_product_label_nonce'] ) ), 'kjs_product_label_save' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	if ( 'product' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['kjs_product_label'] ) ) {
+		return;
+	}
+	$term_id = (int) $_POST['kjs_product_label'];
+	if ( $term_id > 0 ) {
+		wp_set_object_terms( $post_id, array( $term_id ), 'product_label', false );
+	} else {
+		wp_set_object_terms( $post_id, array(), 'product_label', false );
+	}
+}
+add_action( 'save_post_product', 'kjs_save_product_label' );
+
+/**
+ * Product info fields — rendered directly under the product title.
+ *
+ * @param WP_Post $post Post.
+ */
+function kjs_render_product_metabox_after_title( $post ): void {
+	if ( ! $post instanceof WP_Post || 'product' !== $post->post_type ) {
+		return;
+	}
+
 	wp_nonce_field( 'kjs_product_meta_save', 'kjs_product_meta_nonce' );
 	$fields = kjs_product_meta_fields();
-	echo '<div class="kjs-product-metabox" style="display:grid;gap:12px;padding-top:6px">';
+	echo '<div id="kjs_product_info" class="postbox" style="margin-top:16px">';
+	echo '<div class="postbox-header"><h2 class="hndle">' . esc_html__( 'Thông tin sản phẩm', 'korean-jujube-story' ) . '</h2></div>';
+	echo '<div class="inside"><div class="kjs-product-metabox" style="display:grid;gap:12px">';
 	foreach ( $fields as $key => $field ) {
 		$value = get_post_meta( $post->ID, $key, true );
 		if ( ( '' === $value || null === $value ) && '' !== $field['default'] ) {
@@ -163,9 +292,9 @@ function kjs_render_product_metabox( $post ): void {
 		}
 		echo '</p>';
 	}
-	echo '<p class="description" style="margin:0">' . esc_html__( 'Các field này hiển thị cố định ngay dưới tiêu đề sản phẩm trên trang chi tiết.', 'korean-jujube-story' ) . '</p>';
-	echo '</div>';
+	echo '</div></div></div>';
 }
+add_action( 'edit_form_after_title', 'kjs_render_product_metabox_after_title' );
 
 /**
  * @param int $post_id Post ID.
@@ -299,20 +428,47 @@ function kjs_render_shop_category_filter(): void {
 }
 
 /**
- * Badge text for loop cards.
+ * Sale discount percent (0 if not on sale / invalid).
+ */
+function kjs_product_sale_percent( WC_Product $product ): int {
+	if ( ! $product->is_on_sale() ) {
+		return 0;
+	}
+
+	if ( $product->is_type( 'variable' ) ) {
+		$regular = (float) $product->get_variation_regular_price( 'min', true );
+		$sale    = (float) $product->get_variation_sale_price( 'min', true );
+	} else {
+		$regular = (float) $product->get_regular_price();
+		$sale    = (float) $product->get_sale_price();
+	}
+
+	if ( $regular <= 0 || $sale < 0 || $sale >= $regular ) {
+		return 0;
+	}
+
+	return (int) max( 1, round( ( ( $regular - $sale ) / $regular ) * 100 ) );
+}
+
+/**
+ * Badge text for archive cards — product_label, else "Tiết kiệm X%" when on sale.
  */
 function kjs_product_loop_badge( WC_Product $product ): string {
-	if ( $product->is_on_sale() ) {
-		return __( 'Khuyến mãi', 'korean-jujube-story' );
+	$labels = get_the_terms( $product->get_id(), 'product_label' );
+	if ( $labels && ! is_wp_error( $labels ) && ! empty( $labels[0]->name ) ) {
+		return (string) $labels[0]->name;
 	}
-	if ( $product->is_featured() ) {
-		return __( 'Nổi bật', 'korean-jujube-story' );
+
+	$pct = kjs_product_sale_percent( $product );
+	if ( $pct > 0 ) {
+		return sprintf(
+			/* translators: %d: discount percent */
+			__( 'Tiết kiệm %d%%', 'korean-jujube-story' ),
+			$pct
+		);
 	}
-	$cats = get_the_terms( $product->get_id(), 'product_cat' );
-	if ( $cats && ! is_wp_error( $cats ) ) {
-		return (string) $cats[0]->name;
-	}
-	return __( 'Nhập khẩu chính ngạch', 'korean-jujube-story' );
+
+	return '';
 }
 
 /**
