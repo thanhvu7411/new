@@ -24,10 +24,17 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <button onclick="toggleSearchBar()" class="w-9 h-9 rounded-xl flex items-center justify-center text-stone-700 hover:bg-cream active:scale-95 transition-all" aria-label="Tìm kiếm">
                     <i data-lucide="search" class="w-4 h-4"></i>
                 </button>
+                <?php if ( function_exists( 'wc_get_cart_url' ) ) : ?>
+                <a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-burgundy hover:bg-burgundy-soft active:scale-95 transition-all" aria-label="<?php echo esc_attr__( 'Giỏ hàng', 'korean-jujube-story' ); ?>">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="mobile-cart-badge" class="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center shadow-xs"><?php echo esc_html( (string) ( function_exists( 'kjs_wc_cart_count' ) ? kjs_wc_cart_count() : 0 ) ); ?></span>
+                </a>
+                <?php else : ?>
                 <button onclick="openSheet('cart-sheet')" class="relative w-10 h-10 rounded-xl flex items-center justify-center text-burgundy hover:bg-burgundy-soft active:scale-95 transition-all" aria-label="Giỏ hàng">
                     <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                     <span id="mobile-cart-badge" class="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
                 </button>
+                <?php endif; ?>
             </div>
         </header>
         <!-- Expandable Quick Search Bar -->
