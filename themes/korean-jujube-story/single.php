@@ -2,6 +2,9 @@
 /**
  * Single post — archive/product visual language.
  *
+ * Hero sits outside <article> so Lamda TOC scopes to the content panel
+ * (top aligned with nội dung), not the thumbnail.
+ *
  * @package Korean_Jujube_Story
  */
 
@@ -22,7 +25,7 @@ while ( have_posts() ) :
 	$date_iso  = get_the_date( DATE_W3C );
 	$thumb     = get_the_post_thumbnail_url( get_the_ID(), 'large' );
 	?>
-	<article <?php post_class( 'kjs-single-post' ); ?>>
+	<div class="kjs-single-post">
 		<div class="kjs-single-post__hero<?php echo $thumb ? ' has-thumb' : ''; ?>">
 			<?php if ( $thumb ) : ?>
 				<figure class="kjs-single-post__media">
@@ -54,11 +57,13 @@ while ( have_posts() ) :
 			</header>
 		</div>
 
-		<div class="kjs-single-post__panel">
-			<div class="kjs-article-content entry-content">
-				<?php the_content(); ?>
+		<article <?php post_class( 'kjs-single-post__article article-inner' ); ?>>
+			<div class="kjs-single-post__panel">
+				<div class="kjs-article-content entry-content">
+					<?php the_content(); ?>
+				</div>
 			</div>
-		</div>
+		</article>
 
 		<?php
 		$related_args = array(
@@ -97,7 +102,7 @@ while ( have_posts() ) :
 				</div>
 			</section>
 		<?php endif; ?>
-	</article>
+	</div>
 	<?php
 endwhile;
 
