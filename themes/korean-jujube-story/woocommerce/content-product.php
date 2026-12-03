@@ -87,7 +87,7 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 		</div>
 
 		<div class="px-5 pb-5 pt-1 flex items-center justify-between gap-3">
-			<div>
+			<div class="min-w-0 flex-1">
 				<span class="text-[11px] text-stone-400 block"><?php echo esc_html__( 'Giá niêm yết', 'korean-jujube-story' ); ?></span>
 				<span class="font-serif font-extrabold text-xl text-burgundy kjs-home-product__price">
 					<?php echo wp_kses_post( $product->get_price_html() ); ?>
@@ -95,9 +95,9 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 			</div>
 			<?php
 			printf(
-				'<a href="%1$s" data-quantity="1" class="%2$s" data-product_id="%3$d" data-product_sku="%4$s" aria-label="%5$s" rel="nofollow"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>%6$s</span></a>',
+				'<a href="%1$s" data-quantity="1" class="%2$s" data-product_id="%3$d" data-product_sku="%4$s" aria-label="%5$s" rel="nofollow"><i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i><span>%6$s</span></a>',
 				esc_url( $product->add_to_cart_url() ),
-				esc_attr( $btn_class ),
+				esc_attr( $btn_class . ' whitespace-nowrap shrink-0' ),
 				(int) $product->get_id(),
 				esc_attr( $product->get_sku() ),
 				esc_attr( $product->add_to_cart_description() ),
