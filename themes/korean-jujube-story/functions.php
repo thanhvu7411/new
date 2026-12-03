@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.7.1' );
+define( 'KJS_THEME_VERSION', '1.8.0' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
@@ -17,6 +17,7 @@ define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
 require_once KJS_THEME_DIR . '/inc/forms.php';
 require_once KJS_THEME_DIR . '/inc/theme-options.php';
 require_once KJS_THEME_DIR . '/inc/page-templates.php';
+require_once KJS_THEME_DIR . '/inc/homepage-meta.php';
 
 /**
  * WooCommerce loads before the theme — safe to gate includes here.
