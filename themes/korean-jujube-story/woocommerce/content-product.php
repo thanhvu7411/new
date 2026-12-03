@@ -56,7 +56,7 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				</a>
 			</h3>
 
-			<ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
+			<ul class="kjs-home-product__meta text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
 				<?php if ( $origin ) : ?>
 				<li class="flex items-start gap-2">
 					<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Xuất xứ:', 'korean-jujube-story' ); ?></span>

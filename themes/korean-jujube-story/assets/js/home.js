@@ -100,7 +100,7 @@
                             ${p.name}
                         </h3>
 
-                        <ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
+                        <ul class="kjs-home-product__meta text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
                             <li class="flex items-start gap-2">
                                 <span class="kjs-home-product__meta-label text-stone-500">Xuất xứ:</span>
                                 <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.origin}</strong>
@@ -133,6 +133,9 @@
             `).join('');
 
             lucide.createIcons();
+            if (window.kjs && typeof window.kjs.equalizeProductCardMeta === 'function') {
+                window.kjs.equalizeProductCardMeta(grid);
+            }
         }
 
         // Filter Products by Category

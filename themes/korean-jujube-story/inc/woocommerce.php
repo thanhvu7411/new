@@ -105,6 +105,14 @@ function kjs_woocommerce_assets(): void {
 		KJS_THEME_VERSION
 	);
 
+	wp_enqueue_script(
+		'kjs-wc-product-card-equalize',
+		KJS_THEME_URI . '/assets/js/wc-product-card-equalize.js',
+		array(),
+		KJS_THEME_VERSION,
+		true
+	);
+
 	if ( function_exists( 'is_product' ) && is_product() ) {
 		wp_enqueue_script(
 			'kjs-wc-gallery-thumbs',
