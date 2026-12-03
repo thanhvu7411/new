@@ -284,10 +284,9 @@
 .woocommerce-page .products ul.kjs-home-product__meta,
 #product-grid ul.kjs-home-product__meta {
 	flex: 1 1 auto;
-	display: flex;
+	display: flex !important;
 	flex-direction: column;
-	gap: 0rem !important;
-	/* JS sets min-height to the tallest meta on the page */
+	gap: 0.5rem !important;
 	box-sizing: border-box;
 }
 
