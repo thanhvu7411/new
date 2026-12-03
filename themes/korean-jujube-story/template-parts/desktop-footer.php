@@ -104,9 +104,10 @@ $initials     = kjs_site_initials();
                         <img
                             src="<?php echo esc_url( kjs_moit_mark_url() ); ?>"
                             alt="<?php echo esc_attr__( 'Đã đăng ký với Bộ Công Thương', 'korean-jujube-story' ); ?>"
-                            width="600"
-                            height="227"
-                            class="kjs-moit-mark h-auto w-[200px] max-w-full"
+                            width="200"
+                            height="auto"
+                            class="kjs-moit-mark max-w-full"
+                            style="width:200px;height:auto"
                             loading="lazy"
                             decoding="async"
                         >
