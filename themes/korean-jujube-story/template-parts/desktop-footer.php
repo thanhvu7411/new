@@ -99,18 +99,19 @@ $initials     = kjs_site_initials();
                         <?php endif; ?>
                     </ul>
 
+                    <?php if ( kjs_show_moit_badge() ) : ?>
                     <div class="pt-2">
-                        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white text-stone-900 shadow-md border border-champagne">
-                            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                            </div>
-                            <div class="leading-tight">
-                                <div class="text-[10px] font-extrabold text-blue-900 uppercase">ĐÃ ĐĂNG KÝ VỚI</div>
-                                <div class="text-xs font-black text-red-700 uppercase">BỘ CÔNG THƯƠNG</div>
-                                <div class="text-[9px] font-semibold text-stone-500">ONLINE.GOV.VN</div>
-                            </div>
-                        </div>
+                        <img
+                            src="<?php echo esc_url( kjs_moit_mark_url() ); ?>"
+                            alt="<?php echo esc_attr__( 'Đã đăng ký với Bộ Công Thương', 'korean-jujube-story' ); ?>"
+                            width="600"
+                            height="227"
+                            class="kjs-moit-mark h-auto w-[180px] max-w-full"
+                            loading="lazy"
+                            decoding="async"
+                        >
                     </div>
+                    <?php endif; ?>
                 </div>
 
             </div>

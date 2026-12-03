@@ -236,6 +236,22 @@
 	color: #7a716b;
 }
 
+.kjs-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+	font-weight: 600;
+	color: #3f3732;
+}
+
+.kjs-check input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: #7b1e26;
+}
+
 .kjs-note {
 	display: flex;
 	gap: 12px;

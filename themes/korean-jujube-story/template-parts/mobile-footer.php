@@ -55,17 +55,19 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </div>
                 <?php endif; ?>
 
+                <?php if ( kjs_show_moit_badge() ) : ?>
                 <div class="pt-1">
-                    <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white text-stone-900 shadow-sm">
-                        <div class="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        </div>
-                        <div class="leading-tight">
-                            <div class="text-[9px] font-extrabold text-blue-900">ĐÃ ĐĂNG KÝ VỚI</div>
-                            <div class="text-[11px] font-black text-red-700">BỘ CÔNG THƯƠNG</div>
-                        </div>
-                    </div>
+                    <img
+                        src="<?php echo esc_url( kjs_moit_mark_url() ); ?>"
+                        alt="<?php echo esc_attr__( 'Đã đăng ký với Bộ Công Thương', 'korean-jujube-story' ); ?>"
+                        width="600"
+                        height="227"
+                        class="kjs-moit-mark h-auto w-[150px] max-w-full"
+                        loading="lazy"
+                        decoding="async"
+                    >
                 </div>
+                <?php endif; ?>
 
                 <div class="text-[10px] text-cream/65 pt-3 border-t border-white/10">
                     © <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( kjs_get_option( 'site_name' ) ); ?><?php echo kjs_get_option( 'company_name' ) ? ' — ' . esc_html( kjs_get_option( 'company_name' ) ) : ''; ?>.
