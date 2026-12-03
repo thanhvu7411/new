@@ -136,7 +136,9 @@
 }
 
 /* Product grid — 4 / row on desktop (same as homepage) */
+.woocommerce .products ul,
 .woocommerce ul.products,
+.woocommerce-page .products ul,
 .woocommerce-page ul.products {
 	display: grid !important;
 	grid-template-columns: repeat(1, minmax(0, 1fr));
