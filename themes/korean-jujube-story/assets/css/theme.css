@@ -235,6 +235,11 @@
 .kjs-single-post__hero.has-thumb .kjs-single-post__header .kjs-single-post__meta{
 	color:#fff !important;
 }
+.kjs-single-post__hero.has-thumb .kjs-single-post__header .kjs-single-post__meta i,
+.kjs-single-post__hero.has-thumb .kjs-single-post__header .kjs-single-post__meta svg{
+	color:#fff !important;
+	stroke:#fff !important;
+}
 .kjs-single-post__eyebrow{
 	display:flex;
 	align-items:center;
