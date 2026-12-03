@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.6.13' );
+define( 'KJS_THEME_VERSION', '1.6.14' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
@@ -122,8 +122,33 @@ function kjs_enqueue_assets(): void {
 		KJS_THEME_VERSION,
 		true
 	);
+
+	if ( is_home() || is_archive() ) {
+		wp_enqueue_script(
+			'kjs-archive-ajax',
+			KJS_THEME_URI . '/assets/js/archive-ajax.js',
+			array( 'lucide' ),
+			KJS_THEME_VERSION,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'kjs_enqueue_assets' );
+
+/**
+ * Post archive density — card grid + AJAX pagination.
+ *
+ * @param WP_Query $query Query.
+ */
+function kjs_post_archive_query( WP_Query $query ): void {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+	if ( $query->is_home() || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() ) {
+		$query->set( 'posts_per_page', 8 );
+	}
+}
+add_action( 'pre_get_posts', 'kjs_post_archive_query' );
 
 /**
  * Body classes.
