@@ -248,6 +248,49 @@
 	list-style: none !important;
 }
 
+/* Equal-height cards: title + meta align across the row */
+.woocommerce ul.products li.kjs-home-product,
+.woocommerce-page ul.products li.kjs-home-product {
+	display: flex !important;
+	flex-direction: column;
+	height: 100%;
+}
+
+.kjs-home-product__card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.kjs-home-product__body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.kjs-home-product__title {
+	/* Reserve 2 lines so titles align across cards */
+	min-height: calc(1.125rem * 1.375 * 2);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	margin: 0;
+}
+
+.kjs-home-product__meta {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-height: 8.5rem;
+}
+
+.kjs-home-product__footer {
+	margin-top: auto;
+}
+
 /* Meta labels: one line + aligned column (Xuất xứ / Vùng trồng / Quy cách) */
 .kjs-home-product__meta-label {
 	flex: 0 0 5.5rem;
@@ -260,6 +303,11 @@
 	flex: 1 1 auto;
 	min-width: 0;
 	line-height: 1.35;
+}
+
+#product-grid > .kjs-home-product__card,
+#product-grid > article {
+	height: 100%;
 }
 
 /* Generic Woo buttons (cart/checkout etc.) */

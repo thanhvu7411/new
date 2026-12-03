@@ -81,57 +81,51 @@
             }
 
             grid.innerHTML = filtered.map(p => `
-                <article class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-xl border border-champagne/30 flex flex-col justify-between transition-all duration-300">
-                    <div>
-                        <!-- Product Image & Brand Packaging Header -->
-                        <div class="relative aspect-[4/3] bg-cream overflow-hidden">
-                            <img src="${p.image}" 
-                                 onerror="this.src='https://placehold.co/600x450/FAF6F0/7B1E26?text=Korean+Jujube+Story'"
-                                 alt="${p.name}" 
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-3 left-3 bg-burgundy text-white text-[11px] font-semibold px-3 py-1 rounded-full shadow">
-                                ${p.badge}
-                            </span>
-                            <span class="absolute bottom-2.5 right-2.5 bg-cream-light/95 backdrop-blur-xs text-forest text-[10px] font-bold px-2.5 py-1 rounded-lg border border-forest/20">
-                                Nhập khẩu chính ngạch
-                            </span>
-                        </div>
-
-                        <!-- Product Info & Provenance Specs -->
-                        <div class="p-5 space-y-3">
-                            <h3 class="font-serif font-bold text-lg text-stone-900 group-hover:text-burgundy transition-colors leading-snug">
-                                ${p.name}
-                            </h3>
-
-                            <!-- Transparency Metadata List (As requested in review D) -->
-                            <ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
-                                <li class="flex items-start gap-2">
-                                    <span class="kjs-home-product__meta-label text-stone-500">Xuất xứ:</span>
-                                    <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.origin}</strong>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <span class="kjs-home-product__meta-label text-stone-500">Vùng trồng:</span>
-                                    <strong class="kjs-home-product__meta-value text-forest text-right">${p.region}</strong>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <span class="kjs-home-product__meta-label text-stone-500">Quy cách:</span>
-                                    <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.weight}</strong>
-                                </li>
-                                <li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
-                                    <span class="font-semibold text-burgundy">Đặc điểm:</span> ${p.feature}
-                                </li>
-                            </ul>
-                        </div>
+                <article class="kjs-home-product__card group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-xl border border-champagne/30 flex flex-col transition-all duration-300 h-full">
+                    <div class="relative aspect-[4/3] bg-cream overflow-hidden shrink-0">
+                        <img src="${p.image}" 
+                             onerror="this.src='https://placehold.co/600x450/FAF6F0/7B1E26?text=Korean+Jujube+Story'"
+                             alt="${p.name}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 bg-burgundy text-white text-[11px] font-semibold px-3 py-1 rounded-full shadow">
+                            ${p.badge}
+                        </span>
+                        <span class="absolute bottom-2.5 right-2.5 bg-cream-light/95 backdrop-blur-xs text-forest text-[10px] font-bold px-2.5 py-1 rounded-lg border border-forest/20">
+                            Nhập khẩu chính ngạch
+                        </span>
                     </div>
 
-                    <!-- Price & Add to Cart -->
-                    <div class="px-5 pb-5 pt-1 flex items-center justify-between gap-3">
+                    <div class="kjs-home-product__body p-5 space-y-3 flex flex-col flex-1 min-h-0">
+                        <h3 class="kjs-home-product__title font-serif font-bold text-lg text-stone-900 group-hover:text-burgundy transition-colors leading-snug">
+                            ${p.name}
+                        </h3>
+
+                        <ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
+                            <li class="flex items-start gap-2">
+                                <span class="kjs-home-product__meta-label text-stone-500">Xuất xứ:</span>
+                                <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.origin}</strong>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="kjs-home-product__meta-label text-stone-500">Vùng trồng:</span>
+                                <strong class="kjs-home-product__meta-value text-forest text-right">${p.region}</strong>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="kjs-home-product__meta-label text-stone-500">Quy cách:</span>
+                                <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.weight}</strong>
+                            </li>
+                            <li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
+                                <span class="font-semibold text-burgundy">Đặc điểm:</span> ${p.feature}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="kjs-home-product__footer px-5 pb-5 pt-1 flex items-center justify-between gap-3 shrink-0">
                         <div>
                             <span class="text-[11px] text-stone-400 block">Giá niêm yết</span>
                             <span class="font-serif font-extrabold text-xl text-burgundy">${formatVND(p.price)}</span>
                         </div>
-                        <button onclick="addToCart(${p.id})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-95">
-                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <button onclick="addToCart(${p.id})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white text-xs font-semibold shadow-sm hover:shadow transition-all active:scale-95 whitespace-nowrap shrink-0">
+                            <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i>
                             <span>Thêm giỏ</span>
                         </button>
                     </div>

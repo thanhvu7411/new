@@ -30,63 +30,61 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 }
 ?>
 <li <?php wc_product_class( 'kjs-home-product', $product ); ?>>
-	<article class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-xl border border-champagne/30 flex flex-col justify-between transition-all duration-300 h-full">
-		<div>
-			<a href="<?php the_permalink(); ?>" class="relative aspect-[4/3] bg-cream overflow-hidden block">
-				<img
-					src="<?php echo esc_url( $img_url ); ?>"
-					alt="<?php echo esc_attr( $img_alt ); ?>"
-					class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-					loading="lazy"
-					decoding="async"
-				>
-				<?php if ( $badge ) : ?>
-				<span class="absolute top-3 left-3 bg-burgundy text-white text-[11px] font-semibold px-3 py-1 rounded-full shadow">
-					<?php echo esc_html( $badge ); ?>
-				</span>
+	<article class="kjs-home-product__card group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-xl border border-champagne/30 flex flex-col transition-all duration-300 h-full">
+		<a href="<?php the_permalink(); ?>" class="relative aspect-[4/3] bg-cream overflow-hidden block shrink-0">
+			<img
+				src="<?php echo esc_url( $img_url ); ?>"
+				alt="<?php echo esc_attr( $img_alt ); ?>"
+				class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+				loading="lazy"
+				decoding="async"
+			>
+			<?php if ( $badge ) : ?>
+			<span class="absolute top-3 left-3 bg-burgundy text-white text-[11px] font-semibold px-3 py-1 rounded-full shadow">
+				<?php echo esc_html( $badge ); ?>
+			</span>
+			<?php endif; ?>
+			<span class="absolute bottom-2.5 right-2.5 bg-cream-light/95 backdrop-blur-xs text-forest text-[10px] font-bold px-2.5 py-1 rounded-lg border border-forest/20">
+				<?php echo esc_html__( 'Nhập khẩu chính ngạch', 'korean-jujube-story' ); ?>
+			</span>
+		</a>
+
+		<div class="kjs-home-product__body p-5 space-y-3 flex flex-col flex-1 min-h-0">
+			<h3 class="kjs-home-product__title font-serif font-bold text-lg text-stone-900 group-hover:text-burgundy transition-colors leading-snug">
+				<a href="<?php the_permalink(); ?>" class="text-inherit no-underline">
+					<?php echo esc_html( $product->get_name() ); ?>
+				</a>
+			</h3>
+
+			<ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25 flex-1">
+				<?php if ( $origin ) : ?>
+				<li class="flex items-start gap-2">
+					<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Xuất xứ:', 'korean-jujube-story' ); ?></span>
+					<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $origin ); ?></strong>
+				</li>
 				<?php endif; ?>
-				<span class="absolute bottom-2.5 right-2.5 bg-cream-light/95 backdrop-blur-xs text-forest text-[10px] font-bold px-2.5 py-1 rounded-lg border border-forest/20">
-					<?php echo esc_html__( 'Nhập khẩu chính ngạch', 'korean-jujube-story' ); ?>
-				</span>
-			</a>
-
-			<div class="p-5 space-y-3">
-				<h3 class="font-serif font-bold text-lg text-stone-900 group-hover:text-burgundy transition-colors leading-snug">
-					<a href="<?php the_permalink(); ?>" class="text-inherit no-underline">
-						<?php echo esc_html( $product->get_name() ); ?>
-					</a>
-				</h3>
-
-				<ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
-					<?php if ( $origin ) : ?>
-					<li class="flex items-start gap-2">
-						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Xuất xứ:', 'korean-jujube-story' ); ?></span>
-						<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $origin ); ?></strong>
-					</li>
-					<?php endif; ?>
-					<?php if ( $region ) : ?>
-					<li class="flex items-start gap-2">
-						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Vùng trồng:', 'korean-jujube-story' ); ?></span>
-						<strong class="kjs-home-product__meta-value text-forest text-right"><?php echo esc_html( $region ); ?></strong>
-					</li>
-					<?php endif; ?>
-					<?php if ( $spec ) : ?>
-					<li class="flex items-start gap-2">
-						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Quy cách:', 'korean-jujube-story' ); ?></span>
-						<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $spec ); ?></strong>
-					</li>
-					<?php endif; ?>
-					<?php if ( $feature ) : ?>
-					<li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
-						<span class="font-semibold text-burgundy"><?php echo esc_html__( 'Đặc điểm:', 'korean-jujube-story' ); ?></span>
-						<?php echo esc_html( $feature ); ?>
-					</li>
-					<?php endif; ?>
-				</ul>
-			</div>
+				<?php if ( $region ) : ?>
+				<li class="flex items-start gap-2">
+					<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Vùng trồng:', 'korean-jujube-story' ); ?></span>
+					<strong class="kjs-home-product__meta-value text-forest text-right"><?php echo esc_html( $region ); ?></strong>
+				</li>
+				<?php endif; ?>
+				<?php if ( $spec ) : ?>
+				<li class="flex items-start gap-2">
+					<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Quy cách:', 'korean-jujube-story' ); ?></span>
+					<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $spec ); ?></strong>
+				</li>
+				<?php endif; ?>
+				<?php if ( $feature ) : ?>
+				<li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
+					<span class="font-semibold text-burgundy"><?php echo esc_html__( 'Đặc điểm:', 'korean-jujube-story' ); ?></span>
+					<?php echo esc_html( $feature ); ?>
+				</li>
+				<?php endif; ?>
+			</ul>
 		</div>
 
-		<div class="px-5 pb-5 pt-1 flex items-center justify-between gap-3">
+		<div class="kjs-home-product__footer px-5 pb-5 pt-1 flex items-center justify-between gap-3 shrink-0">
 			<div class="min-w-0 flex-1">
 				<span class="text-[11px] text-stone-400 block"><?php echo esc_html__( 'Giá niêm yết', 'korean-jujube-story' ); ?></span>
 				<span class="font-serif font-extrabold text-xl text-burgundy kjs-home-product__price">
