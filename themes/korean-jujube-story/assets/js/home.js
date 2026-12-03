@@ -134,7 +134,7 @@
 
             lucide.createIcons();
             if (window.kjs && typeof window.kjs.equalizeProductCardMeta === 'function') {
-                window.kjs.equalizeProductCardMeta(grid);
+                window.kjs.equalizeProductCardMeta();
             }
         }
 

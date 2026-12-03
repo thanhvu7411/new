@@ -1,32 +1,17 @@
 /**
- * Equalize .kjs-home-product__meta min-height to the tallest card in each row.
+ * Equalize .kjs-home-product__meta min-height to the tallest block on the page.
  */
 (function () {
   'use strict';
 
   var SELECTOR = '.kjs-home-product__meta';
 
-  function groupByRow(nodes) {
-    var rows = [];
-    var current = null;
-    var lastTop = null;
-
-    nodes.forEach(function (el) {
-      var top = Math.round(el.getBoundingClientRect().top);
-      if (lastTop === null || Math.abs(top - lastTop) > 2) {
-        current = [];
-        rows.push(current);
-        lastTop = top;
-      }
-      current.push(el);
-    });
-
-    return rows;
+  function isVisible(el) {
+    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
   }
 
-  function equalize(root) {
-    var scope = root && root.querySelectorAll ? root : document;
-    var metas = Array.prototype.slice.call(scope.querySelectorAll(SELECTOR));
+  function equalize() {
+    var metas = Array.prototype.slice.call(document.querySelectorAll(SELECTOR)).filter(isVisible);
     if (!metas.length) {
       return;
     }
@@ -35,51 +20,64 @@
       el.style.minHeight = '';
     });
 
-    // Force layout, then match tallest per visual row.
+    // Force layout, then match the single tallest meta on the page.
     void document.body.offsetHeight;
 
-    groupByRow(metas).forEach(function (row) {
-      var max = 0;
-      row.forEach(function (el) {
-        max = Math.max(max, el.offsetHeight);
-      });
-      if (max > 0) {
-        row.forEach(function (el) {
-          el.style.minHeight = max + 'px';
-        });
-      }
+    var max = 0;
+    metas.forEach(function (el) {
+      max = Math.max(max, el.offsetHeight);
     });
+
+    if (max > 0) {
+      metas.forEach(function (el) {
+        el.style.minHeight = max + 'px';
+      });
+    }
   }
 
   var scheduled = null;
-  function schedule(root) {
+  function schedule() {
     if (scheduled) {
       window.cancelAnimationFrame(scheduled);
     }
     scheduled = window.requestAnimationFrame(function () {
       scheduled = null;
-      equalize(root || document);
+      equalize();
     });
   }
 
   function boot() {
-    schedule(document);
-    window.addEventListener('resize', function () {
-      schedule(document);
-    });
+    schedule();
+    window.addEventListener('resize', schedule);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        schedule(document);
-      });
+      document.fonts.ready.then(schedule);
     }
 
     // Homepage product grid re-renders via JS.
     var grid = document.getElementById('product-grid');
     if (grid && typeof MutationObserver !== 'undefined') {
-      var mo = new MutationObserver(function () {
-        schedule(grid);
-      });
+      var mo = new MutationObserver(schedule);
       mo.observe(grid, { childList: true, subtree: true });
+    }
+
+    // Shop / related product lists may hydrate after first paint.
+    if (typeof MutationObserver !== 'undefined') {
+      var shopMo = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var nodes = mutations[i].addedNodes;
+          for (var j = 0; j < nodes.length; j++) {
+            var node = nodes[j];
+            if (!(node instanceof Element)) {
+              continue;
+            }
+            if (node.matches && (node.matches(SELECTOR) || node.querySelector(SELECTOR))) {
+              schedule();
+              return;
+            }
+          }
+        }
+      });
+      shopMo.observe(document.body, { childList: true, subtree: true });
     }
   }
 
