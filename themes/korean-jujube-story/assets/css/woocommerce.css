@@ -361,6 +361,106 @@
 	margin: 0 !important;
 }
 
+/* Gallery thumbs — 5 square on one row + optional arrows */
+.kjs-thumb-carousel {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-top: 0.75rem;
+	width: 100%;
+}
+
+.kjs-thumb-carousel__viewport {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.kjs-thumb-carousel__btn {
+	flex: 0 0 auto;
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid rgba(200, 162, 82, 0.45);
+	border-radius: 999px;
+	background: #fffdf9;
+	color: #7b1e26;
+	font-size: 1.25rem;
+	line-height: 1;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+	transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.kjs-thumb-carousel.is-scrollable .kjs-thumb-carousel__btn {
+	display: inline-flex;
+}
+
+.kjs-thumb-carousel__btn:hover:not(:disabled) {
+	background: #faf6f0;
+}
+
+.kjs-thumb-carousel__btn:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.woocommerce div.product div.images .flex-control-thumbs,
+.woocommerce-product-gallery .flex-control-thumbs,
+.kjs-thumb-carousel .flex-control-thumbs {
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	align-items: stretch;
+	gap: 8px;
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none !important;
+	width: max-content;
+	max-width: none !important;
+	transition: transform 0.3s ease;
+	will-change: transform;
+}
+
+.woocommerce div.product div.images .flex-control-thumbs li,
+.woocommerce-product-gallery .flex-control-thumbs li,
+.kjs-thumb-carousel .flex-control-thumbs li {
+	float: none !important;
+	width: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	border-radius: 0.65rem;
+	border: 1px solid rgba(200, 162, 82, 0.28);
+	background: #faf6f0;
+}
+
+.woocommerce div.product div.images .flex-control-thumbs li img,
+.woocommerce-product-gallery .flex-control-thumbs li img,
+.kjs-thumb-carousel .flex-control-thumbs li img {
+	display: block !important;
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover !important;
+	object-position: center;
+	margin: 0 !important;
+	padding: 0 !important;
+	opacity: 0.72;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.woocommerce div.product div.images .flex-control-thumbs li img.flex-active,
+.woocommerce-product-gallery .flex-control-thumbs li img.flex-active,
+.kjs-thumb-carousel .flex-control-thumbs li img.flex-active,
+.woocommerce div.product div.images .flex-control-thumbs li img:hover,
+.woocommerce-product-gallery .flex-control-thumbs li img:hover {
+	opacity: 1;
+}
+
 .kjs-single-product__summary,
 .woocommerce div.product.kjs-single-product div.summary {
 	width: 100% !important;

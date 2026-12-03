@@ -104,6 +104,16 @@ function kjs_woocommerce_assets(): void {
 		array( 'kjs-theme' ),
 		KJS_THEME_VERSION
 	);
+
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		wp_enqueue_script(
+			'kjs-wc-gallery-thumbs',
+			KJS_THEME_URI . '/assets/js/wc-gallery-thumbs.js',
+			array( 'jquery', 'flexslider', 'wc-single-product' ),
+			KJS_THEME_VERSION,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'kjs_woocommerce_assets', 20 );
 
