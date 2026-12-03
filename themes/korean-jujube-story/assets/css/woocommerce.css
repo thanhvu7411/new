@@ -142,6 +142,7 @@
 .woocommerce-page ul.products {
 	display: grid !important;
 	grid-template-columns: repeat(1, minmax(0, 1fr));
+	gap: 1.5rem;
 	padding: 0.75rem !important;
 	list-style: none;
 	clear: both;
@@ -151,6 +152,7 @@
 	.woocommerce ul.products,
 	.woocommerce-page ul.products {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 1.75rem;
 	}
 }
 
@@ -282,7 +284,7 @@
 	flex: 1 1 auto;
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.5rem !important;
 	/* JS sets min-height to the tallest meta in view */
 	box-sizing: border-box;
 }
