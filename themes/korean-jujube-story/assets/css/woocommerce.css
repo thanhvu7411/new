@@ -345,11 +345,6 @@
 		gap: 2.25rem 2.5rem;
 		align-items: start;
 	}
-
-	.kjs-desktop .kjs-single-product__gallery {
-		position: sticky;
-		top: 6.5rem;
-	}
 }
 
 .kjs-single-product__gallery .woocommerce-product-gallery,
@@ -467,6 +462,8 @@
 	float: none !important;
 	margin: 0 !important;
 	clear: none !important;
+	position: sticky;
+	top: 0;
 }
 
 .kjs-single-product__hero::after {
@@ -505,7 +502,7 @@
 
 /* Description — article / post typography */
 .kjs-article-content {
-	max-width: 70%;
+	max-width: 100%;
 	color: #44403c;
 	font-size: 1.05rem;
 	line-height: 1.8;
