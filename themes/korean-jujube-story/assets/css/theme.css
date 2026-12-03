@@ -188,3 +188,143 @@
 	color:#fff;
 	border-color:#7b1e26;
 }
+
+/* Single post */
+.kjs-single-post__header{
+	margin-bottom:1.5rem;
+	border-radius:1.5rem;
+	background:linear-gradient(160deg,#fff 0%,#faf6f0 55%,#f3ebe0 100%);
+	border:1px solid rgba(200,162,82,.28);
+	box-shadow:0 10px 28px -22px rgba(123,30,38,.35);
+}
+.kjs-single-post__eyebrow{
+	display:flex;
+	align-items:center;
+	gap:.75rem;
+	margin-bottom:.65rem;
+	font-size:.7rem;
+	font-weight:700;
+	letter-spacing:.2em;
+	text-transform:uppercase;
+	color:#7b1e26;
+}
+.kjs-single-post__rule{
+	display:inline-block;
+	width:2rem;
+	height:2px;
+	background:#7b1e26;
+}
+.kjs-single-post__cat{
+	display:inline-flex;
+	align-items:center;
+	margin-bottom:.75rem;
+	padding:.35rem .8rem;
+	border-radius:999px;
+	font-size:.75rem;
+	font-weight:600;
+	text-decoration:none;
+	color:#7b1e26;
+	background:#faf6f0;
+	border:1px solid rgba(200,162,82,.35);
+}
+.kjs-single-post__cat:hover{
+	background:#7b1e26;
+	color:#fff;
+	border-color:#7b1e26;
+}
+.kjs-single-post__title{
+	margin:0 0 .85rem;
+	font-size:clamp(1.75rem,3.2vw,2.5rem);
+	font-weight:800;
+	color:#7b1e26;
+	line-height:1.2;
+}
+.kjs-single-post__meta{
+	display:flex;
+	flex-wrap:wrap;
+	gap:.75rem 1.25rem;
+	font-size:.875rem;
+	font-weight:600;
+	color:#57534e;
+}
+.kjs-single-post__media{
+	margin:0 0 1.5rem;
+	border-radius:1.5rem;
+	overflow:hidden;
+	border:1px solid rgba(200,162,82,.28);
+	background:#faf6f0;
+	box-shadow:0 12px 30px -22px rgba(123,30,38,.4);
+}
+.kjs-single-post__img{
+	display:block;
+	width:100%;
+	height:auto;
+	aspect-ratio:16 / 9;
+	object-fit:cover;
+}
+.kjs-single-post__panel{
+	background:#fff;
+	border:1px solid rgba(200,162,82,.28);
+	border-radius:1.5rem;
+	padding:1.35rem 1.35rem 1.6rem;
+	margin-bottom:2.5rem;
+}
+@media (min-width:768px){
+	.kjs-single-post__panel{padding:1.75rem 2rem 2rem}
+}
+.kjs-single-post__related{margin-top:.5rem}
+.kjs-single-post__related-head{margin-bottom:1.25rem}
+.kjs-single-post__related-title{
+	margin:0;
+	font-size:clamp(1.35rem,2.4vw,1.75rem);
+	font-weight:800;
+	color:#7b1e26;
+	line-height:1.25;
+}
+
+/* Article typography (shared with product description) */
+.kjs-article-content{
+	max-width:100%;
+	color:#44403c;
+	font-size:1.05rem;
+	line-height:1.8;
+}
+.kjs-article-content > *:first-child{margin-top:0}
+.kjs-article-content > *:last-child{margin-bottom:0}
+.kjs-article-content p{margin:0 0 1.15em}
+.kjs-article-content h2,
+.kjs-article-content h3,
+.kjs-article-content h4{
+	font-family:"Playfair Display",Georgia,serif;
+	color:#7b1e26;
+	font-weight:700;
+	line-height:1.3;
+	margin:1.6em 0 .65em;
+}
+.kjs-article-content h2{font-size:1.45rem}
+.kjs-article-content h3{font-size:1.25rem}
+.kjs-article-content h4{font-size:1.1rem}
+.kjs-article-content ul,
+.kjs-article-content ol{margin:0 0 1.15em;padding-left:1.35em}
+.kjs-article-content ul{list-style:disc}
+.kjs-article-content ol{list-style:decimal}
+.kjs-article-content li{margin:.35em 0}
+.kjs-article-content a{color:#7b1e26;text-decoration:underline;text-underline-offset:2px}
+.kjs-article-content img,
+.kjs-article-content figure{
+	display:block;
+	max-width:100%;
+	height:auto;
+	margin:1.35em 0;
+	border-radius:1rem;
+}
+.kjs-article-content blockquote{
+	margin:1.35em 0;
+	padding:.85rem 1.1rem;
+	border-left:3px solid #c8a252;
+	background:rgba(250,246,240,.85);
+	color:#57534e;
+	font-style:italic;
+	border-radius:0 .75rem .75rem 0;
+}
+.kjs-article-content strong{color:#1c1917;font-weight:700}
