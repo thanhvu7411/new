@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.6.5' );
+define( 'KJS_THEME_VERSION', '1.6.6' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );

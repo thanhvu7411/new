@@ -84,21 +84,24 @@ ob_start();
 		<?php kjs_render_shop_category_filter(); ?>
 	</header>
 
-	<?php if ( woocommerce_product_loop() ) : ?>
-		<?php
-		woocommerce_product_loop_start();
-		if ( wc_get_loop_prop( 'total' ) || have_posts() ) {
-			while ( have_posts() ) {
-				the_post();
-				do_action( 'woocommerce_shop_loop' );
-				wc_get_template_part( 'content', 'product' );
+	<div class="kjs-shop-archive__loop" data-kjs-shop-loop>
+		<?php if ( woocommerce_product_loop() ) : ?>
+			<?php
+			woocommerce_product_loop_start();
+			if ( wc_get_loop_prop( 'total' ) || have_posts() ) {
+				while ( have_posts() ) {
+					the_post();
+					do_action( 'woocommerce_shop_loop' );
+					wc_get_template_part( 'content', 'product' );
+				}
 			}
-		}
-		woocommerce_product_loop_end();
-		?>
-	<?php else : ?>
-		<?php do_action( 'woocommerce_no_products_found' ); ?>
-	<?php endif; ?>
+			woocommerce_product_loop_end();
+			woocommerce_pagination();
+			?>
+		<?php else : ?>
+			<?php do_action( 'woocommerce_no_products_found' ); ?>
+		<?php endif; ?>
+	</div>
 </section>
 <?php
 $archive_html = ob_get_clean();
