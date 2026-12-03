@@ -481,6 +481,75 @@ function kjs_home_field_image( string $key, int $id, string $label ): void {
 }
 
 /**
+ * Sanitize homepage meta input array.
+ *
+ * @param array<string,mixed> $raw Raw input.
+ * @return array<string,mixed>
+ */
+function kjs_sanitize_home_meta_input( array $raw ): array {
+	$defaults = kjs_home_meta_defaults();
+	$out      = array();
+
+	foreach ( $defaults as $key => $default ) {
+		if ( 'products_cat_ids' === $key ) {
+			$cats          = isset( $raw['products_cat_ids'] ) && is_array( $raw['products_cat_ids'] ) ? $raw['products_cat_ids'] : array();
+			$out[ $key ] = array_values( array_unique( array_filter( array_map( 'absint', $cats ) ) ) );
+			continue;
+		}
+		$is_id_key = ( strlen( $key ) >= 3 && substr( $key, -3 ) === '_id' );
+		if ( $is_id_key || 'products_limit' === $key ) {
+			$out[ $key ] = isset( $raw[ $key ] ) ? absint( $raw[ $key ] ) : 0;
+			if ( 'products_limit' === $key ) {
+				$out[ $key ] = max( 1, min( 24, $out[ $key ] ? $out[ $key ] : 8 ) );
+			}
+			continue;
+		}
+		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
+		if ( false !== strpos( $key, 'text' ) || false !== strpos( $key, 'desc' ) || 'hero_title' === $key ) {
+			$out[ $key ] = sanitize_textarea_field( $val );
+		} else {
+			$out[ $key ] = sanitize_text_field( $val );
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Persist homepage meta for a page.
+ *
+ * @param int                 $post_id Page ID.
+ * @param array<string,mixed> $raw     Raw input.
+ */
+function kjs_update_home_meta_for_page( int $post_id, array $raw ): void {
+	if ( $post_id < 1 || 'page' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	update_post_meta( $post_id, KJS_HOME_META_KEY, kjs_sanitize_home_meta_input( $raw ) );
+}
+
+/**
+ * Homepage page ID used for front content meta.
+ */
+function kjs_homepage_content_page_id(): int {
+	$front = (int) get_option( 'page_on_front' );
+	if ( $front > 0 ) {
+		return $front;
+	}
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'page-templates/homepage.php',
+			'fields'         => 'ids',
+		)
+	);
+	return $pages ? (int) $pages[0] : 0;
+}
+
+/**
  * @param int $post_id Post ID.
  */
 function kjs_save_homepage_meta( int $post_id ): void {
@@ -500,47 +569,151 @@ function kjs_save_homepage_meta( int $post_id ): void {
 		return;
 	}
 
-	$raw      = wp_unslash( $_POST['kjs_home'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$defaults = kjs_home_meta_defaults();
-	$out      = array();
-
-	foreach ( $defaults as $key => $default ) {
-		if ( 'products_cat_ids' === $key ) {
-			$cats = isset( $raw['products_cat_ids'] ) && is_array( $raw['products_cat_ids'] ) ? $raw['products_cat_ids'] : array();
-			$out[ $key ] = array_values( array_unique( array_filter( array_map( 'absint', $cats ) ) ) );
-			continue;
-		}
-		if ( str_ends_with( $key, '_id' ) || 'products_limit' === $key ) {
-			$out[ $key ] = isset( $raw[ $key ] ) ? absint( $raw[ $key ] ) : 0;
-			if ( 'products_limit' === $key ) {
-				$out[ $key ] = max( 1, min( 24, $out[ $key ] ?: 8 ) );
-			}
-			continue;
-		}
-		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
-		if ( false !== strpos( $key, 'text' ) || false !== strpos( $key, 'desc' ) || 'hero_title' === $key ) {
-			$out[ $key ] = sanitize_textarea_field( $val );
-		} else {
-			$out[ $key ] = sanitize_text_field( $val );
-		}
-	}
-
-	update_post_meta( $post_id, KJS_HOME_META_KEY, $out );
+	$raw = wp_unslash( $_POST['kjs_home'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	kjs_update_home_meta_for_page( $post_id, is_array( $raw ) ? $raw : array() );
 }
 add_action( 'save_post_page', 'kjs_save_homepage_meta' );
 
 /**
- * Admin assets for homepage metabox.
+ * Dedicated admin screen under Pages — always visible (Gutenberg metabox dễ bị khuất).
+ */
+function kjs_register_homepage_admin_page(): void {
+	add_submenu_page(
+		'edit.php?post_type=page',
+		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
+		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
+		'edit_pages',
+		'kjs-homepage-content',
+		'kjs_render_homepage_admin_page'
+	);
+	if ( defined( 'KJS_OPTIONS_SLUG' ) ) {
+		add_submenu_page(
+			KJS_OPTIONS_SLUG,
+			__( 'Nội dung trang chủ', 'korean-jujube-story' ),
+			__( 'Trang chủ', 'korean-jujube-story' ),
+			'edit_pages',
+			'kjs-homepage-content',
+			'kjs_render_homepage_admin_page'
+		);
+	}
+}
+add_action( 'admin_menu', 'kjs_register_homepage_admin_page', 30 );
+
+/**
+ * Standalone editor UI.
+ */
+function kjs_render_homepage_admin_page(): void {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		return;
+	}
+
+	$page_id = kjs_homepage_content_page_id();
+	if ( $page_id < 1 ) {
+		echo '<div class="wrap"><h1>' . esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ) . '</h1>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Chưa có trang chủ. Vào Cài đặt → Đọc, chọn trang tĩnh làm trang chủ (template «Trang chủ Korean Jujube Story»).', 'korean-jujube-story' ) . '</p></div></div>';
+		return;
+	}
+
+	if ( isset( $_GET['kjs_home_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Đã lưu nội dung trang chủ.', 'korean-jujube-story' ) . '</p></div>';
+	}
+
+	$edit_link = get_edit_post_link( $page_id, 'raw' );
+	?>
+	<div class="wrap">
+		<h1><?php echo esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ); ?></h1>
+		<p>
+			<?php
+			echo esc_html__( 'Các field dưới đây map đúng từng phần trên front. Sản phẩm lấy từ WooCommerce theo danh mục đã chọn.', 'korean-jujube-story' );
+			?>
+			<?php if ( $edit_link ) : ?>
+				<a href="<?php echo esc_url( $edit_link ); ?>"><?php echo esc_html__( 'Mở trang trong editor', 'korean-jujube-story' ); ?></a>
+			<?php endif; ?>
+		</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="kjs_save_homepage_content">
+			<input type="hidden" name="kjs_home_page_id" value="<?php echo esc_attr( (string) $page_id ); ?>">
+			<?php
+			$post = get_post( $page_id );
+			if ( $post ) {
+				kjs_render_homepage_metabox( $post );
+			}
+			submit_button( __( 'Lưu nội dung trang chủ', 'korean-jujube-story' ) );
+			?>
+		</form>
+	</div>
+	<?php
+}
+
+/**
+ * Handle standalone form save.
+ */
+function kjs_handle_homepage_admin_save(): void {
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_die( esc_html__( 'Bạn không có quyền.', 'korean-jujube-story' ) );
+	}
+	check_admin_referer( 'kjs_home_meta_save', 'kjs_home_meta_nonce' );
+
+	$page_id = isset( $_POST['kjs_home_page_id'] ) ? absint( $_POST['kjs_home_page_id'] ) : kjs_homepage_content_page_id();
+	if ( $page_id < 1 || ! current_user_can( 'edit_post', $page_id ) ) {
+		wp_die( esc_html__( 'Không lưu được trang chủ.', 'korean-jujube-story' ) );
+	}
+
+	$raw = isset( $_POST['kjs_home'] ) && is_array( $_POST['kjs_home'] ) ? wp_unslash( $_POST['kjs_home'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	kjs_update_home_meta_for_page( $page_id, is_array( $raw ) ? $raw : array() );
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'           => 'kjs-homepage-content',
+				'kjs_home_saved' => '1',
+			),
+			admin_url( 'edit.php?post_type=page' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_post_kjs_save_homepage_content', 'kjs_handle_homepage_admin_save' );
+
+/**
+ * Loud notice on homepage edit screen — Gutenberg hay giấu metabox phía dưới.
+ */
+function kjs_homepage_editor_notice(): void {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'page' !== $screen->id || 'page' !== $screen->post_type ) {
+		return;
+	}
+	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $post_id < 1 ) {
+		return;
+	}
+	$post = get_post( $post_id );
+	if ( ! $post || ! kjs_is_homepage_edit_screen( $post ) ) {
+		return;
+	}
+	$url = admin_url( 'edit.php?post_type=page&page=kjs-homepage-content' );
+	echo '<div class="notice notice-info" style="border-left-color:#7b1e26"><p><strong>' . esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ) . ':</strong> ';
+	echo esc_html__( 'Kéo xuống dưới editor để thấy metabox các field, hoặc dùng trang riêng:', 'korean-jujube-story' );
+	echo ' <a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Sửa nội dung trang chủ', 'korean-jujube-story' ) . '</a></p></div>';
+}
+add_action( 'admin_notices', 'kjs_homepage_editor_notice' );
+
+/**
+ * Admin assets for homepage metabox / standalone page.
  *
  * @param string $hook Hook.
  */
 function kjs_homepage_meta_admin_assets( string $hook ): void {
-	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+	$is_standalone = ( 'pages_page_kjs-homepage-content' === $hook ) || ( false !== strpos( $hook, 'kjs-homepage-content' ) );
+	$is_page_edit  = in_array( $hook, array( 'post.php', 'post-new.php' ), true );
+	if ( ! $is_standalone && ! $is_page_edit ) {
 		return;
 	}
-	$screen = get_current_screen();
-	if ( ! $screen || 'page' !== $screen->post_type ) {
-		return;
+	if ( $is_page_edit ) {
+		$screen = get_current_screen();
+		if ( ! $screen || 'page' !== $screen->post_type ) {
+			return;
+		}
 	}
 	wp_enqueue_media();
 	wp_enqueue_style(
