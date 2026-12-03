@@ -261,10 +261,6 @@ function kjs_product_cat_slugs( int $product_id ): string {
 }
 
 function kjs_register_homepage_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_homepage_edit_screen( $post ) ) {
-		return;
-	}
 	add_meta_box(
 		'kjs_homepage_fields',
 		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
@@ -277,11 +273,31 @@ function kjs_register_homepage_metabox(): void {
 add_action( 'add_meta_boxes', 'kjs_register_homepage_metabox' );
 
 /**
+ * Ensure the metabox stays visible in the block editor.
+ *
+ * @param array<string,mixed> $settings Settings.
+ * @return array<string,mixed>
+ */
+function kjs_homepage_meta_box_editor_settings( array $settings ): array {
+	if ( empty( $settings['enableCustomFields'] ) ) {
+		$settings['enableCustomFields'] = true;
+	}
+	return $settings;
+}
+add_filter( 'block_editor_settings_all', 'kjs_homepage_meta_box_editor_settings' );
+
+/**
  * @param WP_Post $post Post.
  */
 function kjs_render_homepage_metabox( $post ): void {
+	if ( ! kjs_is_homepage_edit_screen( $post ) ) {
+		echo '<p class="description">' . esc_html__( 'Metabox này chỉ dùng cho trang có template «Trang chủ Korean Jujube Story» hoặc trang chủ tĩnh. Gán template rồi lưu / tải lại trang để mở các field.', 'korean-jujube-story' ) . '</p>';
+		return;
+	}
+
 	$m = kjs_get_home_meta( (int) $post->ID );
 	wp_nonce_field( 'kjs_home_meta_save', 'kjs_home_meta_nonce' );
+	echo '<p class="description" style="margin:0 0 12px">' . esc_html__( 'Sửa nội dung từng phần trang chủ bên dưới, rồi bấm Cập nhật. Tab Sản phẩm lấy sản phẩm WooCommerce theo danh mục.', 'korean-jujube-story' ) . '</p>';
 
 	$tabs = array(
 		'hero'     => __( '1. Hero', 'korean-jujube-story' ),
