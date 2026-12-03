@@ -116,7 +116,7 @@
 .kjs-post-archive__desc,
 .kjs-post-archive__desc p{
 	margin:0;
-	max-width:42rem;
+	max-width:100%;
 	font-size:.95rem;
 	color:#57534e;
 	line-height:1.55;
