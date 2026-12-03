@@ -248,6 +248,20 @@
 	list-style: none !important;
 }
 
+/* Meta labels: one line + aligned column (Xuất xứ / Vùng trồng / Quy cách) */
+.kjs-home-product__meta-label {
+	flex: 0 0 5.5rem;
+	width: 5.5rem;
+	white-space: nowrap;
+	line-height: 1.35;
+}
+
+.kjs-home-product__meta-value {
+	flex: 1 1 auto;
+	min-width: 0;
+	line-height: 1.35;
+}
+
 /* Generic Woo buttons (cart/checkout etc.) */
 .woocommerce a.button:not(.add_to_cart_button):not([class*="rounded-xl"]),
 .woocommerce button.button,
@@ -312,6 +326,7 @@
 .kjs-product-specs__label {
 	color: #78716c;
 	font-weight: 600;
+	white-space: nowrap;
 }
 
 .kjs-product-specs__value {

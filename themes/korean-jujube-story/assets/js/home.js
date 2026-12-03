@@ -104,18 +104,18 @@
                             </h3>
 
                             <!-- Transparency Metadata List (As requested in review D) -->
-                            <ul class="space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
-                                <li class="flex items-center justify-between">
-                                    <span class="text-stone-500">Xuất xứ:</span>
-                                    <strong class="text-stone-800">${p.origin}</strong>
+                            <ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
+                                <li class="flex items-start gap-2">
+                                    <span class="kjs-home-product__meta-label text-stone-500">Xuất xứ:</span>
+                                    <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.origin}</strong>
                                 </li>
-                                <li class="flex items-center justify-between">
-                                    <span class="text-stone-500">Vùng trồng:</span>
-                                    <strong class="text-forest">${p.region}</strong>
+                                <li class="flex items-start gap-2">
+                                    <span class="kjs-home-product__meta-label text-stone-500">Vùng trồng:</span>
+                                    <strong class="kjs-home-product__meta-value text-forest text-right">${p.region}</strong>
                                 </li>
-                                <li class="flex items-center justify-between">
-                                    <span class="text-stone-500">Quy cách:</span>
-                                    <strong class="text-stone-800">${p.weight}</strong>
+                                <li class="flex items-start gap-2">
+                                    <span class="kjs-home-product__meta-label text-stone-500">Quy cách:</span>
+                                    <strong class="kjs-home-product__meta-value text-stone-800 text-right">${p.weight}</strong>
                                 </li>
                                 <li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
                                     <span class="font-semibold text-burgundy">Đặc điểm:</span> ${p.feature}

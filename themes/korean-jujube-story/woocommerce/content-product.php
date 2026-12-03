@@ -57,23 +57,23 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 					</a>
 				</h3>
 
-				<ul class="space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
+				<ul class="kjs-home-product__meta space-y-1.5 text-xs text-stone-600 bg-cream/80 p-3 rounded-2xl border border-champagne/25">
 					<?php if ( $origin ) : ?>
-					<li class="flex items-center justify-between gap-2">
-						<span class="text-stone-500"><?php echo esc_html__( 'Xuất xứ:', 'korean-jujube-story' ); ?></span>
-						<strong class="text-stone-800 text-right"><?php echo esc_html( $origin ); ?></strong>
+					<li class="flex items-start gap-2">
+						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Xuất xứ:', 'korean-jujube-story' ); ?></span>
+						<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $origin ); ?></strong>
 					</li>
 					<?php endif; ?>
 					<?php if ( $region ) : ?>
-					<li class="flex items-center justify-between gap-2">
-						<span class="text-stone-500"><?php echo esc_html__( 'Vùng trồng:', 'korean-jujube-story' ); ?></span>
-						<strong class="text-forest text-right"><?php echo esc_html( $region ); ?></strong>
+					<li class="flex items-start gap-2">
+						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Vùng trồng:', 'korean-jujube-story' ); ?></span>
+						<strong class="kjs-home-product__meta-value text-forest text-right"><?php echo esc_html( $region ); ?></strong>
 					</li>
 					<?php endif; ?>
 					<?php if ( $spec ) : ?>
-					<li class="flex items-center justify-between gap-2">
-						<span class="text-stone-500"><?php echo esc_html__( 'Quy cách:', 'korean-jujube-story' ); ?></span>
-						<strong class="text-stone-800 text-right"><?php echo esc_html( $spec ); ?></strong>
+					<li class="flex items-start gap-2">
+						<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Quy cách:', 'korean-jujube-story' ); ?></span>
+						<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $spec ); ?></strong>
 					</li>
 					<?php endif; ?>
 					<?php if ( $feature ) : ?>
