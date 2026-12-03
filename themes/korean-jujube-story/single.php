@@ -23,39 +23,36 @@ while ( have_posts() ) :
 	$thumb     = get_the_post_thumbnail_url( get_the_ID(), 'large' );
 	?>
 	<article <?php post_class( 'kjs-single-post' ); ?>>
-		<header class="kjs-single-post__header p-6">
-			<div class="kjs-single-post__eyebrow">
-				<span class="kjs-single-post__rule"></span>
-				<span><?php echo esc_html__( 'Bài viết', 'korean-jujube-story' ); ?></span>
-			</div>
-
-			<?php if ( $primary ) : ?>
-				<a class="kjs-single-post__cat" href="<?php echo esc_url( get_category_link( $primary->term_id ) ); ?>">
-					<?php echo esc_html( $primary->name ); ?>
-				</a>
+		<div class="kjs-single-post__hero<?php echo $thumb ? ' has-thumb' : ''; ?>">
+			<?php if ( $thumb ) : ?>
+				<figure class="kjs-single-post__media">
+					<img
+						src="<?php echo esc_url( $thumb ); ?>"
+						alt="<?php echo esc_attr( get_the_title() ); ?>"
+						class="kjs-single-post__img"
+						loading="eager"
+						decoding="async"
+					>
+				</figure>
 			<?php endif; ?>
 
-			<h1 class="kjs-single-post__title font-serif"><?php the_title(); ?></h1>
+			<header class="kjs-single-post__header p-6">
+				<?php if ( $primary ) : ?>
+					<a class="kjs-single-post__cat" href="<?php echo esc_url( get_category_link( $primary->term_id ) ); ?>">
+						<?php echo esc_html( $primary->name ); ?>
+					</a>
+				<?php endif; ?>
 
-			<div class="kjs-single-post__meta">
-				<span class="kjs-single-post__date inline-flex items-center gap-2">
-					<i data-lucide="calendar-days" class="w-3.5 h-3.5 text-burgundy shrink-0" aria-hidden="true"></i>
-					<time datetime="<?php echo esc_attr( $date_iso ); ?>"><?php echo esc_html( $date_disp ); ?></time>
-				</span>
-			</div>
-		</header>
+				<h1 class="kjs-single-post__title font-serif"><?php the_title(); ?></h1>
 
-		<?php if ( $thumb ) : ?>
-			<figure class="kjs-single-post__media">
-				<img
-					src="<?php echo esc_url( $thumb ); ?>"
-					alt="<?php echo esc_attr( get_the_title() ); ?>"
-					class="kjs-single-post__img"
-					loading="eager"
-					decoding="async"
-				>
-			</figure>
-		<?php endif; ?>
+				<div class="kjs-single-post__meta">
+					<span class="kjs-single-post__date inline-flex items-center gap-2">
+						<i data-lucide="calendar-days" class="w-3.5 h-3.5 text-burgundy shrink-0" aria-hidden="true"></i>
+						<time datetime="<?php echo esc_attr( $date_iso ); ?>"><?php echo esc_html( $date_disp ); ?></time>
+					</span>
+				</div>
+			</header>
+		</div>
 
 		<div class="kjs-single-post__panel">
 			<div class="kjs-article-content entry-content">
