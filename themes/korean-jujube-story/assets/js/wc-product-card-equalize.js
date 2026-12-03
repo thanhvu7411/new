@@ -1,5 +1,5 @@
 /**
- * Equalize .kjs-home-product__meta min-height to the tallest block on the page.
+ * Equalize .kjs-home-product__meta height to the tallest block on the page.
  */
 (function () {
   'use strict';
@@ -17,7 +17,9 @@
     }
 
     metas.forEach(function (el) {
+      el.style.height = '';
       el.style.minHeight = '';
+      el.style.maxHeight = '';
     });
 
     // Force layout, then match the single tallest meta on the page.
@@ -30,7 +32,7 @@
 
     if (max > 0) {
       metas.forEach(function (el) {
-        el.style.minHeight = max + 'px';
+        el.style.height = max + 'px';
       });
     }
   }
