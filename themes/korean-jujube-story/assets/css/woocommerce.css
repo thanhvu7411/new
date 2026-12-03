@@ -405,7 +405,7 @@
 
 /* Description — article / post typography */
 .kjs-article-content {
-	max-width: 100%;
+	max-width: 70%;
 	color: #44403c;
 	font-size: 1.05rem;
 	line-height: 1.8;
