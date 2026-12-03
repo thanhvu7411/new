@@ -7,14 +7,6 @@
       return;
     }
 
-    $root.on('click', '.kjs-home-meta__tab', function () {
-      var tab = $(this).data('tab');
-      $root.find('.kjs-home-meta__tab').removeClass('is-active');
-      $(this).addClass('is-active');
-      $root.find('.kjs-home-meta__panel').removeClass('is-active');
-      $root.find('.kjs-home-meta__panel[data-panel="' + tab + '"]').addClass('is-active');
-    });
-
     $root.on('click', '[data-kjs-image-pick]', function (e) {
       e.preventDefault();
       var $field = $(this).closest('[data-kjs-image-field]');
@@ -27,7 +19,7 @@
         var att = frame.state().get('selection').first().toJSON();
         var url = (att.sizes && att.sizes.medium && att.sizes.medium.url) || att.url;
         $field.find('[data-kjs-image-id]').val(att.id);
-        $field.find('.kjs-home-meta__preview').html('<img src="' + url + '" alt="">');
+        $field.find('.kjs-home-meta__preview').html('<img src="' + url + '" alt="" style="max-width:120px;height:auto">');
       });
       frame.open();
     });

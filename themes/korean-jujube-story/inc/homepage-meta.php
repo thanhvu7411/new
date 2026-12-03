@@ -260,223 +260,216 @@ function kjs_product_cat_slugs( int $product_id ): string {
 	return implode( ' ', wp_list_pluck( $terms, 'slug' ) );
 }
 
+/**
+ * Register classic metabox on page edit screen.
+ */
 function kjs_register_homepage_metabox(): void {
+	$post = get_post();
+	if ( ! $post instanceof WP_Post || ! kjs_is_homepage_edit_screen( $post ) ) {
+		return;
+	}
+
 	add_meta_box(
 		'kjs_homepage_fields',
 		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
 		'kjs_render_homepage_metabox',
 		'page',
 		'normal',
-		'high'
+		'high',
+		array(
+			'__block_editor_compatible_meta_box' => true,
+		)
 	);
 }
-add_action( 'add_meta_boxes', 'kjs_register_homepage_metabox' );
+add_action( 'add_meta_boxes_page', 'kjs_register_homepage_metabox' );
 
 /**
- * Ensure the metabox stays visible in the block editor.
+ * Keep metabox expanded.
  *
- * @param array<string,mixed> $settings Settings.
- * @return array<string,mixed>
+ * @param string[] $classes Classes.
+ * @return string[]
  */
-function kjs_homepage_meta_box_editor_settings( array $settings ): array {
-	if ( empty( $settings['enableCustomFields'] ) ) {
-		$settings['enableCustomFields'] = true;
-	}
-	return $settings;
+function kjs_homepage_metabox_classes( array $classes ): array {
+	return array_values( array_diff( $classes, array( 'closed' ) ) );
 }
-add_filter( 'block_editor_settings_all', 'kjs_homepage_meta_box_editor_settings' );
+add_filter( 'postbox_classes_page_kjs_homepage_fields', 'kjs_homepage_metabox_classes' );
 
 /**
  * @param WP_Post $post Post.
  */
 function kjs_render_homepage_metabox( $post ): void {
-	if ( ! kjs_is_homepage_edit_screen( $post ) ) {
-		echo '<p class="description">' . esc_html__( 'Metabox này chỉ dùng cho trang có template «Trang chủ Korean Jujube Story» hoặc trang chủ tĩnh. Gán template rồi lưu / tải lại trang để mở các field.', 'korean-jujube-story' ) . '</p>';
-		return;
-	}
-
 	$m = kjs_get_home_meta( (int) $post->ID );
 	wp_nonce_field( 'kjs_home_meta_save', 'kjs_home_meta_nonce' );
-	echo '<p class="description" style="margin:0 0 12px">' . esc_html__( 'Sửa nội dung từng phần trang chủ bên dưới, rồi bấm Cập nhật. Tab Sản phẩm lấy sản phẩm WooCommerce theo danh mục.', 'korean-jujube-story' ) . '</p>';
-
-	$tabs = array(
-		'hero'     => __( '1. Hero', 'korean-jujube-story' ),
-		'values'   => __( '2. Giá trị', 'korean-jujube-story' ),
-		'journey'  => __( '3. Hành trình', 'korean-jujube-story' ),
-		'products' => __( '4. Sản phẩm', 'korean-jujube-story' ),
-		'certs'    => __( '5. Chứng nhận', 'korean-jujube-story' ),
-		'b2b'      => __( '6. B2B', 'korean-jujube-story' ),
-	);
 	?>
 	<div class="kjs-home-meta" data-kjs-home-meta>
-		<nav class="kjs-home-meta__tabs" role="tablist">
-			<?php $i = 0; foreach ( $tabs as $id => $label ) : ?>
-				<button type="button" class="kjs-home-meta__tab<?php echo 0 === $i ? ' is-active' : ''; ?>" data-tab="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></button>
-			<?php ++$i; endforeach; ?>
-		</nav>
+		<p class="description"><?php echo esc_html__( 'Chỉnh nội dung từng phần trang chủ. Phần Sản phẩm lấy WooCommerce theo danh mục đã chọn. Bấm Cập nhật để lưu.', 'korean-jujube-story' ); ?></p>
 
-		<section class="kjs-home-meta__panel is-active" data-panel="hero">
+		<h3><?php echo esc_html__( '1. Hero', 'korean-jujube-story' ); ?></h3>
+		<table class="form-table" role="presentation"><tbody>
 			<?php
-			kjs_home_field_text( 'hero_badge', $m['hero_badge'], __( 'Badge / pill', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'hero_script', $m['hero_script'], __( 'Dòng chữ script', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'hero_title', $m['hero_title'], __( 'Tiêu đề lớn (xuống dòng = &lt;br&gt;)', 'korean-jujube-story' ), 2 );
-			kjs_home_field_textarea( 'hero_text', $m['hero_text'], __( 'Mô tả', 'korean-jujube-story' ), 3 );
-			kjs_home_field_text( 'hero_cta_label', $m['hero_cta_label'], __( 'Nút CTA', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'hero_cta_anchor', $m['hero_cta_anchor'], __( 'Link / anchor CTA', 'korean-jujube-story' ) );
-			kjs_home_field_image( 'hero_image_id', (int) $m['hero_image_id'], __( 'Ảnh hero chính', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'hero_seal_title', $m['hero_seal_title'], __( 'Seal — tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'hero_seal_sub', $m['hero_seal_sub'], __( 'Seal — phụ đề', 'korean-jujube-story' ) );
-			kjs_home_field_image( 'hero_caption_img_id', (int) $m['hero_caption_img_id'], __( 'Ảnh đại diện caption', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'hero_caption_label', $m['hero_caption_label'], __( 'Caption — nhãn', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'hero_caption_text', $m['hero_caption_text'], __( 'Caption — nội dung', 'korean-jujube-story' ), 2 );
-			kjs_home_field_text( 'hero_pill', $m['hero_pill'], __( 'Pill góc phải', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_badge', (string) $m['hero_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_script', (string) $m['hero_script'], __( 'Dòng script', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'hero_title', (string) $m['hero_title'], __( 'Tiêu đề lớn', 'korean-jujube-story' ), 2 );
+			kjs_home_field_textarea( 'hero_text', (string) $m['hero_text'], __( 'Mô tả', 'korean-jujube-story' ), 3 );
+			kjs_home_field_text( 'hero_cta_label', (string) $m['hero_cta_label'], __( 'Nút CTA', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_cta_anchor', (string) $m['hero_cta_anchor'], __( 'Link CTA', 'korean-jujube-story' ) );
+			kjs_home_field_image( 'hero_image_id', (int) $m['hero_image_id'], __( 'Ảnh hero', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_seal_title', (string) $m['hero_seal_title'], __( 'Seal — tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_seal_sub', (string) $m['hero_seal_sub'], __( 'Seal — phụ đề', 'korean-jujube-story' ) );
+			kjs_home_field_image( 'hero_caption_img_id', (int) $m['hero_caption_img_id'], __( 'Ảnh caption', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'hero_caption_label', (string) $m['hero_caption_label'], __( 'Caption — nhãn', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'hero_caption_text', (string) $m['hero_caption_text'], __( 'Caption — nội dung', 'korean-jujube-story' ), 2 );
+			kjs_home_field_text( 'hero_pill', (string) $m['hero_pill'], __( 'Pill', 'korean-jujube-story' ) );
 			?>
-		</section>
+		</tbody></table>
 
-		<section class="kjs-home-meta__panel" data-panel="values">
-			<?php for ( $i = 1; $i <= 3; $i++ ) : ?>
-				<h4 class="kjs-home-meta__h"><?php echo esc_html( sprintf( __( 'Giá trị %d', 'korean-jujube-story' ), $i ) ); ?></h4>
-				<?php
-				kjs_home_field_text( "value_{$i}_icon", (string) $m[ "value_{$i}_icon" ], __( 'Icon (Lucide name)', 'korean-jujube-story' ) );
-				kjs_home_field_text( "value_{$i}_title", (string) $m[ "value_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
-				kjs_home_field_textarea( "value_{$i}_text", (string) $m[ "value_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-			endfor;
-			?>
-		</section>
-
-		<section class="kjs-home-meta__panel" data-panel="journey">
+		<h3><?php echo esc_html__( '2. Giá trị cốt lõi', 'korean-jujube-story' ); ?></h3>
+		<table class="form-table" role="presentation"><tbody>
 			<?php
-			kjs_home_field_text( 'journey_badge', $m['journey_badge'], __( 'Badge', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'journey_title', $m['journey_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'journey_desc', $m['journey_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-			for ( $i = 1; $i <= 4; $i++ ) :
-				?>
-				<h4 class="kjs-home-meta__h"><?php echo esc_html( sprintf( __( 'Bước %d', 'korean-jujube-story' ), $i ) ); ?></h4>
-				<?php
-				kjs_home_field_image( "journey_{$i}_image_id", (int) $m[ "journey_{$i}_image_id" ], __( 'Ảnh', 'korean-jujube-story' ) );
-				kjs_home_field_text( "journey_{$i}_title", (string) $m[ "journey_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
-				kjs_home_field_textarea( "journey_{$i}_text", (string) $m[ "journey_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 3 );
-				kjs_home_field_text( "journey_{$i}_place", (string) $m[ "journey_{$i}_place" ], __( 'Nhãn ảnh dưới', 'korean-jujube-story' ) );
-				kjs_home_field_text( "journey_{$i}_foot", (string) $m[ "journey_{$i}_foot" ], __( 'Dòng chân', 'korean-jujube-story' ) );
-				kjs_home_field_text( "journey_{$i}_icon", (string) $m[ "journey_{$i}_icon" ], __( 'Icon Lucide', 'korean-jujube-story' ) );
-			endfor;
+			for ( $i = 1; $i <= 3; $i++ ) {
+				kjs_home_field_text( "value_{$i}_icon", (string) $m[ "value_{$i}_icon" ], sprintf( __( 'Giá trị %d — icon', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_text( "value_{$i}_title", (string) $m[ "value_{$i}_title" ], sprintf( __( 'Giá trị %d — tiêu đề', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_textarea( "value_{$i}_text", (string) $m[ "value_{$i}_text" ], sprintf( __( 'Giá trị %d — mô tả', 'korean-jujube-story' ), $i ), 2 );
+			}
 			?>
-		</section>
+		</tbody></table>
 
-		<section class="kjs-home-meta__panel" data-panel="products">
-			<p class="description"><?php echo esc_html__( 'Sản phẩm lấy từ WooCommerce. Chọn danh mục để giới hạn + tạo filter; để trống = tất cả danh mục có sản phẩm.', 'korean-jujube-story' ); ?></p>
+		<h3><?php echo esc_html__( '3. Hành trình', 'korean-jujube-story' ); ?></h3>
+		<table class="form-table" role="presentation"><tbody>
 			<?php
-			kjs_home_field_text( 'products_badge', $m['products_badge'], __( 'Eyebrow', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'products_title', $m['products_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'products_desc', $m['products_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
+			kjs_home_field_text( 'journey_badge', (string) $m['journey_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'journey_title', (string) $m['journey_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'journey_desc', (string) $m['journey_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
+			for ( $i = 1; $i <= 4; $i++ ) {
+				kjs_home_field_image( "journey_{$i}_image_id", (int) $m[ "journey_{$i}_image_id" ], sprintf( __( 'Bước %d — ảnh', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_text( "journey_{$i}_title", (string) $m[ "journey_{$i}_title" ], sprintf( __( 'Bước %d — tiêu đề', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_textarea( "journey_{$i}_text", (string) $m[ "journey_{$i}_text" ], sprintf( __( 'Bước %d — mô tả', 'korean-jujube-story' ), $i ), 3 );
+				kjs_home_field_text( "journey_{$i}_place", (string) $m[ "journey_{$i}_place" ], sprintf( __( 'Bước %d — nhãn ảnh', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_text( "journey_{$i}_foot", (string) $m[ "journey_{$i}_foot" ], sprintf( __( 'Bước %d — dòng chân', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_text( "journey_{$i}_icon", (string) $m[ "journey_{$i}_icon" ], sprintf( __( 'Bước %d — icon', 'korean-jujube-story' ), $i ) );
+			}
+			?>
+		</tbody></table>
+
+		<h3><?php echo esc_html__( '4. Sản phẩm (WooCommerce)', 'korean-jujube-story' ); ?></h3>
+		<p class="description"><?php echo esc_html__( 'Sản phẩm lấy từ Woo. Chọn danh mục để giới hạn + filter; để trống = tất cả danh mục có sản phẩm.', 'korean-jujube-story' ); ?></p>
+		<table class="form-table" role="presentation"><tbody>
+			<?php
+			kjs_home_field_text( 'products_badge', (string) $m['products_badge'], __( 'Eyebrow', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'products_title', (string) $m['products_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'products_desc', (string) $m['products_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
 			kjs_home_field_text( 'products_limit', (string) $m['products_limit'], __( 'Số sản phẩm tối đa', 'korean-jujube-story' ) );
 			?>
-			<div class="kjs-home-meta__field">
-				<span class="kjs-home-meta__label"><?php echo esc_html__( 'Lọc theo danh mục sản phẩm', 'korean-jujube-story' ); ?></span>
-				<div class="kjs-home-meta__checks">
-					<?php
-					$all_cats = get_terms(
-						array(
-							'taxonomy'   => 'product_cat',
-							'hide_empty' => false,
-							'orderby'    => 'name',
-						)
-					);
-					$selected = $m['products_cat_ids'];
-					if ( ! is_wp_error( $all_cats ) ) {
-						foreach ( $all_cats as $term ) {
-							if ( 'uncategorized' === $term->slug ) {
-								continue;
+			<tr>
+				<th scope="row"><?php echo esc_html__( 'Danh mục', 'korean-jujube-story' ); ?></th>
+				<td>
+					<div class="kjs-home-meta__checks">
+						<?php
+						$all_cats = get_terms(
+							array(
+								'taxonomy'   => 'product_cat',
+								'hide_empty' => false,
+								'orderby'    => 'name',
+							)
+						);
+						$selected = $m['products_cat_ids'];
+						if ( ! is_wp_error( $all_cats ) ) {
+							foreach ( $all_cats as $term ) {
+								if ( 'uncategorized' === $term->slug ) {
+									continue;
+								}
+								printf(
+									'<label style="display:block;margin:0 0 6px"><input type="checkbox" name="kjs_home[products_cat_ids][]" value="%1$d"%2$s> %3$s <span class="description">(%4$d)</span></label>',
+									(int) $term->term_id,
+									checked( in_array( (int) $term->term_id, $selected, true ), true, false ),
+									esc_html( $term->name ),
+									(int) $term->count
+								);
 							}
-							printf(
-								'<label><input type="checkbox" name="kjs_home[products_cat_ids][]" value="%1$d"%2$s> %3$s <em>(%4$d)</em></label>',
-								(int) $term->term_id,
-								checked( in_array( (int) $term->term_id, $selected, true ), true, false ),
-								esc_html( $term->name ),
-								(int) $term->count
-							);
 						}
-					}
-					?>
-				</div>
-			</div>
-		</section>
+						?>
+					</div>
+				</td>
+			</tr>
+		</tbody></table>
 
-		<section class="kjs-home-meta__panel" data-panel="certs">
+		<h3><?php echo esc_html__( '5. Chứng nhận', 'korean-jujube-story' ); ?></h3>
+		<table class="form-table" role="presentation"><tbody>
 			<?php
-			kjs_home_field_text( 'certs_badge', $m['certs_badge'], __( 'Badge', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_title', $m['certs_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'certs_desc', $m['certs_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
+			kjs_home_field_text( 'certs_badge', (string) $m['certs_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_title', (string) $m['certs_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'certs_desc', (string) $m['certs_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
 			kjs_home_field_image( 'certs_video_image_id', (int) $m['certs_video_image_id'], __( 'Ảnh cover video', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_video_title', $m['certs_video_title'], __( 'Tiêu đề video', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_video_note', $m['certs_video_note'], __( 'Ghi chú video', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_batch_code', $m['certs_batch_code'], __( 'Mã lô', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_batch_region', $m['certs_batch_region'], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_batch_harvest', $m['certs_batch_harvest'], __( 'Ngày thu hoạch', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'certs_batch_import', $m['certs_batch_import'], __( 'Ngày nhập khẩu', 'korean-jujube-story' ) );
-			for ( $i = 1; $i <= 4; $i++ ) :
-				?>
-				<h4 class="kjs-home-meta__h"><?php echo esc_html( sprintf( __( 'Hồ sơ %d', 'korean-jujube-story' ), $i ) ); ?></h4>
-				<?php
-				kjs_home_field_text( "certs_doc_{$i}_title", (string) $m[ "certs_doc_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
-				kjs_home_field_text( "certs_doc_{$i}_badge", (string) $m[ "certs_doc_{$i}_badge" ], __( 'Badge', 'korean-jujube-story' ) );
-				kjs_home_field_textarea( "certs_doc_{$i}_text", (string) $m[ "certs_doc_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-				kjs_home_field_text( "certs_doc_{$i}_meta", (string) $m[ "certs_doc_{$i}_meta" ], __( 'Meta / số chứng từ', 'korean-jujube-story' ) );
-			endfor;
+			kjs_home_field_text( 'certs_video_title', (string) $m['certs_video_title'], __( 'Tiêu đề video', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_video_note', (string) $m['certs_video_note'], __( 'Ghi chú video', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_batch_code', (string) $m['certs_batch_code'], __( 'Mã lô', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_batch_region', (string) $m['certs_batch_region'], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_batch_harvest', (string) $m['certs_batch_harvest'], __( 'Ngày thu hoạch', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'certs_batch_import', (string) $m['certs_batch_import'], __( 'Ngày nhập khẩu', 'korean-jujube-story' ) );
+			for ( $i = 1; $i <= 4; $i++ ) {
+				kjs_home_field_text( "certs_doc_{$i}_title", (string) $m[ "certs_doc_{$i}_title" ], sprintf( __( 'Hồ sơ %d — tiêu đề', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_text( "certs_doc_{$i}_badge", (string) $m[ "certs_doc_{$i}_badge" ], sprintf( __( 'Hồ sơ %d — badge', 'korean-jujube-story' ), $i ) );
+				kjs_home_field_textarea( "certs_doc_{$i}_text", (string) $m[ "certs_doc_{$i}_text" ], sprintf( __( 'Hồ sơ %d — mô tả', 'korean-jujube-story' ), $i ), 2 );
+				kjs_home_field_text( "certs_doc_{$i}_meta", (string) $m[ "certs_doc_{$i}_meta" ], sprintf( __( 'Hồ sơ %d — meta', 'korean-jujube-story' ), $i ) );
+			}
 			?>
-		</section>
+		</tbody></table>
 
-		<section class="kjs-home-meta__panel" data-panel="b2b">
+		<h3><?php echo esc_html__( '6. B2B', 'korean-jujube-story' ); ?></h3>
+		<table class="form-table" role="presentation"><tbody>
 			<?php
-			kjs_home_field_text( 'b2b_badge', $m['b2b_badge'], __( 'Badge', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'b2b_title', $m['b2b_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'b2b_text', $m['b2b_text'], __( 'Mô tả', 'korean-jujube-story' ), 3 );
+			kjs_home_field_text( 'b2b_badge', (string) $m['b2b_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'b2b_title', (string) $m['b2b_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'b2b_text', (string) $m['b2b_text'], __( 'Mô tả', 'korean-jujube-story' ), 3 );
 			for ( $i = 1; $i <= 3; $i++ ) {
 				kjs_home_field_text( "b2b_stat_{$i}_value", (string) $m[ "b2b_stat_{$i}_value" ], sprintf( __( 'Stat %d — giá trị', 'korean-jujube-story' ), $i ) );
 				kjs_home_field_text( "b2b_stat_{$i}_text", (string) $m[ "b2b_stat_{$i}_text" ], sprintf( __( 'Stat %d — mô tả', 'korean-jujube-story' ), $i ) );
 			}
-			kjs_home_field_text( 'b2b_box_title', $m['b2b_box_title'], __( 'Box — tiêu đề', 'korean-jujube-story' ) );
-			kjs_home_field_textarea( 'b2b_box_text', $m['b2b_box_text'], __( 'Box — mô tả', 'korean-jujube-story' ), 2 );
-			kjs_home_field_text( 'b2b_btn_1', $m['b2b_btn_1'], __( 'Nút 1', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'b2b_btn_2', $m['b2b_btn_2'], __( 'Nút 2', 'korean-jujube-story' ) );
-			kjs_home_field_text( 'b2b_btn_3', $m['b2b_btn_3'], __( 'Nút 3', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'b2b_box_title', (string) $m['b2b_box_title'], __( 'Box — tiêu đề', 'korean-jujube-story' ) );
+			kjs_home_field_textarea( 'b2b_box_text', (string) $m['b2b_box_text'], __( 'Box — mô tả', 'korean-jujube-story' ), 2 );
+			kjs_home_field_text( 'b2b_btn_1', (string) $m['b2b_btn_1'], __( 'Nút 1', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'b2b_btn_2', (string) $m['b2b_btn_2'], __( 'Nút 2', 'korean-jujube-story' ) );
+			kjs_home_field_text( 'b2b_btn_3', (string) $m['b2b_btn_3'], __( 'Nút 3', 'korean-jujube-story' ) );
 			?>
-		</section>
+		</tbody></table>
 	</div>
 	<?php
 }
 
 function kjs_home_field_text( string $key, string $value, string $label ): void {
-	printf(
-		'<label class="kjs-home-meta__field"><span class="kjs-home-meta__label">%1$s</span><input type="text" class="widefat" name="kjs_home[%2$s]" value="%3$s"></label>',
-		esc_html( $label ),
-		esc_attr( $key ),
-		esc_attr( $value )
-	);
+	?>
+	<tr>
+		<th scope="row"><label for="kjs_home_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+		<td><input type="text" class="large-text" id="kjs_home_<?php echo esc_attr( $key ); ?>" name="kjs_home[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $value ); ?>"></td>
+	</tr>
+	<?php
 }
 
 function kjs_home_field_textarea( string $key, string $value, string $label, int $rows = 3 ): void {
-	printf(
-		'<label class="kjs-home-meta__field"><span class="kjs-home-meta__label">%1$s</span><textarea class="widefat" rows="%4$d" name="kjs_home[%2$s]">%3$s</textarea></label>',
-		esc_html( $label ),
-		esc_attr( $key ),
-		esc_textarea( $value ),
-		(int) $rows
-	);
+	?>
+	<tr>
+		<th scope="row"><label for="kjs_home_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+		<td><textarea class="large-text" rows="<?php echo (int) $rows; ?>" id="kjs_home_<?php echo esc_attr( $key ); ?>" name="kjs_home[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $value ); ?></textarea></td>
+	</tr>
+	<?php
 }
 
 function kjs_home_field_image( string $key, int $id, string $label ): void {
 	$url = $id > 0 ? wp_get_attachment_image_url( $id, 'medium' ) : '';
 	?>
-	<div class="kjs-home-meta__field kjs-home-meta__image" data-kjs-image-field>
-		<span class="kjs-home-meta__label"><?php echo esc_html( $label ); ?></span>
-		<div class="kjs-home-meta__image-row">
-			<div class="kjs-home-meta__preview"><?php echo $url ? '<img src="' . esc_url( $url ) . '" alt="">' : ''; ?></div>
-			<input type="hidden" name="kjs_home[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) $id ); ?>" data-kjs-image-id>
-			<button type="button" class="button" data-kjs-image-pick><?php echo esc_html__( 'Chọn ảnh', 'korean-jujube-story' ); ?></button>
-			<button type="button" class="button" data-kjs-image-clear><?php echo esc_html__( 'Xóa', 'korean-jujube-story' ); ?></button>
-		</div>
-	</div>
+	<tr>
+		<th scope="row"><?php echo esc_html( $label ); ?></th>
+		<td>
+			<div class="kjs-home-meta__image" data-kjs-image-field>
+				<div class="kjs-home-meta__preview"><?php echo $url ? '<img src="' . esc_url( $url ) . '" alt="" style="max-width:120px;height:auto">' : ''; ?></div>
+				<input type="hidden" name="kjs_home[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) $id ); ?>" data-kjs-image-id>
+				<p>
+					<button type="button" class="button" data-kjs-image-pick><?php echo esc_html__( 'Chọn ảnh', 'korean-jujube-story' ); ?></button>
+					<button type="button" class="button" data-kjs-image-clear><?php echo esc_html__( 'Xóa', 'korean-jujube-story' ); ?></button>
+				</p>
+			</div>
+		</td>
+	</tr>
 	<?php
 }
 
@@ -575,145 +568,17 @@ function kjs_save_homepage_meta( int $post_id ): void {
 add_action( 'save_post_page', 'kjs_save_homepage_meta' );
 
 /**
- * Dedicated admin screen under Pages — always visible (Gutenberg metabox dễ bị khuất).
- */
-function kjs_register_homepage_admin_page(): void {
-	add_submenu_page(
-		'edit.php?post_type=page',
-		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
-		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
-		'edit_pages',
-		'kjs-homepage-content',
-		'kjs_render_homepage_admin_page'
-	);
-	if ( defined( 'KJS_OPTIONS_SLUG' ) ) {
-		add_submenu_page(
-			KJS_OPTIONS_SLUG,
-			__( 'Nội dung trang chủ', 'korean-jujube-story' ),
-			__( 'Trang chủ', 'korean-jujube-story' ),
-			'edit_pages',
-			'kjs-homepage-content',
-			'kjs_render_homepage_admin_page'
-		);
-	}
-}
-add_action( 'admin_menu', 'kjs_register_homepage_admin_page', 30 );
-
-/**
- * Standalone editor UI.
- */
-function kjs_render_homepage_admin_page(): void {
-	if ( ! current_user_can( 'edit_pages' ) ) {
-		return;
-	}
-
-	$page_id = kjs_homepage_content_page_id();
-	if ( $page_id < 1 ) {
-		echo '<div class="wrap"><h1>' . esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ) . '</h1>';
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'Chưa có trang chủ. Vào Cài đặt → Đọc, chọn trang tĩnh làm trang chủ (template «Trang chủ Korean Jujube Story»).', 'korean-jujube-story' ) . '</p></div></div>';
-		return;
-	}
-
-	if ( isset( $_GET['kjs_home_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Đã lưu nội dung trang chủ.', 'korean-jujube-story' ) . '</p></div>';
-	}
-
-	$edit_link = get_edit_post_link( $page_id, 'raw' );
-	?>
-	<div class="wrap">
-		<h1><?php echo esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ); ?></h1>
-		<p>
-			<?php
-			echo esc_html__( 'Các field dưới đây map đúng từng phần trên front. Sản phẩm lấy từ WooCommerce theo danh mục đã chọn.', 'korean-jujube-story' );
-			?>
-			<?php if ( $edit_link ) : ?>
-				<a href="<?php echo esc_url( $edit_link ); ?>"><?php echo esc_html__( 'Mở trang trong editor', 'korean-jujube-story' ); ?></a>
-			<?php endif; ?>
-		</p>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="kjs_save_homepage_content">
-			<input type="hidden" name="kjs_home_page_id" value="<?php echo esc_attr( (string) $page_id ); ?>">
-			<?php
-			$post = get_post( $page_id );
-			if ( $post ) {
-				kjs_render_homepage_metabox( $post );
-			}
-			submit_button( __( 'Lưu nội dung trang chủ', 'korean-jujube-story' ) );
-			?>
-		</form>
-	</div>
-	<?php
-}
-
-/**
- * Handle standalone form save.
- */
-function kjs_handle_homepage_admin_save(): void {
-	if ( ! current_user_can( 'edit_pages' ) ) {
-		wp_die( esc_html__( 'Bạn không có quyền.', 'korean-jujube-story' ) );
-	}
-	check_admin_referer( 'kjs_home_meta_save', 'kjs_home_meta_nonce' );
-
-	$page_id = isset( $_POST['kjs_home_page_id'] ) ? absint( $_POST['kjs_home_page_id'] ) : kjs_homepage_content_page_id();
-	if ( $page_id < 1 || ! current_user_can( 'edit_post', $page_id ) ) {
-		wp_die( esc_html__( 'Không lưu được trang chủ.', 'korean-jujube-story' ) );
-	}
-
-	$raw = isset( $_POST['kjs_home'] ) && is_array( $_POST['kjs_home'] ) ? wp_unslash( $_POST['kjs_home'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	kjs_update_home_meta_for_page( $page_id, is_array( $raw ) ? $raw : array() );
-
-	wp_safe_redirect(
-		add_query_arg(
-			array(
-				'page'           => 'kjs-homepage-content',
-				'kjs_home_saved' => '1',
-			),
-			admin_url( 'edit.php?post_type=page' )
-		)
-	);
-	exit;
-}
-add_action( 'admin_post_kjs_save_homepage_content', 'kjs_handle_homepage_admin_save' );
-
-/**
- * Loud notice on homepage edit screen — Gutenberg hay giấu metabox phía dưới.
- */
-function kjs_homepage_editor_notice(): void {
-	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	if ( ! $screen || 'page' !== $screen->id || 'page' !== $screen->post_type ) {
-		return;
-	}
-	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id < 1 ) {
-		return;
-	}
-	$post = get_post( $post_id );
-	if ( ! $post || ! kjs_is_homepage_edit_screen( $post ) ) {
-		return;
-	}
-	$url = admin_url( 'edit.php?post_type=page&page=kjs-homepage-content' );
-	echo '<div class="notice notice-info" style="border-left-color:#7b1e26"><p><strong>' . esc_html__( 'Nội dung trang chủ', 'korean-jujube-story' ) . ':</strong> ';
-	echo esc_html__( 'Kéo xuống dưới editor để thấy metabox các field, hoặc dùng trang riêng:', 'korean-jujube-story' );
-	echo ' <a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html__( 'Sửa nội dung trang chủ', 'korean-jujube-story' ) . '</a></p></div>';
-}
-add_action( 'admin_notices', 'kjs_homepage_editor_notice' );
-
-/**
- * Admin assets for homepage metabox / standalone page.
+ * Admin assets for homepage metabox (media picker).
  *
  * @param string $hook Hook.
  */
 function kjs_homepage_meta_admin_assets( string $hook ): void {
-	$is_standalone = ( 'pages_page_kjs-homepage-content' === $hook ) || ( false !== strpos( $hook, 'kjs-homepage-content' ) );
-	$is_page_edit  = in_array( $hook, array( 'post.php', 'post-new.php' ), true );
-	if ( ! $is_standalone && ! $is_page_edit ) {
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 		return;
 	}
-	if ( $is_page_edit ) {
-		$screen = get_current_screen();
-		if ( ! $screen || 'page' !== $screen->post_type ) {
-			return;
-		}
+	$screen = get_current_screen();
+	if ( ! $screen || 'page' !== $screen->post_type ) {
+		return;
 	}
 	wp_enqueue_media();
 	wp_enqueue_style(
