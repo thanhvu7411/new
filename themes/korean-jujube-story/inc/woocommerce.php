@@ -85,6 +85,10 @@ function kjs_woocommerce_setup(): void {
 	remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5 );
 	remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_price', 10 );
 	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
+
+	// Single product: stacked Mô tả + Đánh giá instead of tabs.
+	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
+	add_action( 'woocommerce_after_single_product_summary', 'kjs_output_product_detail_sections', 10 );
 }
 
 /**
@@ -379,6 +383,49 @@ function kjs_render_product_specs_under_title(): void {
 	echo '</div>';
 }
 add_action( 'woocommerce_single_product_summary', 'kjs_render_product_specs_under_title', 6 );
+
+/**
+ * Description + Reviews as consecutive full-width sections (no tabs).
+ */
+function kjs_output_product_detail_sections(): void {
+	global $product, $post;
+
+	if ( ! $product instanceof WC_Product || ! $post instanceof WP_Post ) {
+		return;
+	}
+
+	$has_description = '' !== trim( (string) $post->post_content );
+	$show_reviews    = comments_open() || get_comments_number();
+
+	if ( ! $has_description && ! $show_reviews ) {
+		return;
+	}
+
+	echo '<div class="kjs-single-product__sections">';
+
+	if ( $has_description ) {
+		echo '<section class="kjs-single-product__section kjs-single-product__description" id="tab-description" aria-labelledby="kjs-desc-heading">';
+		echo '<h2 id="kjs-desc-heading" class="kjs-single-product__section-title">' . esc_html__( 'Mô tả', 'korean-jujube-story' ) . '</h2>';
+		echo '<div class="kjs-article-content entry-content">';
+		the_content();
+		echo '</div>';
+		echo '</section>';
+	}
+
+	if ( $show_reviews ) {
+		$reviews_title = sprintf(
+			/* translators: %s: reviews count */
+			esc_html__( 'Đánh giá (%s)', 'korean-jujube-story' ),
+			esc_html( (string) $product->get_review_count() )
+		);
+		echo '<section class="kjs-single-product__section kjs-single-product__reviews" id="reviews" aria-labelledby="kjs-reviews-heading">';
+		echo '<h2 id="kjs-reviews-heading" class="kjs-single-product__section-title">' . $reviews_title . '</h2>';
+		comments_template();
+		echo '</section>';
+	}
+
+	echo '</div>';
+}
 
 /**
  * Category filter pills (homepage-style) for shop / product archives.
