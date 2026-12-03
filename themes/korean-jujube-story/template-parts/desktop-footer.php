@@ -106,7 +106,7 @@ $initials     = kjs_site_initials();
                             alt="<?php echo esc_attr__( 'Đã đăng ký với Bộ Công Thương', 'korean-jujube-story' ); ?>"
                             width="600"
                             height="227"
-                            class="kjs-moit-mark h-auto w-[180px] max-w-full"
+                            class="kjs-moit-mark h-auto w-[200px] max-w-full"
                             loading="lazy"
                             decoding="async"
                         >
