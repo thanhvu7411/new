@@ -70,6 +70,47 @@
 	.kjs-float-nav{display:none!important}
 }
 
+/* Marketing pages */
+.kjs-page-header{
+	margin-bottom:1.75rem;
+	border-radius:1.5rem;
+	background:linear-gradient(160deg,#fff 0%,#faf6f0 55%,#f3ebe0 100%);
+	border:1px solid rgba(200,162,82,.28);
+	box-shadow:0 10px 28px -22px rgba(123,30,38,.35);
+}
+.kjs-page-header__eyebrow{
+	display:flex;
+	align-items:center;
+	gap:.75rem;
+	margin-bottom:.5rem;
+	font-size:.7rem;
+	font-weight:700;
+	letter-spacing:.2em;
+	text-transform:uppercase;
+	color:#7b1e26;
+}
+.kjs-page-header__rule{
+	display:inline-block;
+	width:2rem;
+	height:2px;
+	background:#7b1e26;
+}
+.kjs-page-header__title{
+	margin:0 0 .5rem;
+	font-size:clamp(1.75rem,3vw,2.35rem);
+	font-weight:800;
+	color:#7b1e26;
+	line-height:1.2;
+}
+.kjs-page-header__desc{
+	margin:0;
+	max-width:100%;
+	font-size:.95rem;
+	color:#57534e;
+	line-height:1.55;
+}
+.kjs-page-section{margin-bottom:1rem}
+
 /* Post archive — match product archive language */
 .kjs-post-shell{
 	max-width:80rem;
