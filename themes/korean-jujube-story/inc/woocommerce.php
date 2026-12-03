@@ -109,7 +109,7 @@ function kjs_woocommerce_assets(): void {
 		wp_enqueue_script(
 			'kjs-wc-gallery-thumbs',
 			KJS_THEME_URI . '/assets/js/wc-gallery-thumbs.js',
-			array( 'jquery', 'flexslider', 'wc-single-product' ),
+			array( 'jquery', 'wc-flexslider', 'wc-single-product' ),
 			KJS_THEME_VERSION,
 			true
 		);
