@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'wc_get_product' ) || ! function_exists( 'kjs_home_products_query' ) ) {
+if ( ! function_exists( 'wc_get_product' ) ) {
 	return;
 }
 
@@ -19,7 +19,12 @@ $title = (string) ( $meta['featured_title'] ?? __( 'Sản phẩm nổi bật', '
 $desc  = (string) ( $meta['featured_desc'] ?? '' );
 $cta   = (string) ( $meta['featured_cta'] ?? __( 'Xem tất cả', 'korean-jujube-story' ) );
 $shop  = function_exists( 'kjs_shop_url' ) ? kjs_shop_url() : home_url( '/cua-hang/' );
-$query = kjs_home_products_query();
+$query = function_exists( 'kjs_products_page_featured_query' )
+	? kjs_products_page_featured_query()
+	: ( function_exists( 'kjs_home_products_query' ) ? kjs_home_products_query() : null );
+if ( ! $query instanceof WP_Query ) {
+	return;
+}
 ?>
 <section class="kjs-page-section kjs-products-featured" id="featured-products">
 	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">

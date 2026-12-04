@@ -34,6 +34,7 @@ function kjs_products_page_meta_defaults(): array {
 		'featured_title'     => 'Sản phẩm nổi bật',
 		'featured_desc'      => 'Táo đỏ Hàn Quốc Boeun nguyên bản và bộ quà tặng sức khỏe — minh bạch nguồn gốc trên từng bao bì.',
 		'featured_cta'       => 'Xem tất cả',
+		'featured_ids'       => array(),
 	);
 
 	$step_defaults = array(
@@ -154,12 +155,32 @@ function kjs_get_products_page_meta( ?int $post_id = null ): array {
 	$defaults = kjs_products_page_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
 	$out['video_cover_id'] = absint( $out['video_cover_id'] ?? 0 );
+	$out['featured_ids']   = function_exists( 'kjs_normalize_product_ids' )
+		? kjs_normalize_product_ids( $out['featured_ids'] ?? array() )
+		: kjs_products_normalize_ids( $out['featured_ids'] ?? array() );
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "step_{$i}_image_id" ] = absint( $out[ "step_{$i}_image_id" ] ?? 0 );
 		$out[ "step_{$i}_ids" ]      = kjs_products_normalize_ids( $out[ "step_{$i}_ids" ] ?? array(), 6 );
 		$out[ "doc_{$i}_ids" ]       = kjs_products_normalize_ids( $out[ "doc_{$i}_ids" ] ?? array() );
 	}
 	return $out;
+}
+
+/**
+ * Featured products query for Products marketing page.
+ */
+function kjs_products_page_featured_query(): WP_Query {
+	$meta = kjs_get_products_page_meta();
+	$ids  = function_exists( 'kjs_normalize_product_ids' )
+		? kjs_normalize_product_ids( $meta['featured_ids'] ?? array() )
+		: kjs_products_normalize_ids( $meta['featured_ids'] ?? array() );
+	if ( $ids && function_exists( 'kjs_products_query_by_ids' ) ) {
+		return kjs_products_query_by_ids( $ids );
+	}
+	if ( function_exists( 'kjs_home_products_query' ) ) {
+		return kjs_home_products_query();
+	}
+	return new WP_Query( array( 'post__in' => array( 0 ) ) );
 }
 
 /**
@@ -378,8 +399,15 @@ function kjs_render_products_page_metabox( $post ): void {
 			kjs_pp_field_text( 'featured_title', (string) $m['featured_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
 			kjs_pp_field_textarea( 'featured_desc', (string) $m['featured_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
 			kjs_pp_field_text( 'featured_cta', (string) $m['featured_cta'], __( 'Nút “Xem tất cả”', 'korean-jujube-story' ) );
+			if ( function_exists( 'kjs_admin_product_multiselect' ) ) {
+				kjs_admin_product_multiselect(
+					'kjs_products[featured_ids][]',
+					$m['featured_ids'],
+					__( 'Chọn sản phẩm nổi bật', 'korean-jujube-story' ),
+					__( 'Chọn nhiều sản phẩm để hiển thị cuối trang. Nếu để trống, dùng danh sách sản phẩm nổi bật của trang chủ.', 'korean-jujube-story' )
+				);
+			}
 			?>
-			<p class="description"><?php echo esc_html__( 'Danh sách sản phẩm lấy cùng cấu hình mục Sản phẩm nổi bật trên trang chủ (danh mục / số lượng). Nút dẫn tới trang Cửa hàng.', 'korean-jujube-story' ); ?></p>
 		</section>
 	</div>
 	<?php
@@ -495,6 +523,12 @@ function kjs_save_products_page_meta( int $post_id ): void {
 	$defaults = kjs_products_page_meta_defaults();
 	$out      = array();
 	foreach ( $defaults as $key => $default ) {
+		if ( 'featured_ids' === $key ) {
+			$out[ $key ] = function_exists( 'kjs_normalize_product_ids' )
+				? kjs_normalize_product_ids( $raw[ $key ] ?? array() )
+				: kjs_products_normalize_ids( $raw[ $key ] ?? array() );
+			continue;
+		}
 		if ( false !== strpos( $key, '_ids' ) ) {
 			$max         = 0 === strpos( $key, 'step_' ) ? 6 : 0;
 			$out[ $key ] = kjs_products_normalize_ids( $raw[ $key ] ?? array(), $max );

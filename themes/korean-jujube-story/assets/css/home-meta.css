@@ -106,6 +106,23 @@
   font-size:12px;
 }
 .kjs-home-pill-check em{color:#8c8f94;font-style:normal}
+.kjs-home-field--products{margin:12px 0 0}
+.kjs-home-field--products > label{
+  display:block;
+  margin:0 0 6px;
+  font-size:12px;
+  font-weight:600;
+  color:#1d2327;
+}
+.kjs-product-multiselect{
+  min-height:220px;
+  max-width:100%;
+  padding:6px 8px;
+  border:1px solid #c3c4c7;
+  border-radius:6px;
+  background:#fff;
+}
+.kjs-product-multiselect option{padding:4px 2px}
 
 .kjs-home-field--editor{margin:0 0 12px}
 .kjs-home-field--editor > label{

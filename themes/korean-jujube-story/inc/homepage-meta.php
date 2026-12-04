@@ -79,6 +79,7 @@ function kjs_home_meta_defaults(): array {
 		'products_desc'       => 'Tập trung chuyên sâu vào dòng Táo đỏ Hàn Quốc Boeun nguyên bản và các bộ quà tặng sức khỏe sang trọng, minh bạch nguồn gốc trên từng bao bì.',
 		'products_limit'      => 8,
 		'products_cat_ids'    => array(),
+		'products_ids'        => array(),
 
 		// Certifications.
 		'certs_badge'         => 'Cam kết bằng hồ sơ thực tế',
@@ -153,6 +154,7 @@ function kjs_get_home_meta( ?int $post_id = null ): array {
 		$cats = array();
 	}
 	$out['products_cat_ids'] = array_values( array_filter( array_map( 'absint', $cats ) ) );
+	$out['products_ids']     = kjs_normalize_product_ids( $out['products_ids'] ?? array() );
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "journey_{$i}_image_id" ] = absint( $out[ "journey_{$i}_image_id" ] ?? 0 );
 		$out[ "journey_{$i}_icon" ]     = kjs_normalize_fa_icon( (string) ( $out[ "journey_{$i}_icon" ] ?? '' ), (string) $defaults[ "journey_{$i}_icon" ] );
@@ -229,10 +231,154 @@ function kjs_home_product_filter_terms(): array {
 }
 
 /**
+ * Normalize product ID lists from meta / form input.
+ *
+ * @param mixed $raw Raw IDs.
+ * @param int   $max Max count (0 = unlimited).
+ * @return int[]
+ */
+function kjs_normalize_product_ids( $raw, int $max = 48 ): array {
+	if ( is_string( $raw ) ) {
+		$raw = preg_split( '/\s*,\s*/', $raw );
+	}
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$ids = array();
+	foreach ( $raw as $id ) {
+		$id = absint( $id );
+		if ( $id > 0 ) {
+			$ids[] = $id;
+		}
+	}
+	$ids = array_values( array_unique( $ids ) );
+	if ( $max > 0 ) {
+		$ids = array_slice( $ids, 0, $max );
+	}
+	return $ids;
+}
+
+/**
+ * Published products for admin multi-select.
+ *
+ * @return array<int,string> ID => label.
+ */
+function kjs_admin_product_choices(): array {
+	if ( ! post_type_exists( 'product' ) ) {
+		return array();
+	}
+	$posts = get_posts(
+		array(
+			'post_type'              => 'product',
+			'post_status'            => 'publish',
+			'posts_per_page'         => 200,
+			'orderby'                => 'title',
+			'order'                  => 'ASC',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	$out = array();
+	foreach ( $posts as $post ) {
+		$out[ (int) $post->ID ] = $post->post_title ? $post->post_title : ( '#' . $post->ID );
+	}
+	return $out;
+}
+
+/**
+ * Admin multi-select for products.
+ *
+ * @param string $name     Input name attribute, e.g. kjs_home[products_ids][].
+ * @param int[]  $selected Selected IDs (order preserved).
+ * @param string $label    Label.
+ * @param string $help     Help text.
+ */
+function kjs_admin_product_multiselect( string $name, array $selected, string $label, string $help = '' ): void {
+	$choices  = kjs_admin_product_choices();
+	$selected = kjs_normalize_product_ids( $selected );
+	// Keep selected-but-missing products visible.
+	foreach ( $selected as $id ) {
+		if ( ! isset( $choices[ $id ] ) ) {
+			$choices[ $id ] = sprintf(
+				/* translators: %d: product ID */
+				__( 'Sản phẩm #%d (không còn xuất bản?)', 'korean-jujube-story' ),
+				$id
+			);
+		}
+	}
+	// Selected first (saved order), then remaining A–Z.
+	$ordered = array();
+	foreach ( $selected as $id ) {
+		if ( isset( $choices[ $id ] ) ) {
+			$ordered[ $id ] = $choices[ $id ];
+			unset( $choices[ $id ] );
+		}
+	}
+	foreach ( $choices as $id => $title ) {
+		$ordered[ $id ] = $title;
+	}
+	$field_id = 'kjs_pm_' . substr( md5( $name ), 0, 10 );
+	?>
+	<div class="kjs-home-field kjs-home-field--products">
+		<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $label ); ?></label>
+		<?php if ( $help ) : ?>
+		<p class="description"><?php echo esc_html( $help ); ?></p>
+		<?php endif; ?>
+		<?php if ( ! $ordered ) : ?>
+			<p class="description"><?php echo esc_html__( 'Chưa có sản phẩm WooCommerce nào.', 'korean-jujube-story' ); ?></p>
+		<?php else : ?>
+			<select
+				id="<?php echo esc_attr( $field_id ); ?>"
+				class="kjs-product-multiselect widefat"
+				name="<?php echo esc_attr( $name ); ?>"
+				multiple
+				size="10"
+			>
+				<?php foreach ( $ordered as $id => $title ) : ?>
+					<option value="<?php echo esc_attr( (string) $id ); ?>" <?php selected( in_array( (int) $id, $selected, true ) ); ?>>
+						<?php echo esc_html( $title ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<p class="description"><?php echo esc_html__( 'Giữ Ctrl/Cmd (Windows) hoặc Cmd (Mac) để chọn nhiều. Thứ tự hiển thị theo thứ tự các mục đã chọn trong danh sách đã lưu.', 'korean-jujube-story' ); ?></p>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
+ * Query products by explicit IDs (preserves order).
+ *
+ * @param int[] $ids Product IDs.
+ */
+function kjs_products_query_by_ids( array $ids ): WP_Query {
+	$ids = kjs_normalize_product_ids( $ids );
+	if ( ! $ids ) {
+		return new WP_Query( array( 'post__in' => array( 0 ) ) );
+	}
+	return new WP_Query(
+		array(
+			'post_type'           => 'product',
+			'post_status'         => 'publish',
+			'post__in'            => $ids,
+			'orderby'             => 'post__in',
+			'posts_per_page'      => count( $ids ),
+			'ignore_sticky_posts' => 1,
+		)
+	);
+}
+
+/**
  * Homepage product query.
  */
 function kjs_home_products_query(): WP_Query {
 	$meta = kjs_get_home_meta();
+	$ids  = kjs_normalize_product_ids( $meta['products_ids'] ?? array() );
+	if ( $ids ) {
+		return kjs_products_query_by_ids( $ids );
+	}
+
 	$args = array(
 		'post_type'           => 'product',
 		'post_status'         => 'publish',
@@ -306,7 +452,7 @@ function kjs_render_homepage_metabox( $post ): void {
 	wp_nonce_field( 'kjs_home_meta_save', 'kjs_home_meta_nonce' );
 	?>
 	<div class="kjs-home-meta" data-kjs-home-meta>
-		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Layout field bám theo cấu trúc trang chủ. Phần Sản phẩm lấy WooCommerce theo danh mục. Bấm Cập nhật để lưu.', 'korean-jujube-story' ); ?></p>
+		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Layout field bám theo cấu trúc trang chủ. Phần Sản phẩm nổi bật: chọn thủ công nhiều sản phẩm (khuyến nghị). Bấm Cập nhật để lưu.', 'korean-jujube-story' ); ?></p>
 
 		<section class="kjs-home-sec kjs-home-sec--hero">
 			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">01</span><h3><?php echo esc_html__( 'Hero', 'korean-jujube-story' ); ?></h3></header>
@@ -388,12 +534,12 @@ function kjs_render_homepage_metabox( $post ): void {
 					kjs_home_field_text( 'products_badge', (string) $m['products_badge'], __( 'Eyebrow', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'products_title', (string) $m['products_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_home_field_textarea( 'products_desc', (string) $m['products_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-					kjs_home_field_text( 'products_limit', (string) $m['products_limit'], __( 'Số sản phẩm tối đa', 'korean-jujube-story' ) );
+					kjs_home_field_text( 'products_limit', (string) $m['products_limit'], __( 'Số SP tối đa (khi chưa chọn thủ công)', 'korean-jujube-story' ) );
 					?>
 				</div>
 				<div class="kjs-home-col">
 					<p class="kjs-home-col__label"><?php echo esc_html__( 'Filter danh mục (pills)', 'korean-jujube-story' ); ?></p>
-					<p class="description"><?php echo esc_html__( 'Chọn danh mục Woo để hiện filter + giới hạn query. Để trống = tất cả danh mục có sản phẩm.', 'korean-jujube-story' ); ?></p>
+					<p class="description"><?php echo esc_html__( 'Chỉ dùng cho nút lọc trên giao diện. Query sản phẩm ưu tiên danh sách chọn thủ công bên dưới.', 'korean-jujube-story' ); ?></p>
 					<div class="kjs-home-meta__checks">
 						<?php
 						$all_cats = get_terms(
@@ -422,6 +568,14 @@ function kjs_render_homepage_metabox( $post ): void {
 					</div>
 				</div>
 			</div>
+			<?php
+			kjs_admin_product_multiselect(
+				'kjs_home[products_ids][]',
+				$m['products_ids'],
+				__( 'Chọn sản phẩm nổi bật', 'korean-jujube-story' ),
+				__( 'Chọn nhiều sản phẩm để hiển thị. Nếu để trống, hệ thống lấy theo danh mục + số lượng tối đa (cũ).', 'korean-jujube-story' )
+			);
+			?>
 		</section>
 
 		<section class="kjs-home-sec kjs-home-sec--certs">
@@ -549,6 +703,10 @@ function kjs_sanitize_home_meta_input( array $raw ): array {
 		if ( 'products_cat_ids' === $key ) {
 			$cats          = isset( $raw['products_cat_ids'] ) && is_array( $raw['products_cat_ids'] ) ? $raw['products_cat_ids'] : array();
 			$out[ $key ] = array_values( array_unique( array_filter( array_map( 'absint', $cats ) ) ) );
+			continue;
+		}
+		if ( 'products_ids' === $key ) {
+			$out[ $key ] = kjs_normalize_product_ids( $raw['products_ids'] ?? array() );
 			continue;
 		}
 		$is_id_key = ( strlen( $key ) >= 3 && substr( $key, -3 ) === '_id' );
