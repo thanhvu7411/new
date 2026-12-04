@@ -14,14 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$company  = kjs_get_option( 'company_name' );
-$address  = kjs_get_option( 'address' );
-$email    = kjs_get_option( 'email' );
-$hotline  = kjs_get_option( 'hotline' );
-$website  = kjs_get_option( 'website' );
-$tel      = kjs_hotline_tel();
-$map_src  = kjs_contact_map_embed_url( (string) $address );
+$company   = kjs_get_option( 'company_name' );
+$address   = kjs_get_option( 'address' );
+$email     = kjs_get_option( 'email' );
+$hotline   = kjs_get_option( 'hotline' );
+$website   = kjs_get_option( 'website' );
+$tel       = kjs_hotline_tel();
+$cmeta     = kjs_get_contact_meta();
+$map_src   = kjs_contact_map_embed_url( (string) $address );
 $map_query = $address ? (string) $address : ( $company ? (string) $company : '' );
+$form_title = trim( (string) $cmeta['form_title'] ) !== '' ? (string) $cmeta['form_title'] : __( 'Gửi tin nhắn', 'korean-jujube-story' );
+$form_intro = trim( (string) $cmeta['form_intro'] ) !== '' ? (string) $cmeta['form_intro'] : __( 'Điền form bên dưới — chúng tôi sẽ phản hồi trong giờ làm việc.', 'korean-jujube-story' );
+$map_link   = trim( (string) $cmeta['map_link_text'] ) !== '' ? (string) $cmeta['map_link_text'] : __( 'Mở trên Google Maps', 'korean-jujube-story' );
 
 ob_start();
 kjs_render_page_header(
@@ -70,19 +74,11 @@ kjs_render_page_header(
 				<?php endif; ?>
 			</div>
 
-			<div class="kjs-contact-map">
-				<iframe
-					src="<?php echo esc_url( $map_src ); ?>"
-					title="<?php echo esc_attr__( 'Bản đồ liên hệ', 'korean-jujube-story' ); ?>"
-					loading="lazy"
-					referrerpolicy="no-referrer-when-downgrade"
-					allowfullscreen
-				></iframe>
-			</div>
-			<?php if ( $map_query ) : ?>
+			<?php kjs_render_contact_map( $cmeta, $map_src ); ?>
+			<?php if ( $map_query && $map_link ) : ?>
 			<p class="text-xs text-stone-500 m-0 px-1">
 				<a class="text-burgundy no-underline hover:underline" href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $map_query ) ); ?>" target="_blank" rel="noopener noreferrer">
-					<?php echo esc_html__( 'Mở trên Google Maps', 'korean-jujube-story' ); ?>
+					<?php echo esc_html( $map_link ); ?>
 				</a>
 			</p>
 			<?php endif; ?>
@@ -90,10 +86,12 @@ kjs_render_page_header(
 
 		<div class="lg:col-span-7">
 			<div class="bg-white rounded-3xl border border-champagne/30 shadow-card p-6 sm:p-8">
-				<h2 class="font-serif text-2xl font-extrabold text-burgundy m-0 mb-2"><?php echo esc_html__( 'Gửi tin nhắn', 'korean-jujube-story' ); ?></h2>
-				<p class="text-sm text-stone-600 mt-0 mb-5"><?php echo esc_html__( 'Điền form bên dưới — chúng tôi sẽ phản hồi trong giờ làm việc.', 'korean-jujube-story' ); ?></p>
+				<h2 class="font-serif text-2xl font-extrabold text-burgundy m-0 mb-2"><?php echo esc_html( $form_title ); ?></h2>
+				<?php if ( $form_intro ) : ?>
+				<p class="text-sm text-stone-600 mt-0 mb-5"><?php echo esc_html( $form_intro ); ?></p>
+				<?php endif; ?>
 				<div class="kjs-lamda-form">
-					<?php echo kjs_render_contact_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo kjs_render_contact_page_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			</div>
 		</div>
