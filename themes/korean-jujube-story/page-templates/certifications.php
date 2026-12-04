@@ -61,6 +61,7 @@ kjs_render_page_header(
 		'desc'    => __( 'Kiểm tra tư liệu vùng trồng và xem bản sao hồ sơ nhập khẩu, kiểm nghiệm chất lượng của lô hàng hiện hành.', 'korean-jujube-story' ),
 	)
 );
+?>
 
 <section class="kjs-page-section">
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">

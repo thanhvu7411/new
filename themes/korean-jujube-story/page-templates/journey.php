@@ -61,6 +61,7 @@ kjs_render_page_header(
 		'desc'    => __( 'Mỗi hộp táo đỏ Korean Jujube Story trải qua 4 bước kiểm soát nghiêm ngặt với đầy đủ bằng chứng nguồn gốc.', 'korean-jujube-story' ),
 	)
 );
+?>
 
 <section class="kjs-page-section">
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
