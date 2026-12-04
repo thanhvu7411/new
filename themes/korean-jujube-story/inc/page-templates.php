@@ -148,6 +148,7 @@ function kjs_ensure_contact_form(): int {
 function kjs_assign_marketing_page_templates(): void {
 	$map = array(
 		've-chung-toi' => 'page-templates/about.php',
+		'san-pham'     => 'page-templates/journey.php',
 		'hanh-trinh'   => 'page-templates/journey.php',
 		'chung-nhan'   => 'page-templates/certifications.php',
 		'lien-he'      => 'page-templates/contact.php',

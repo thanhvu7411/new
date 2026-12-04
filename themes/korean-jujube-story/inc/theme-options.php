@@ -113,9 +113,9 @@ function kjs_fa_icon_html( string $icon, string $extra_class = '' ): string {
  */
 function kjs_default_float_urls(): array {
 	return array(
-		1 => home_url( '/hanh-trinh/' ),
-		2 => home_url( '/san-pham/' ),
-		3 => home_url( '/hanh-trinh/#certifications' ),
+		1 => home_url( '/san-pham/' ),
+		2 => home_url( '/cua-hang/' ),
+		3 => home_url( '/san-pham/#certifications' ),
 		4 => home_url( '/hop-tac-b2b/' ),
 	);
 }
