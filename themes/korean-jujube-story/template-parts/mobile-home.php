@@ -214,7 +214,7 @@ $doc_bg    = array(
                     </p>
 
                     <div class="space-y-2.5 pt-1">
-                        <button type="button" onclick="openB2BSheet(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_1' ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-cream-light text-burgundy font-bold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
+                        <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_1' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-cream-light text-burgundy font-bold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="store" class="w-4 h-4 text-burgundy"></i>
                                 <?php echo esc_html( (string) kjs_home( 'b2b_btn_1' ) ); ?>
@@ -222,7 +222,7 @@ $doc_bg    = array(
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </button>
 
-                        <button type="button" onclick="openB2BSheet(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_2' ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-white/15 hover:bg-white/20 text-white border border-champagne/50 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
+                        <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_2' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-white/15 hover:bg-white/20 text-white border border-champagne/50 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="file-spreadsheet" class="w-4 h-4 text-champagne-light"></i>
                                 <?php echo esc_html( (string) kjs_home( 'b2b_btn_2' ) ); ?>
@@ -230,7 +230,7 @@ $doc_bg    = array(
                             <i data-lucide="chevron-right" class="w-4 h-4 text-champagne-light"></i>
                         </button>
 
-                        <button type="button" onclick="openB2BSheet(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_3' ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-forest text-white border border-white/20 font-semibold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
+                        <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_3' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-forest text-white border border-white/20 font-semibold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="ship" class="w-4 h-4 text-champagne-light"></i>
                                 <?php echo esc_html( (string) kjs_home( 'b2b_btn_3' ) ); ?>

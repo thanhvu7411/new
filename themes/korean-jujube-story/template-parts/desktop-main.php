@@ -315,7 +315,7 @@ $doc_bg    = array(
                         </p>
 
                         <div class="space-y-3 pt-2">
-                            <button type="button" onclick="openB2BModal(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_1' ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-sm shadow-md transition-all group">
+                            <button type="button" onclick="openB2BModal(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_1' ) ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-sm shadow-md transition-all group">
                                 <span class="flex items-center gap-2.5">
                                     <i data-lucide="store" class="w-4 h-4 text-champagne-light"></i>
                                     <?php echo esc_html( (string) kjs_home( 'b2b_btn_1' ) ); ?>
@@ -323,7 +323,7 @@ $doc_bg    = array(
                                 <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
                             </button>
 
-                            <button type="button" onclick="openB2BModal(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_2' ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-cream hover:bg-cream-dark text-burgundy border border-burgundy/30 font-semibold text-sm transition-all group">
+                            <button type="button" onclick="openB2BModal(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_2' ) ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-cream hover:bg-cream-dark text-burgundy border border-burgundy/30 font-semibold text-sm transition-all group">
                                 <span class="flex items-center gap-2.5">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4 text-burgundy"></i>
                                     <?php echo esc_html( (string) kjs_home( 'b2b_btn_2' ) ); ?>
@@ -331,7 +331,7 @@ $doc_bg    = array(
                                 <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
                             </button>
 
-                            <button type="button" onclick="openB2BModal(<?php echo wp_json_encode( (string) kjs_home( 'b2b_btn_3' ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold text-sm shadow-sm transition-all group">
+                            <button type="button" onclick="openB2BModal(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_3' ) ) ); ?>)" class="w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-forest hover:bg-forest-dark text-white font-semibold text-sm shadow-sm transition-all group">
                                 <span class="flex items-center gap-2.5">
                                     <i data-lucide="ship" class="w-4 h-4 text-champagne-light"></i>
                                     <?php echo esc_html( (string) kjs_home( 'b2b_btn_3' ) ); ?>
