@@ -1,0 +1,63 @@
+<?php
+/**
+ * Featured products block for Products marketing page.
+ *
+ * @package Korean_Jujube_Story
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'wc_get_product' ) || ! function_exists( 'kjs_home_products_query' ) ) {
+	return;
+}
+
+$meta  = function_exists( 'kjs_get_products_page_meta' ) ? kjs_get_products_page_meta() : array();
+$badge = (string) ( $meta['featured_badge'] ?? __( 'Danh mục chính ngạch', 'korean-jujube-story' ) );
+$title = (string) ( $meta['featured_title'] ?? __( 'Sản phẩm nổi bật', 'korean-jujube-story' ) );
+$desc  = (string) ( $meta['featured_desc'] ?? '' );
+$cta   = (string) ( $meta['featured_cta'] ?? __( 'Xem tất cả', 'korean-jujube-story' ) );
+$shop  = function_exists( 'kjs_shop_url' ) ? kjs_shop_url() : home_url( '/cua-hang/' );
+$query = kjs_home_products_query();
+?>
+<section class="kjs-page-section kjs-products-featured" id="featured-products">
+	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+		<div class="space-y-2 max-w-2xl">
+			<?php if ( $badge ) : ?>
+			<div class="flex items-center gap-3">
+				<span class="h-0.5 w-8 bg-burgundy"></span>
+				<span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy"><?php echo esc_html( $badge ); ?></span>
+			</div>
+			<?php endif; ?>
+			<?php if ( $title ) : ?>
+			<h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy m-0"><?php echo esc_html( $title ); ?></h2>
+			<?php endif; ?>
+			<?php if ( $desc ) : ?>
+			<p class="text-sm sm:text-base text-stone-600 m-0"><?php echo esc_html( $desc ); ?></p>
+			<?php endif; ?>
+		</div>
+		<a href="<?php echo esc_url( $shop ); ?>" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white text-sm font-semibold shadow-sm transition-colors">
+			<span><?php echo esc_html( $cta ); ?></span>
+			<span aria-hidden="true">→</span>
+		</a>
+	</div>
+
+	<?php if ( $query->have_posts() ) : ?>
+	<ul class="products columns-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 list-none p-0 m-0" data-kjs-products-featured>
+		<?php
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$product = wc_get_product( get_the_ID() );
+			if ( ! $product ) {
+				continue;
+			}
+			wc_get_template_part( 'content', 'product' );
+		}
+		wp_reset_postdata();
+		?>
+	</ul>
+	<?php else : ?>
+	<p class="text-stone-500 m-0"><?php echo esc_html__( 'Chưa có sản phẩm để hiển thị.', 'korean-jujube-story' ); ?></p>
+	<?php endif; ?>
+</section>

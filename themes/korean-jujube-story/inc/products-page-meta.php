@@ -30,6 +30,10 @@ function kjs_products_page_meta_defaults(): array {
 		'batch_region'       => 'Boeun, Hàn Quốc',
 		'batch_harvest'      => '10/2026',
 		'batch_import'       => '04/11/2026',
+		'featured_badge'     => 'Danh mục chính ngạch',
+		'featured_title'     => 'Sản phẩm nổi bật',
+		'featured_desc'      => 'Táo đỏ Hàn Quốc Boeun nguyên bản và bộ quà tặng sức khỏe — minh bạch nguồn gốc trên từng bao bì.',
+		'featured_cta'       => 'Xem tất cả',
 	);
 
 	$step_defaults = array(
@@ -366,6 +370,17 @@ function kjs_render_products_page_metabox( $post ): void {
 			</div>
 		</section>
 		<?php endfor; ?>
+
+		<section class="kjs-home-sec">
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">11</span><h3><?php echo esc_html__( 'Sản phẩm nổi bật (cuối trang)', 'korean-jujube-story' ); ?></h3></header>
+			<?php
+			kjs_pp_field_text( 'featured_badge', (string) $m['featured_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_pp_field_text( 'featured_title', (string) $m['featured_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_pp_field_textarea( 'featured_desc', (string) $m['featured_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
+			kjs_pp_field_text( 'featured_cta', (string) $m['featured_cta'], __( 'Nút “Xem tất cả”', 'korean-jujube-story' ) );
+			?>
+			<p class="description"><?php echo esc_html__( 'Danh sách sản phẩm lấy cùng cấu hình mục Sản phẩm nổi bật trên trang chủ (danh mục / số lượng). Nút dẫn tới trang Cửa hàng.', 'korean-jujube-story' ); ?></p>
+		</section>
 	</div>
 	<?php
 }

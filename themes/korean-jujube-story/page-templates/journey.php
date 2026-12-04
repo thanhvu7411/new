@@ -189,6 +189,10 @@ kjs_render_page_header(
 	</div>
 </section>
 
+<?php
+get_template_part( 'template-parts/products', 'featured' );
+?>
+
 <div id="kjs-lightbox" class="kjs-lightbox" hidden>
 	<button type="button" class="kjs-lightbox__close" data-kjs-lightbox-close aria-label="<?php echo esc_attr__( 'Đóng', 'korean-jujube-story' ); ?>">&times;</button>
 	<button type="button" class="kjs-lightbox__nav kjs-lightbox__nav--prev" data-kjs-lightbox-prev aria-label="<?php echo esc_attr__( 'Ảnh trước', 'korean-jujube-story' ); ?>">&#10094;</button>

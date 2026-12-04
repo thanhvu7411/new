@@ -52,6 +52,19 @@ function kjs_get_product_meta( int $product_id, string $key ): string {
 	return is_string( $raw ) ? $raw : '';
 }
 
+/**
+ * Shop archive URL (Cửa hàng).
+ */
+function kjs_shop_url(): string {
+	if ( function_exists( 'wc_get_page_permalink' ) ) {
+		$url = wc_get_page_permalink( 'shop' );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+	return home_url( '/cua-hang/' );
+}
+
 function kjs_woocommerce_setup(): void {
 	add_theme_support( 'woocommerce' );
 	add_theme_support( 'wc-product-gallery-zoom' );
