@@ -161,36 +161,102 @@
     }
   };
 
-  window.openDocModal = function (type) {
-    var doc = docDetails[type];
-    if (!doc) return;
-    var titleEl = document.getElementById('doc-modal-title');
-    var bodyEl = document.getElementById('doc-modal-body');
-    var modal = document.getElementById('doc-modal');
-    if (!titleEl || !bodyEl || !modal) return;
-    titleEl.textContent = doc.title;
-    bodyEl.innerHTML =
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderCertDocImages(doc) {
+    var images = (doc && doc.images) || [];
+    var html = '';
+    if (doc.text) {
+      html += '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
+    }
+    if (doc.meta) {
+      html +=
+        '<p class="text-xs text-stone-500 m-0"><span class="font-semibold text-burgundy">' +
+        escapeHtml(doc.meta) +
+        '</span></p>';
+    }
+    if (images.length) {
+      html += '<div class="kjs-doc-modal-images">';
+      images.forEach(function (img) {
+        var src = escapeHtml(img.src || '');
+        var alt = escapeHtml(img.alt || doc.title || '');
+        html +=
+          '<a class="kjs-doc-modal-images__item" href="' +
+          src +
+          '" target="_blank" rel="noopener noreferrer">' +
+          '<img src="' +
+          src +
+          '" alt="' +
+          alt +
+          '" loading="lazy" decoding="async">' +
+          '</a>';
+      });
+      html += '</div>';
+    } else {
+      html +=
+        '<div class="bg-cream rounded-xl p-4 text-sm text-stone-600 border border-dashed border-champagne">' +
+        'Chưa có ảnh chứng nhận. Thêm ảnh trong editor trang Sản phẩm.' +
+        '</div>';
+    }
+    return html;
+  }
+
+  function renderLegacyDoc(doc) {
+    return (
       '<div class="bg-white rounded-2xl p-5 border-2 border-dashed border-champagne space-y-4 shadow-inner">' +
       '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-dark">' +
       '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div><div class="text-sm font-bold text-stone-800">' +
-      doc.issuer +
+      escapeHtml(doc.issuer) +
       '</div></div>' +
       '<div class="text-right"><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div><div class="text-sm font-mono font-bold text-burgundy">' +
-      doc.code +
+      escapeHtml(doc.code) +
       '</div></div></div>' +
       '<p class="text-sm text-stone-700 leading-relaxed">' +
-      doc.summary +
+      escapeHtml(doc.summary) +
       '</p>' +
       '<div class="bg-cream rounded-xl p-4 space-y-2"><div class="text-xs font-bold uppercase tracking-wider text-forest">Chi tiết xác minh:</div><ul class="space-y-1.5 text-xs text-stone-700">' +
-      doc.items
+      (doc.items || [])
         .map(function (i) {
-          return '<li class="flex items-start gap-2"><span class="text-burgundy font-bold">✓</span><span>' + i + '</span></li>';
+          return (
+            '<li class="flex items-start gap-2"><span class="text-burgundy font-bold">✓</span><span>' +
+            escapeHtml(i) +
+            '</span></li>'
+          );
         })
         .join('') +
       '</ul></div>' +
       '<div class="flex items-center justify-between pt-2 text-xs text-stone-500"><span>Ngày hiệu lực: <strong>' +
-      doc.date +
-      '</strong></span><span class="inline-flex items-center gap-1 text-forest font-bold"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</span></div></div>';
+      escapeHtml(doc.date) +
+      '</strong></span><span class="inline-flex items-center gap-1 text-forest font-bold"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</span></div></div>'
+    );
+  }
+
+  window.openDocModal = function (type) {
+    var titleEl = document.getElementById('doc-modal-title');
+    var bodyEl = document.getElementById('doc-modal-body');
+    var modal = document.getElementById('doc-modal');
+    if (!titleEl || !bodyEl || !modal) return;
+
+    var certDocs = window.kjsCertDocs || null;
+    if (certDocs && certDocs[type]) {
+      var cert = certDocs[type];
+      titleEl.textContent = cert.title || 'Hồ sơ chứng nhận';
+      bodyEl.innerHTML = renderCertDocImages(cert);
+      modal.classList.remove('hidden');
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+      return;
+    }
+
+    var doc = docDetails[type];
+    if (!doc) return;
+    titleEl.textContent = doc.title;
+    bodyEl.innerHTML = renderLegacyDoc(doc);
     modal.classList.remove('hidden');
     if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
@@ -214,12 +280,46 @@
 
   window.submitB2BForm = function () {};
 
-  window.openVideoModal = function () {
+  window.openVideoModal = function (embedUrl) {
     var modal = document.getElementById('video-modal');
-    if (modal) modal.classList.remove('hidden');
+    var frame = document.getElementById('video-modal-frame');
+    var titleEl = document.getElementById('video-modal-title');
+    var placeholder = document.getElementById('video-modal-placeholder');
+    if (!modal) return;
+
+    if (titleEl && window.kjsVideoTitle) {
+      titleEl.textContent = window.kjsVideoTitle;
+    }
+
+    var url = (embedUrl || '').trim();
+    if (!url && frame && frame.getAttribute('data-default-src')) {
+      url = frame.getAttribute('data-default-src');
+    }
+
+    if (frame) {
+      if (url) {
+        frame.src = url;
+        frame.hidden = false;
+        if (placeholder) placeholder.hidden = true;
+      } else {
+        frame.removeAttribute('src');
+        frame.hidden = true;
+        if (placeholder) placeholder.hidden = false;
+      }
+    }
+
+    modal.classList.remove('hidden');
   };
+
   window.closeVideoModal = function () {
     var modal = document.getElementById('video-modal');
+    var frame = document.getElementById('video-modal-frame');
+    if (frame) {
+      frame.removeAttribute('src');
+      frame.hidden = true;
+    }
+    var placeholder = document.getElementById('video-modal-placeholder');
+    if (placeholder) placeholder.hidden = false;
     if (modal) modal.classList.add('hidden');
   };
 
@@ -294,19 +394,33 @@
   };
 
   window.openDocBottomSheet = function (key) {
+    var titleEl = document.getElementById('doc-sheet-title');
+    var contentEl = document.getElementById('doc-sheet-content');
+    if (!titleEl || !contentEl) return;
+
+    var certDocs = window.kjsCertDocs || null;
+    if (certDocs && certDocs[key]) {
+      var cert = certDocs[key];
+      titleEl.textContent = cert.title || 'Hồ sơ chứng nhận';
+      contentEl.innerHTML = renderCertDocImages(cert);
+      openSheet('doc-sheet');
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+      return;
+    }
+
     var d = mobileDocs[key];
     if (!d) return;
-    document.getElementById('doc-sheet-title').textContent = d.title;
-    document.getElementById('doc-sheet-content').innerHTML =
+    titleEl.textContent = d.title;
+    contentEl.innerHTML =
       '<div class="bg-white p-4 rounded-2xl border-2 border-dashed border-champagne space-y-2.5">' +
       '<div><span class="text-stone-400 block text-[10px] uppercase font-bold">Mã hồ sơ</span><strong class="text-burgundy font-mono">' +
-      d.code +
+      escapeHtml(d.code) +
       '</strong></div>' +
       '<div><span class="text-stone-400 block text-[10px] uppercase font-bold">Đơn vị cấp</span><strong class="text-stone-800">' +
-      d.issuer +
+      escapeHtml(d.issuer) +
       '</strong></div>' +
       '<p class="text-stone-600 leading-relaxed pt-1 border-t border-cream-dark">' +
-      d.desc +
+      escapeHtml(d.desc) +
       '</p>' +
       '<div class="text-forest font-bold flex items-center gap-1 pt-1"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</div></div>';
     openSheet('doc-sheet');

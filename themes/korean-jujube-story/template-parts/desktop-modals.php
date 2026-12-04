@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
     <!-- 2. Original Certification Document Viewer Modal -->
     <div id="doc-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" onclick="closeDocModal()"></div>
-        <div class="relative bg-cream-light rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-champagne p-6 sm:p-8 z-10">
+        <div class="relative bg-cream-light rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-champagne p-6 sm:p-8 z-10">
             <div class="flex items-start justify-between gap-4 pb-4 border-b border-champagne/30">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-forest bg-forest-light px-3 py-1 rounded-full">Bản sao chứng từ đối chiếu</span>
@@ -72,22 +72,30 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
     <div id="video-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/80 backdrop-blur-xs" onclick="closeVideoModal()"></div>
         <div class="relative bg-stone-900 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-champagne/40 z-10">
-            <div class="flex items-center justify-between px-5 py-3.5 bg-burgundy text-white">
-                <span class="text-sm font-semibold">Tư liệu vùng trồng táo đỏ Boeun, Hàn Quốc — Korean Jujube Story</span>
-                <button onclick="closeVideoModal()" class="p-1.5 rounded-lg hover:bg-white/15">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-burgundy text-white gap-3">
+                <span id="video-modal-title" class="text-sm font-semibold">Tư liệu vùng trồng táo đỏ Boeun, Hàn Quốc — Korean Jujube Story</span>
+                <button type="button" onclick="closeVideoModal()" class="p-1.5 rounded-lg hover:bg-white/15 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 sm:p-8 text-center text-cream space-y-5">
-                <div class="aspect-video rounded-2xl overflow-hidden relative border border-white/15">
-                    <img src="https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1200&q=85" alt="Vùng trồng Boeun" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-black/45 flex flex-col items-center justify-center p-6">
-                        <div class="w-16 h-16 rounded-full bg-burgundy/90 border-2 border-champagne flex items-center justify-center mb-3 animate-pulse">
+            <div class="p-4 sm:p-5">
+                <div class="aspect-video rounded-2xl overflow-hidden relative border border-white/15 bg-black">
+                    <iframe
+                        id="video-modal-frame"
+                        class="absolute inset-0 w-full h-full"
+                        src=""
+                        title="YouTube video"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                        hidden
+                    ></iframe>
+                    <div id="video-modal-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-cream">
+                        <div class="w-16 h-16 rounded-full bg-burgundy/90 border-2 border-champagne flex items-center justify-center mb-3">
                             <i data-lucide="film" class="w-7 h-7 text-champagne-light"></i>
                         </div>
-                        <h4 class="font-serif text-xl sm:text-2xl font-bold text-white">Hành trình thu hoạch tại thủ phủ táo đỏ Boeun</h4>
-                        <p class="text-xs sm:text-sm text-cream/90 max-w-md mt-2">
-                            Ghi hình thực tế tại nông trại liên kết vùng Chungcheongbuk-do, Hàn Quốc — quy trình tuyển chọn trái chín mọng và đưa vào nhà máy sấy đạt chuẩn xuất khẩu.
+                        <h4 class="font-serif text-xl sm:text-2xl font-bold text-white m-0">Chưa có video YouTube</h4>
+                        <p class="text-xs sm:text-sm text-cream/90 max-w-md mt-2 mb-0">
+                            Thêm URL YouTube trong editor trang Sản phẩm để phát tại đây.
                         </p>
                     </div>
                 </div>

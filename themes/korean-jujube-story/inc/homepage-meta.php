@@ -653,6 +653,7 @@ function kjs_homepage_meta_admin_assets( string $hook ): void {
 		|| ( function_exists( 'kjs_is_about_edit_screen' ) && kjs_is_about_edit_screen( $post ) )
 		|| ( function_exists( 'kjs_is_page_header_edit_screen' ) && kjs_is_page_header_edit_screen( $post ) )
 		|| ( function_exists( 'kjs_is_contact_edit_screen' ) && kjs_is_contact_edit_screen( $post ) )
+		|| ( function_exists( 'kjs_is_products_page_edit_screen' ) && kjs_is_products_page_edit_screen( $post ) )
 	);
 	if ( ! $need_page_meta ) {
 		return;

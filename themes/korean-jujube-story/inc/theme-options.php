@@ -29,10 +29,10 @@ function kjs_default_options(): array {
 		'website'         => 'https://taodohanquoc.vn',
 		'tagline'         => 'Từ vùng trồng Hàn Quốc đến sản phẩm hoàn chỉnh tại Việt Nam',
 		'moit_registered' => '1',
-		'float_1_label'   => 'Hành trình',
+		'float_1_label'   => 'Sản phẩm',
 		'float_1_icon'    => 'route',
 		'float_1_url'     => '',
-		'float_2_label'   => 'Sản phẩm',
+		'float_2_label'   => 'Cửa hàng',
 		'float_2_icon'    => 'bag-shopping',
 		'float_2_url'     => '',
 		'float_3_label'   => 'Chứng nhận',
@@ -114,7 +114,7 @@ function kjs_default_float_urls(): array {
 	return array(
 		1 => home_url( '/hanh-trinh/' ),
 		2 => home_url( '/san-pham/' ),
-		3 => home_url( '/chung-nhan/' ),
+		3 => home_url( '/hanh-trinh/#certifications' ),
 		4 => home_url( '/hop-tac-b2b/' ),
 	);
 }
