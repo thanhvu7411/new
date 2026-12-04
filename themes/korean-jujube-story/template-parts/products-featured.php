@@ -27,7 +27,7 @@ if ( ! $query instanceof WP_Query ) {
 }
 ?>
 <section class="kjs-page-section kjs-products-featured" id="featured-products">
-	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+	<div class="kjs-products-featured__head flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 		<div class="space-y-2 max-w-2xl">
 			<?php if ( $badge ) : ?>
 			<div class="flex items-center gap-3">

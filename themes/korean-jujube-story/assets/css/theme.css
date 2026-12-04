@@ -360,6 +360,10 @@
 	padding-top:2rem;
 	border-top:1px solid rgba(200,162,82,.28);
 }
+.kjs-products-featured__head{
+	margin-bottom:3rem;
+	align-items:center;
+}
 
 /* Products page — journey steps as full sections */
 .kjs-journey-step{
