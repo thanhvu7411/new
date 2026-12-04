@@ -72,11 +72,32 @@
 
 /* Marketing pages */
 .kjs-page-header{
+	position:relative;
+	overflow:hidden;
+	isolation:isolate;
 	margin-bottom:1.75rem;
 	border-radius:1.5rem;
-	background:linear-gradient(160deg,#fff 0%,#faf6f0 55%,#f3ebe0 100%);
+	background-color:#faf6f0;
+	background-image:
+		linear-gradient(
+			90deg,
+			#fff 0%,
+			#faf6f0 58%,
+			rgba(250,246,240,.82) 72%,
+			rgba(250,246,240,.35) 86%,
+			rgba(250,246,240,0) 100%
+		),
+		url("https://taohanquoc.exproweb.com/wp-content/uploads/2026/12/vuon-tao-03.webp"),
+		linear-gradient(160deg,#fff 0%,#faf6f0 55%,#f3ebe0 100%);
+	background-size:100% 100%,25% 100%,100% 100%;
+	background-position:left center,right center,center;
+	background-repeat:no-repeat;
 	border:1px solid rgba(200,162,82,.28);
 	box-shadow:0 10px 28px -22px rgba(123,30,38,.35);
+}
+.kjs-page-header > *{
+	position:relative;
+	z-index:1;
 }
 .kjs-page-header__eyebrow{
 	display:flex;
