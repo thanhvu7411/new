@@ -29,6 +29,7 @@ function kjs_default_options(): array {
 		'website'         => 'https://taodohanquoc.vn',
 		'tagline'         => 'Từ vùng trồng Hàn Quốc đến sản phẩm hoàn chỉnh tại Việt Nam',
 		'moit_registered' => '1',
+		'moit_logo_id'    => '',
 		'float_1_label'   => 'Sản phẩm',
 		'float_1_icon'    => 'route',
 		'float_1_url'     => '',
@@ -173,10 +174,24 @@ function kjs_show_moit_badge(): bool {
 }
 
 /**
- * Theme-bundled Bộ Công Thương registration mark URL.
+ * Theme-bundled Bộ Công Thương registration mark URL (transparent PNG).
+ */
+function kjs_moit_mark_default_url(): string {
+	return KJS_THEME_URI . '/assets/images/vn-govt-mark.png';
+}
+
+/**
+ * Bộ Công Thương mark URL — custom media if set, else bundled transparent mark.
  */
 function kjs_moit_mark_url(): string {
-	return KJS_THEME_URI . '/assets/images/vn-govt-mark.png';
+	$id = absint( kjs_get_option( 'moit_logo_id' ) );
+	if ( $id > 0 ) {
+		$url = wp_get_attachment_image_url( $id, 'full' );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+	return kjs_moit_mark_default_url();
 }
 
 function kjs_site_initials( int $max = 3 ): string {
@@ -299,6 +314,7 @@ function kjs_sanitize_options( $input ): array {
 	$out['website']        = isset( $input['website'] ) ? esc_url_raw( (string) $input['website'] ) : $defaults['website'];
 	$out['tagline']        = isset( $input['tagline'] ) ? sanitize_text_field( (string) $input['tagline'] ) : $defaults['tagline'];
 	$out['moit_registered'] = ( isset( $input['moit_registered'] ) && '1' === (string) $input['moit_registered'] ) ? '1' : '0';
+	$out['moit_logo_id']    = isset( $input['moit_logo_id'] ) ? (string) absint( $input['moit_logo_id'] ) : '';
 
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : $defaults[ "float_{$i}_label" ];
@@ -550,6 +566,7 @@ function kjs_render_options_page(): void {
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[hotline]" value="<?php echo esc_attr( $opts['hotline'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[website]" value="<?php echo esc_attr( $opts['website'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[moit_registered]" value="<?php echo esc_attr( $opts['moit_registered'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[moit_logo_id]" value="<?php echo esc_attr( $opts['moit_logo_id'] ); ?>">
 						</div>
 					</section>
 
@@ -669,6 +686,15 @@ function kjs_render_options_page(): void {
 								</span>
 								<span class="kjs-help"><?php echo esc_html__( 'Bật khi website đã đăng ký với Bộ Công Thương. Tắt để ẩn khối này trên footer.', 'korean-jujube-story' ); ?></span>
 							</label>
+
+							<?php
+							kjs_admin_logo_field(
+								'moit_logo_id',
+								__( 'Logo Bộ Công Thương', 'korean-jujube-story' ),
+								__( 'Ảnh không nền (PNG trong suốt) hiển thị trên footer. Để trống = dùng logo mặc định của theme.', 'korean-jujube-story' ),
+								__( 'Chưa chọn — đang dùng logo mặc định (không nền)', 'korean-jujube-story' )
+							);
+							?>
 
 							<?php // Preserve mobile fields when saving general tab. ?>
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_mobile_id]" value="<?php echo esc_attr( $opts['logo_mobile_id'] ); ?>">
