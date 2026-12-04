@@ -182,6 +182,23 @@ function kjs_body_classes( array $classes ): array {
 	if ( is_page_template( 'page-templates/homepage.php' ) ) {
 		$classes[] = 'kjs-homepage';
 	}
+	if ( is_page_template( 'page-templates/journey.php' ) ) {
+		$classes[] = 'kjs-products-page';
+	}
 	return $classes;
 }
 add_filter( 'body_class', 'kjs_body_classes' );
+
+/**
+ * Browser title for Products marketing page (legacy Journey slug).
+ *
+ * @param array<string,string> $parts Title parts.
+ * @return array<string,string>
+ */
+function kjs_products_document_title( array $parts ): array {
+	if ( is_page_template( 'page-templates/journey.php' ) ) {
+		$parts['title'] = __( 'Sản phẩm', 'korean-jujube-story' );
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'kjs_products_document_title' );
