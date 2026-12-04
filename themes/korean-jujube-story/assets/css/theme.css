@@ -90,7 +90,7 @@
 		),
 		var(--kjs-header-banner, url("../images/kjs-page-header-orchard.webp")),
 		linear-gradient(160deg,#fff 0%,#faf6f0 55%,#f3ebe0 100%);
-	background-size:100% 100%,60% 500%,100% 100%;
+	background-size:100% 100%,cover,100% 100%;
 	background-position:left center,right center,center;
 	background-repeat:no-repeat;
 	border:1px solid rgba(200,162,82,.28);
