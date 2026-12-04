@@ -19,7 +19,7 @@
         var att = frame.state().get('selection').first().toJSON();
         var url = (att.sizes && att.sizes.medium && att.sizes.medium.url) || att.url;
         $field.find('[data-kjs-image-id]').val(att.id);
-        $field.find('.kjs-home-meta__preview').html('<img src="' + url + '" alt="" style="max-width:120px;height:auto">');
+        $field.find('.kjs-home-meta__preview').html('<img src="' + url + '" alt="">');
       });
       frame.open();
     });
