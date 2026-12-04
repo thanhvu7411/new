@@ -82,14 +82,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <div class="aspect-video rounded-2xl overflow-hidden relative border border-white/15 bg-black">
                     <iframe
                         id="video-modal-frame"
-                        class="absolute inset-0 w-full h-full"
+                        class="absolute inset-0 w-full h-full hidden"
                         src=""
                         title="YouTube video"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen
                         hidden
                     ></iframe>
-                    <div id="video-modal-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-cream">
+                    <div id="video-modal-placeholder" class="absolute inset-0 z-[1] flex flex-col items-center justify-center p-6 text-center text-cream">
                         <div class="w-16 h-16 rounded-full bg-burgundy/90 border-2 border-champagne flex items-center justify-center mb-3">
                             <i data-lucide="film" class="w-7 h-7 text-champagne-light"></i>
                         </div>

@@ -280,6 +280,18 @@
 
   window.submitB2BForm = function () {};
 
+  function setVideoPlaceholderVisible(placeholder, visible) {
+    if (!placeholder) return;
+    placeholder.hidden = !visible;
+    placeholder.classList.toggle('hidden', !visible);
+  }
+
+  function setVideoFrameVisible(frame, visible) {
+    if (!frame) return;
+    frame.hidden = !visible;
+    frame.classList.toggle('hidden', !visible);
+  }
+
   window.openVideoModal = function (embedUrl) {
     var modal = document.getElementById('video-modal');
     var frame = document.getElementById('video-modal-frame');
@@ -292,19 +304,21 @@
     }
 
     var url = (embedUrl || '').trim();
+    // Browser may leave entities encoded in some contexts; normalize.
+    url = url.replace(/&amp;/g, '&').trim();
     if (!url && frame && frame.getAttribute('data-default-src')) {
-      url = frame.getAttribute('data-default-src');
+      url = (frame.getAttribute('data-default-src') || '').replace(/&amp;/g, '&').trim();
     }
 
     if (frame) {
       if (url) {
         frame.src = url;
-        frame.hidden = false;
-        if (placeholder) placeholder.hidden = true;
+        setVideoFrameVisible(frame, true);
+        setVideoPlaceholderVisible(placeholder, false);
       } else {
         frame.removeAttribute('src');
-        frame.hidden = true;
-        if (placeholder) placeholder.hidden = false;
+        setVideoFrameVisible(frame, false);
+        setVideoPlaceholderVisible(placeholder, true);
       }
     }
 
@@ -316,10 +330,9 @@
     var frame = document.getElementById('video-modal-frame');
     if (frame) {
       frame.removeAttribute('src');
-      frame.hidden = true;
+      setVideoFrameVisible(frame, false);
     }
-    var placeholder = document.getElementById('video-modal-placeholder');
-    if (placeholder) placeholder.hidden = false;
+    setVideoPlaceholderVisible(document.getElementById('video-modal-placeholder'), true);
     if (modal) modal.classList.add('hidden');
   };
 

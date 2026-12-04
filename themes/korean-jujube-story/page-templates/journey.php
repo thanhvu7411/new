@@ -114,7 +114,7 @@ kjs_render_page_header(
 			<div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-champagne/30 flex-1 flex flex-col justify-between">
 				<div
 					class="relative rounded-2xl overflow-hidden aspect-video lg:aspect-[4/3] bg-stone-900 group cursor-pointer"
-					data-kjs-youtube="<?php echo esc_attr( $youtube_embed ); ?>"
+					data-kjs-youtube="<?php echo esc_url( $youtube_embed ); ?>"
 					onclick="typeof openVideoModal==='function'&&openVideoModal(this.getAttribute('data-kjs-youtube')||'')"
 				>
 					<img src="<?php echo esc_url( $video_cover ); ?>" alt="<?php echo esc_attr( (string) $m['video_title'] ); ?>" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" loading="lazy">
