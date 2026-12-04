@@ -107,6 +107,16 @@
 }
 .kjs-home-pill-check em{color:#8c8f94;font-style:normal}
 
+.kjs-home-meta .kjs-fa-picker{margin:0 0 10px}
+.kjs-home-meta .kjs-fa-picker .kjs-label{
+  display:block;
+  margin:0 0 4px;
+  font-size:12px;
+  font-weight:600;
+  color:#1d2327;
+}
+.kjs-home-meta .kjs-fa-picker__trigger{max-width:100%}
+
 @media (max-width:1100px){
   .kjs-home-sec__grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kjs-home-sec__grid--certs{grid-template-columns:1fr}

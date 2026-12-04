@@ -51,22 +51,30 @@ function kjs_default_options(): array {
  */
 function kjs_fa_icon_aliases(): array {
 	return array(
-		'home'           => 'house',
-		'shopping-bag'   => 'bag-shopping',
-		'shopping-cart'  => 'cart-shopping',
-		'shield-check'   => 'shield-halved',
-		'check-circle'   => 'circle-check',
-		'check-circle-2' => 'circle-check',
-		'package'        => 'box',
-		'package-check'  => 'box',
-		'phone-call'     => 'phone',
-		'mail'           => 'envelope',
-		'map-pin'        => 'location-dot',
-		'globe'          => 'globe',
-		'info'           => 'circle-info',
-		'x'              => 'xmark',
-		'menu'           => 'bars',
-		'search'         => 'magnifying-glass',
+		'home'             => 'house',
+		'shopping-bag'     => 'bag-shopping',
+		'shopping-cart'    => 'cart-shopping',
+		'shield-check'     => 'shield-halved',
+		'check-circle'     => 'circle-check',
+		'check-circle-2'   => 'circle-check',
+		'package'          => 'box',
+		'package-check'    => 'box',
+		'phone-call'       => 'phone',
+		'mail'             => 'envelope',
+		'map-pin'          => 'location-dot',
+		'globe'            => 'globe',
+		'info'             => 'circle-info',
+		'x'                => 'xmark',
+		'menu'             => 'bars',
+		'search'           => 'magnifying-glass',
+		'sprout'           => 'seedling',
+		'file-check-2'     => 'file-circle-check',
+		'file-check'       => 'file-circle-check',
+		'thermometer-sun'  => 'temperature-high',
+		'file-badge'       => 'file-shield',
+		'flask-conical'    => 'flask',
+		'scan-line'        => 'barcode',
+		'trees'            => 'tree',
 	);
 }
 
@@ -346,14 +354,20 @@ function kjs_enqueue_options_assets( string $hook ): void {
 }
 
 /**
- * Admin float-menu icon picker field.
+ * Reusable Font Awesome icon picker field.
+ *
+ * @param string $name  Input name attribute.
+ * @param string $value Current icon slug.
+ * @param string $label Field label.
  */
-function kjs_admin_fa_icon_field( int $index, string $value ): void {
+function kjs_admin_fa_icon_picker( string $name, string $value, string $label = '' ): void {
 	$value = kjs_normalize_fa_icon( $value, 'circle' );
-	$name  = KJS_OPTIONS_KEY . '[float_' . $index . '_icon]';
+	if ( '' === $label ) {
+		$label = __( 'Icon (Font Awesome)', 'korean-jujube-story' );
+	}
 	?>
 	<div class="kjs-field kjs-fa-picker" data-kjs-fa-picker>
-		<span class="kjs-label"><?php echo esc_html__( 'Icon (Font Awesome)', 'korean-jujube-story' ); ?></span>
+		<span class="kjs-label"><?php echo esc_html( $label ); ?></span>
 		<input type="hidden" class="kjs-fa-picker__input" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 		<div class="kjs-fa-picker__row">
 			<button type="button" class="button kjs-fa-picker__trigger" aria-haspopup="dialog">
@@ -361,6 +375,40 @@ function kjs_admin_fa_icon_field( int $index, string $value ): void {
 				<span class="kjs-fa-picker__name"><?php echo esc_html( $value ); ?></span>
 			</button>
 			<button type="button" class="button kjs-fa-picker__clear"><?php echo esc_html__( 'Xóa', 'korean-jujube-story' ); ?></button>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Admin float-menu icon picker field.
+ */
+function kjs_admin_fa_icon_field( int $index, string $value ): void {
+	kjs_admin_fa_icon_picker( KJS_OPTIONS_KEY . '[float_' . $index . '_icon]', $value );
+}
+
+/**
+ * Shared FA modal markup (once per admin screen).
+ */
+function kjs_admin_render_fa_modal(): void {
+	static $printed = false;
+	if ( $printed ) {
+		return;
+	}
+	$printed = true;
+	?>
+	<div id="kjs-fa-modal" class="kjs-fa-modal" hidden>
+		<div class="kjs-fa-modal__backdrop" data-kjs-fa-close></div>
+		<div class="kjs-fa-modal__panel" role="dialog" aria-modal="true" aria-labelledby="kjs-fa-modal-title">
+			<header class="kjs-fa-modal__header">
+				<h3 id="kjs-fa-modal-title"><?php echo esc_html__( 'Chọn icon Font Awesome', 'korean-jujube-story' ); ?></h3>
+				<button type="button" class="button-link kjs-fa-modal__x" data-kjs-fa-close aria-label="<?php echo esc_attr__( 'Đóng', 'korean-jujube-story' ); ?>">&times;</button>
+			</header>
+			<div class="kjs-fa-modal__toolbar">
+				<input type="search" id="kjs-fa-modal-search" class="regular-text" placeholder="<?php echo esc_attr__( 'Tìm icon…', 'korean-jujube-story' ); ?>" autocomplete="off">
+				<span class="kjs-fa-modal__count" id="kjs-fa-modal-count"></span>
+			</div>
+			<div class="kjs-fa-modal__grid" id="kjs-fa-modal-grid" tabindex="0"></div>
 		</div>
 	</div>
 	<?php
@@ -641,20 +689,7 @@ function kjs_render_options_page(): void {
 			</button>
 		</div>
 
-		<div id="kjs-fa-modal" class="kjs-fa-modal" hidden>
-			<div class="kjs-fa-modal__backdrop" data-kjs-fa-close></div>
-			<div class="kjs-fa-modal__panel" role="dialog" aria-modal="true" aria-labelledby="kjs-fa-modal-title">
-				<header class="kjs-fa-modal__header">
-					<h3 id="kjs-fa-modal-title"><?php echo esc_html__( 'Chọn icon Font Awesome', 'korean-jujube-story' ); ?></h3>
-					<button type="button" class="button-link kjs-fa-modal__x" data-kjs-fa-close aria-label="<?php echo esc_attr__( 'Đóng', 'korean-jujube-story' ); ?>">&times;</button>
-				</header>
-				<div class="kjs-fa-modal__toolbar">
-					<input type="search" id="kjs-fa-modal-search" class="regular-text" placeholder="<?php echo esc_attr__( 'Tìm icon…', 'korean-jujube-story' ); ?>" autocomplete="off">
-					<span class="kjs-fa-modal__count" id="kjs-fa-modal-count"></span>
-				</div>
-				<div class="kjs-fa-modal__grid" id="kjs-fa-modal-grid" tabindex="0"></div>
-			</div>
-		</div>
+		<?php kjs_admin_render_fa_modal(); ?>
 	</div>
 	<?php
 }

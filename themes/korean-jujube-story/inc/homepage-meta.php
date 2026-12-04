@@ -36,13 +36,13 @@ function kjs_home_meta_defaults(): array {
 		// Values.
 		'value_1_title'       => 'Kết nối nhà vườn',
 		'value_1_text'        => 'Hợp tác trực tiếp với nông trại táo đỏ tại Hàn Quốc, không qua thương lái trung gian.',
-		'value_1_icon'        => 'sprout',
+		'value_1_icon'        => 'seedling',
 		'value_2_title'       => 'Nhập khẩu chính ngạch',
 		'value_2_text'        => 'Đầy đủ chứng từ xuất xứ C/O, kiểm dịch thực vật và thông quan hải quan minh bạch.',
-		'value_2_icon'        => 'file-check-2',
+		'value_2_icon'        => 'file-circle-check',
 		'value_3_title'       => 'Minh bạch chất lượng',
 		'value_3_text'        => 'Công khai phiếu kiểm nghiệm an toàn thực phẩm và thông tin truy xuất từng lô hàng.',
-		'value_3_icon'        => 'shield-check',
+		'value_3_icon'        => 'shield-halved',
 
 		// Journey.
 		'journey_badge'       => 'Chuỗi cung ứng khép kín & kiểm chứng thực tế',
@@ -52,25 +52,25 @@ function kjs_home_meta_defaults(): array {
 		'journey_1_text'      => 'Liên kết trực tiếp với các nhà vườn tại thủ phủ táo đỏ Boeun — nơi có biên độ nhiệt ngày đêm lý tưởng và thổ nhưỡng giàu khoáng chất, thu hoạch đúng mùa vụ tháng 10 hằng năm.',
 		'journey_1_place'     => 'Boeun, Chungbuk · Hàn Quốc',
 		'journey_1_foot'      => 'Hợp tác nông trại bản địa',
-		'journey_1_icon'      => 'map-pin',
+		'journey_1_icon'      => 'location-dot',
 		'journey_1_image_id'  => 0,
 		'journey_2_title'     => 'Thu hoạch và sơ chế',
 		'journey_2_text'      => 'Táo chín đỏ tự nhiên trên cây được tuyển chọn kích cỡ đồng đều, làm sạch và sấy khô ở nhiệt độ chuẩn giúp giữ trọn độ dẻo ngọt nguyên bản, không tẩm đường hay phụ gia.',
 		'journey_2_place'     => 'Sấy khô chuẩn nhiệt độ',
 		'journey_2_foot'      => 'Kiểm soát độ ẩm & phân loại',
-		'journey_2_icon'      => 'thermometer-sun',
+		'journey_2_icon'      => 'temperature-high',
 		'journey_2_image_id'  => 0,
 		'journey_3_title'     => 'Kiểm định và nhập khẩu',
 		'journey_3_text'      => 'Mỗi lô hàng nhập về Việt Nam đều đi kèm bộ chứng từ xuất xứ (C/O), kiểm dịch thực vật, tờ khai hải quan chính ngạch và phiếu kiểm nghiệm chỉ tiêu an toàn vệ sinh thực phẩm.',
 		'journey_3_place'     => 'Hải quan & Kiểm nghiệm',
 		'journey_3_foot'      => 'Đủ hồ sơ pháp lý',
-		'journey_3_icon'      => 'file-badge',
+		'journey_3_icon'      => 'file-shield',
 		'journey_3_image_id'  => 0,
 		'journey_4_title'     => 'Hoàn thiện tại Việt Nam',
 		'journey_4_text'      => 'Đóng gói bao bì nhận diện Korean Jujube Story, in đầy đủ nhãn phụ tiếng Việt, mã lô sản xuất, bảo quản kho mát tiêu chuẩn trước khi giao đến tay khách hàng & đại lý.',
 		'journey_4_place'     => '2N VINA · TP. Hồ Chí Minh',
 		'journey_4_foot'      => 'Nhãn phụ & truy xuất lô hàng',
-		'journey_4_icon'      => 'package-check',
+		'journey_4_icon'      => 'box',
 		'journey_4_image_id'  => 0,
 
 		// Products.
@@ -155,6 +155,10 @@ function kjs_get_home_meta( ?int $post_id = null ): array {
 	$out['products_cat_ids'] = array_values( array_filter( array_map( 'absint', $cats ) ) );
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "journey_{$i}_image_id" ] = absint( $out[ "journey_{$i}_image_id" ] ?? 0 );
+		$out[ "journey_{$i}_icon" ]     = kjs_normalize_fa_icon( (string) ( $out[ "journey_{$i}_icon" ] ?? '' ), (string) $defaults[ "journey_{$i}_icon" ] );
+	}
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$out[ "value_{$i}_icon" ] = kjs_normalize_fa_icon( (string) ( $out[ "value_{$i}_icon" ] ?? '' ), (string) $defaults[ "value_{$i}_icon" ] );
 	}
 	return $out;
 }
@@ -340,7 +344,7 @@ function kjs_render_homepage_metabox( $post ): void {
 				<div class="kjs-home-card">
 					<p class="kjs-home-card__title"><?php echo esc_html( sprintf( __( 'Trụ cột %d', 'korean-jujube-story' ), $i ) ); ?></p>
 					<?php
-					kjs_home_field_text( "value_{$i}_icon", (string) $m[ "value_{$i}_icon" ], __( 'Icon Lucide', 'korean-jujube-story' ) );
+					kjs_admin_fa_icon_picker( "kjs_home[value_{$i}_icon]", (string) $m[ "value_{$i}_icon" ], __( 'Icon Font Awesome', 'korean-jujube-story' ) );
 					kjs_home_field_text( "value_{$i}_title", (string) $m[ "value_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_home_field_textarea( "value_{$i}_text", (string) $m[ "value_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
 					?>
@@ -368,7 +372,7 @@ function kjs_render_homepage_metabox( $post ): void {
 					kjs_home_field_text( "journey_{$i}_title", (string) $m[ "journey_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_home_field_textarea( "journey_{$i}_text", (string) $m[ "journey_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 3 );
 					kjs_home_field_text( "journey_{$i}_foot", (string) $m[ "journey_{$i}_foot" ], __( 'Dòng chân', 'korean-jujube-story' ) );
-					kjs_home_field_text( "journey_{$i}_icon", (string) $m[ "journey_{$i}_icon" ], __( 'Icon Lucide', 'korean-jujube-story' ) );
+					kjs_admin_fa_icon_picker( "kjs_home[journey_{$i}_icon]", (string) $m[ "journey_{$i}_icon" ], __( 'Icon Font Awesome', 'korean-jujube-story' ) );
 					?>
 				</div>
 				<?php endfor; ?>
@@ -556,6 +560,10 @@ function kjs_sanitize_home_meta_input( array $raw ): array {
 			continue;
 		}
 		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
+		if ( strlen( $key ) >= 5 && substr( $key, -5 ) === '_icon' ) {
+			$out[ $key ] = kjs_normalize_fa_icon( $val, (string) $default );
+			continue;
+		}
 		if ( false !== strpos( $key, 'text' ) || false !== strpos( $key, 'desc' ) || 'hero_title' === $key ) {
 			$out[ $key ] = sanitize_textarea_field( $val );
 		} else {
@@ -626,7 +634,7 @@ function kjs_save_homepage_meta( int $post_id ): void {
 add_action( 'save_post_page', 'kjs_save_homepage_meta' );
 
 /**
- * Admin assets for homepage metabox (media picker).
+ * Admin assets for homepage / about metaboxes (media + FA picker).
  *
  * @param string $hook Hook.
  */
@@ -638,6 +646,16 @@ function kjs_homepage_meta_admin_assets( string $hook ): void {
 	if ( ! $screen || 'page' !== $screen->post_type ) {
 		return;
 	}
+
+	$post = get_post();
+	$need_page_meta = $post instanceof WP_Post && (
+		kjs_is_homepage_edit_screen( $post )
+		|| ( function_exists( 'kjs_is_about_edit_screen' ) && kjs_is_about_edit_screen( $post ) )
+	);
+	if ( ! $need_page_meta ) {
+		return;
+	}
+
 	wp_enqueue_media();
 	wp_enqueue_style(
 		'kjs-home-meta',
@@ -652,5 +670,31 @@ function kjs_homepage_meta_admin_assets( string $hook ): void {
 		KJS_THEME_VERSION,
 		true
 	);
+
+	if ( kjs_is_homepage_edit_screen( $post ) ) {
+		kjs_enqueue_fontawesome();
+		wp_enqueue_style(
+			'kjs-admin-options',
+			KJS_THEME_URI . '/assets/css/admin-options.css',
+			array( 'kjs-fontawesome' ),
+			KJS_THEME_VERSION
+		);
+		wp_enqueue_script(
+			'kjs-admin-options',
+			KJS_THEME_URI . '/assets/js/admin-options.js',
+			array( 'jquery' ),
+			KJS_THEME_VERSION,
+			true
+		);
+		wp_localize_script(
+			'kjs-admin-options',
+			'kjsAdminOptions',
+			array(
+				'iconsUrl' => KJS_THEME_URI . '/assets/vendor/fontawesome/icons-solid.json',
+				'noIcons'  => __( 'Không tìm thấy icon.', 'korean-jujube-story' ),
+			)
+		);
+		add_action( 'admin_footer', 'kjs_admin_render_fa_modal' );
+	}
 }
 add_action( 'admin_enqueue_scripts', 'kjs_homepage_meta_admin_assets' );

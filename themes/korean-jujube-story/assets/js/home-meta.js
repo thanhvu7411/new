@@ -2,7 +2,7 @@
   'use strict';
 
   $(function () {
-    var $root = $('[data-kjs-home-meta]');
+    var $root = $('[data-kjs-home-meta], [data-kjs-about-meta]');
     if (!$root.length) {
       return;
     }

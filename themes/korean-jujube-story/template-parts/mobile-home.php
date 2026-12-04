@@ -82,7 +82,7 @@ $doc_bg    = array(
                     <?php for ( $i = 1; $i <= 3; $i++ ) : ?>
                     <div class="flex flex-col items-center px-1 <?php echo $i > 1 ? 'pl-2' : ''; ?>">
                         <div class="w-9 h-9 rounded-xl <?php echo 1 === $i ? 'bg-forest-light text-forest' : ( 2 === $i ? 'bg-burgundy-soft text-burgundy' : 'bg-amber-50 text-champagne-dark' ); ?> flex items-center justify-center mb-1.5">
-                            <i data-lucide="<?php echo esc_attr( (string) kjs_home( "value_{$i}_icon" ) ); ?>" class="w-4 h-4"></i>
+                            <?php echo kjs_fa_icon_html( (string) kjs_home( "value_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
                         <span class="text-[11px] font-bold text-burgundy leading-tight"><?php echo esc_html( (string) kjs_home( "value_{$i}_title" ) ); ?></span>
                         <span class="text-[9px] text-stone-500 mt-0.5 leading-tight line-clamp-2"><?php echo esc_html( wp_trim_words( (string) kjs_home( "value_{$i}_text" ), 4, '' ) ); ?></span>
@@ -128,7 +128,7 @@ $doc_bg    = array(
                             </div>
                             <?php else : ?>
                             <div class="mt-3 pt-2.5 border-t border-cream-dark text-[11px] font-semibold text-forest flex items-center gap-1.5">
-                                <i data-lucide="<?php echo esc_attr( (string) kjs_home( "journey_{$i}_icon" ) ); ?>" class="w-3.5 h-3.5"></i> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
+                                <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
                             </div>
                             <?php endif; ?>
                         </div>

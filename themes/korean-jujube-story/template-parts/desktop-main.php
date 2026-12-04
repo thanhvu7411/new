@@ -113,7 +113,7 @@ $doc_bg    = array(
                 <?php for ( $i = 1; $i <= 3; $i++ ) : ?>
                 <div class="flex items-start gap-4 <?php echo 1 === $i ? 'pt-2 md:pt-0' : 'pt-6 md:pt-0 md:pl-8'; ?>">
                     <div class="w-12 h-12 rounded-2xl <?php echo esc_attr( $value_bg[ $i ] ); ?> flex items-center justify-center shrink-0 border">
-                        <i data-lucide="<?php echo esc_attr( (string) kjs_home( "value_{$i}_icon" ) ); ?>" class="w-6 h-6"></i>
+                        <?php echo kjs_fa_icon_html( (string) kjs_home( "value_{$i}_icon" ), 'text-2xl' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     </div>
                     <div>
                         <h2 class="font-serif font-bold text-lg text-burgundy"><?php echo esc_html( (string) kjs_home( "value_{$i}_title" ) ); ?></h2>
@@ -166,13 +166,13 @@ $doc_bg    = array(
                     <?php if ( 3 === $i ) : ?>
                     <div class="pt-3 border-t border-cream-dark flex items-center justify-between text-xs font-semibold">
                         <span class="text-forest flex items-center gap-1.5">
-                            <i data-lucide="<?php echo esc_attr( (string) kjs_home( "journey_{$i}_icon" ) ); ?>" class="w-4 h-4"></i> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
+                            <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
                         </span>
                         <a href="#certifications" class="text-burgundy underline hover:text-burgundy-dark">Xem hồ sơ →</a>
                     </div>
                     <?php else : ?>
                     <div class="pt-3 border-t border-cream-dark flex items-center gap-2 text-xs font-semibold text-forest">
-                        <i data-lucide="<?php echo esc_attr( (string) kjs_home( "journey_{$i}_icon" ) ); ?>" class="w-4 h-4"></i>
+                        <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         <span><?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?></span>
                     </div>
                     <?php endif; ?>
