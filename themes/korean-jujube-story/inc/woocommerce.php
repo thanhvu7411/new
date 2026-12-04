@@ -86,6 +86,15 @@ function kjs_woocommerce_setup(): void {
 			return $title;
 		}
 	);
+	add_filter(
+		'document_title_parts',
+		static function ( $parts ) {
+			if ( function_exists( 'is_shop' ) && is_shop() && ! is_search() && ! is_product_taxonomy() ) {
+				$parts['title'] = __( 'Cửa hàng', 'korean-jujube-story' );
+			}
+			return $parts;
+		}
+	);
 
 	// Custom homepage-style cards own markup/hooks.
 	remove_action( 'woocommerce_before_shop_loop_item', 'woocommerce_template_loop_product_link_open', 10 );
