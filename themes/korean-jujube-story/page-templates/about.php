@@ -23,14 +23,14 @@ $factory     = kjs_about_gallery_items( $m['factory_ids'], $factory_fb );
 $letter_html = kjs_about_letter_html( (string) $m['letter_body'] );
 
 ob_start();
+kjs_render_page_header(
+	array(
+		'eyebrow' => __( 'Thương hiệu', 'korean-jujube-story' ),
+		'title'   => __( 'Về chúng tôi', 'korean-jujube-story' ),
+		'desc'    => '',
+	)
+);
 ?>
-<header class="kjs-page-header p-6">
-	<div class="kjs-page-header__eyebrow">
-		<span class="kjs-page-header__rule"></span>
-		<span><?php echo esc_html__( 'Thương hiệu', 'korean-jujube-story' ); ?></span>
-	</div>
-	<h1 class="kjs-page-header__title font-serif"><?php echo esc_html__( 'Về chúng tôi', 'korean-jujube-story' ); ?></h1>
-</header>
 
 <section class="kjs-page-section kjs-about-letter">
 	<article class="kjs-about-letter__card">

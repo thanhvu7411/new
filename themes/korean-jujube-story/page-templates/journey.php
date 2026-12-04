@@ -54,15 +54,13 @@ $steps = array(
 );
 
 ob_start();
-?>
-<header class="kjs-page-header p-6">
-	<div class="kjs-page-header__eyebrow">
-		<span class="kjs-page-header__rule"></span>
-		<span><?php echo esc_html__( 'Chuỗi cung ứng', 'korean-jujube-story' ); ?></span>
-	</div>
-	<h1 class="kjs-page-header__title font-serif"><?php echo esc_html__( 'Hành trình sản phẩm', 'korean-jujube-story' ); ?></h1>
-	<p class="kjs-page-header__desc"><?php echo esc_html__( 'Mỗi hộp táo đỏ Korean Jujube Story trải qua 4 bước kiểm soát nghiêm ngặt với đầy đủ bằng chứng nguồn gốc.', 'korean-jujube-story' ); ?></p>
-</header>
+kjs_render_page_header(
+	array(
+		'eyebrow' => __( 'Chuỗi cung ứng', 'korean-jujube-story' ),
+		'title'   => __( 'Hành trình sản phẩm', 'korean-jujube-story' ),
+		'desc'    => __( 'Mỗi hộp táo đỏ Korean Jujube Story trải qua 4 bước kiểm soát nghiêm ngặt với đầy đủ bằng chứng nguồn gốc.', 'korean-jujube-story' ),
+	)
+);
 
 <section class="kjs-page-section">
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">

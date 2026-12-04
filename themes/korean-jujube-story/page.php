@@ -14,14 +14,14 @@ get_header();
 ob_start();
 while ( have_posts() ) {
 	the_post();
+	kjs_render_page_header(
+		array(
+			'eyebrow' => __( 'Trang thông tin', 'korean-jujube-story' ),
+			'title'   => get_the_title(),
+			'desc'    => '',
+		)
+	);
 	?>
-	<header class="kjs-page-header p-6">
-		<div class="kjs-page-header__eyebrow">
-			<span class="kjs-page-header__rule"></span>
-			<span><?php echo esc_html__( 'Trang thông tin', 'korean-jujube-story' ); ?></span>
-		</div>
-		<h1 class="kjs-page-header__title font-serif"><?php the_title(); ?></h1>
-	</header>
 	<section class="kjs-page-section">
 		<div class="kjs-single-post__panel" style="max-width:100%">
 			<div class="kjs-article-content entry-content">

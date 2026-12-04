@@ -14,23 +14,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$company = kjs_get_option( 'company_name' );
-$address = kjs_get_option( 'address' );
-$email   = kjs_get_option( 'email' );
-$hotline = kjs_get_option( 'hotline' );
-$website = kjs_get_option( 'website' );
-$tel     = kjs_hotline_tel();
+$company  = kjs_get_option( 'company_name' );
+$address  = kjs_get_option( 'address' );
+$email    = kjs_get_option( 'email' );
+$hotline  = kjs_get_option( 'hotline' );
+$website  = kjs_get_option( 'website' );
+$tel      = kjs_hotline_tel();
+$map_src  = kjs_contact_map_embed_url( (string) $address );
+$map_query = $address ? (string) $address : ( $company ? (string) $company : '' );
 
 ob_start();
+kjs_render_page_header(
+	array(
+		'eyebrow' => __( 'Kết nối', 'korean-jujube-story' ),
+		'title'   => __( 'Liên hệ', 'korean-jujube-story' ),
+		'desc'    => __( 'Liên hệ đội ngũ Korean Jujube Story để được tư vấn sản phẩm, đặt hàng hoặc hợp tác phân phối.', 'korean-jujube-story' ),
+	)
+);
 ?>
-<header class="kjs-page-header p-6">
-	<div class="kjs-page-header__eyebrow">
-		<span class="kjs-page-header__rule"></span>
-		<span><?php echo esc_html__( 'Kết nối', 'korean-jujube-story' ); ?></span>
-	</div>
-	<h1 class="kjs-page-header__title font-serif"><?php echo esc_html__( 'Liên hệ', 'korean-jujube-story' ); ?></h1>
-	<p class="kjs-page-header__desc"><?php echo esc_html__( 'Liên hệ đội ngũ Korean Jujube Story để được tư vấn sản phẩm, đặt hàng hoặc hợp tác phân phối.', 'korean-jujube-story' ); ?></p>
-</header>
 
 <section class="kjs-page-section">
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
@@ -68,6 +69,23 @@ ob_start();
 				</div>
 				<?php endif; ?>
 			</div>
+
+			<div class="kjs-contact-map">
+				<iframe
+					src="<?php echo esc_url( $map_src ); ?>"
+					title="<?php echo esc_attr__( 'Bản đồ liên hệ', 'korean-jujube-story' ); ?>"
+					loading="lazy"
+					referrerpolicy="no-referrer-when-downgrade"
+					allowfullscreen
+				></iframe>
+			</div>
+			<?php if ( $map_query ) : ?>
+			<p class="text-xs text-stone-500 m-0 px-1">
+				<a class="text-burgundy no-underline hover:underline" href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $map_query ) ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php echo esc_html__( 'Mở trên Google Maps', 'korean-jujube-story' ); ?>
+				</a>
+			</p>
+			<?php endif; ?>
 		</div>
 
 		<div class="lg:col-span-7">

@@ -54,15 +54,13 @@ $docs = array(
 );
 
 ob_start();
-?>
-<header class="kjs-page-header p-6">
-	<div class="kjs-page-header__eyebrow">
-		<span class="kjs-page-header__rule"></span>
-		<span><?php echo esc_html__( 'Minh bạch nguồn gốc', 'korean-jujube-story' ); ?></span>
-	</div>
-	<h1 class="kjs-page-header__title font-serif"><?php echo esc_html__( 'Chứng nhận & hồ sơ', 'korean-jujube-story' ); ?></h1>
-	<p class="kjs-page-header__desc"><?php echo esc_html__( 'Kiểm tra tư liệu vùng trồng và xem bản sao hồ sơ nhập khẩu, kiểm nghiệm chất lượng của lô hàng hiện hành.', 'korean-jujube-story' ); ?></p>
-</header>
+kjs_render_page_header(
+	array(
+		'eyebrow' => __( 'Minh bạch nguồn gốc', 'korean-jujube-story' ),
+		'title'   => __( 'Chứng nhận & hồ sơ', 'korean-jujube-story' ),
+		'desc'    => __( 'Kiểm tra tư liệu vùng trồng và xem bản sao hồ sơ nhập khẩu, kiểm nghiệm chất lượng của lô hàng hiện hành.', 'korean-jujube-story' ),
+	)
+);
 
 <section class="kjs-page-section">
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">

@@ -26,7 +26,7 @@
   }
 
   $(function () {
-    var $root = $('[data-kjs-home-meta], [data-kjs-about-meta]');
+    var $root = $('[data-kjs-home-meta], [data-kjs-about-meta], [data-kjs-page-header-meta]');
     if (!$root.length) {
       return;
     }
