@@ -107,6 +107,57 @@
 }
 .kjs-home-pill-check em{color:#8c8f94;font-style:normal}
 
+.kjs-home-field--editor{margin:0 0 12px}
+.kjs-home-field--editor > label{
+  display:block;
+  margin:0 0 6px;
+  font-size:12px;
+  font-weight:600;
+  color:#1d2327;
+}
+.kjs-home-meta__gallery{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-height:72px;
+  padding:8px;
+  background:#fff;
+  border:1px dashed #c3c4c7;
+  border-radius:8px;
+  margin:0 0 8px;
+}
+.kjs-home-meta__thumb{
+  position:relative;
+  margin:0;
+  width:72px;
+  height:72px;
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid #dcdcde;
+  background:#f6f7f7;
+}
+.kjs-home-meta__thumb img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.kjs-home-meta__thumb-remove{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:20px;
+  height:20px;
+  border:0!important;
+  border-radius:999px;
+  background:rgba(0,0,0,.65)!important;
+  color:#fff!important;
+  font-size:14px;
+  line-height:18px;
+  text-align:center;
+  text-decoration:none!important;
+  cursor:pointer;
+}
 .kjs-home-meta .kjs-fa-picker{margin:0 0 10px}
 .kjs-home-meta .kjs-fa-picker .kjs-label{
   display:block;

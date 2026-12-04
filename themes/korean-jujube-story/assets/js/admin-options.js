@@ -103,18 +103,12 @@
       $grid.html('<p class="kjs-fa-modal__empty">' + ((window.kjsAdminOptions && kjsAdminOptions.noIcons) || 'Không tìm thấy icon.') + '</p>');
       return;
     }
-    // Cap DOM nodes for snappy filter; full list still searchable.
-    var max = q ? 400 : 240;
-    var slice = list.slice(0, max);
-    var html = slice.map(function (name) {
+    var html = list.map(function (name) {
       var active = name === selected ? ' is-active' : '';
       return '<button type="button" class="kjs-fa-modal__icon' + active + '" data-icon="' + name + '" title="' + name + '">' +
         '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>' +
         '<span>' + name + '</span></button>';
     }).join('');
-    if (list.length > max) {
-      html += '<p class="kjs-fa-modal__more">+' + (list.length - max) + ' — gõ thêm để thu hẹp</p>';
-    }
     $grid.html(html);
   }
 

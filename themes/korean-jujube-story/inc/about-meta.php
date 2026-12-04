@@ -18,19 +18,40 @@ const KJS_ABOUT_META_KEY = '_kjs_about';
  */
 function kjs_about_meta_defaults(): array {
 	return array(
-		'letter_eyebrow'    => 'Thư ngỏ',
-		'letter_title'      => 'Kính gửi Quý khách hàng và Đối tác',
-		'letter_body'       => "Korean Jujube Story được hình thành từ mong muốn mang táo đỏ Hàn Quốc chính gốc về Việt Nam theo đúng tinh thần minh bạch: kết nối trực tiếp với nhà vườn tại Boeun, nhập khẩu chính ngạch và công khai hồ sơ chất lượng trên từng lô hàng.\n\nChúng tôi tin rằng nông sản ngon phải đi cùng trách nhiệm — từ vườn táo tự nhiên đến nhà máy sản xuất, đóng gói và phân phối. Mỗi sản phẩm đến tay Quý khách đều mang theo câu chuyện nguồn gốc rõ ràng và cam kết đồng hành lâu dài.",
-		'letter_signoff'    => 'Trân trọng cảm ơn,',
-		'letter_signature'  => 'Ban lãnh đạo Korean Jujube Story',
-		'letter_company'    => '',
-		'orchard_image_id'  => 0,
-		'orchard_caption'   => 'Vườn táo tự nhiên tại Boeun, Chungbuk',
-		'orchard_alt'       => 'Vườn táo đỏ tự nhiên tại Hàn Quốc',
-		'factory_image_id'  => 0,
-		'factory_caption'   => 'Nhà máy sản xuất & hoàn thiện sản phẩm',
-		'factory_alt'       => 'Nhà máy sản xuất và đóng gói',
+		'letter_eyebrow'   => 'Thư ngỏ',
+		'letter_title'     => 'Kính gửi Quý khách hàng và Đối tác',
+		'letter_body'      => '<p>Korean Jujube Story được hình thành từ mong muốn mang táo đỏ Hàn Quốc chính gốc về Việt Nam theo đúng tinh thần minh bạch: kết nối trực tiếp với nhà vườn tại Boeun, nhập khẩu chính ngạch và công khai hồ sơ chất lượng trên từng lô hàng.</p><p>Chúng tôi tin rằng nông sản ngon phải đi cùng trách nhiệm — từ vườn táo tự nhiên đến nhà máy sản xuất, đóng gói và phân phối. Mỗi sản phẩm đến tay Quý khách đều mang theo câu chuyện nguồn gốc rõ ràng và cam kết đồng hành lâu dài.</p>',
+		'letter_signoff'   => 'Trân trọng cảm ơn,',
+		'letter_signature' => 'Ban lãnh đạo Korean Jujube Story',
+		'letter_company'   => '',
+		'orchard_title'    => 'Vườn táo tự nhiên',
+		'orchard_ids'      => array(),
+		'factory_title'    => 'Nhà máy sản xuất',
+		'factory_ids'      => array(),
 	);
+}
+
+/**
+ * Normalize a list of attachment IDs.
+ *
+ * @param mixed $raw Raw value.
+ * @return int[]
+ */
+function kjs_about_normalize_ids( $raw ): array {
+	if ( is_string( $raw ) ) {
+		$raw = preg_split( '/\s*,\s*/', $raw );
+	}
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$ids = array();
+	foreach ( $raw as $id ) {
+		$id = absint( $id );
+		if ( $id > 0 ) {
+			$ids[] = $id;
+		}
+	}
+	return array_values( array_unique( $ids ) );
 }
 
 /**
@@ -50,8 +71,24 @@ function kjs_get_about_meta( ?int $post_id = null ): array {
 	}
 	$defaults = kjs_about_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
-	$out['orchard_image_id'] = absint( $out['orchard_image_id'] ?? 0 );
-	$out['factory_image_id'] = absint( $out['factory_image_id'] ?? 0 );
+
+	// Migrate legacy single-image fields → galleries.
+	if ( empty( $out['orchard_ids'] ) && ! empty( $stored['orchard_image_id'] ) ) {
+		$out['orchard_ids'] = array( absint( $stored['orchard_image_id'] ) );
+	}
+	if ( empty( $out['factory_ids'] ) && ! empty( $stored['factory_image_id'] ) ) {
+		$out['factory_ids'] = array( absint( $stored['factory_image_id'] ) );
+	}
+	if ( empty( $out['orchard_title'] ) && ! empty( $stored['orchard_caption'] ) ) {
+		$out['orchard_title'] = (string) $stored['orchard_caption'];
+	}
+	if ( empty( $out['factory_title'] ) && ! empty( $stored['factory_caption'] ) ) {
+		$out['factory_title'] = (string) $stored['factory_caption'];
+	}
+
+	$out['orchard_ids'] = kjs_about_normalize_ids( $out['orchard_ids'] ?? array() );
+	$out['factory_ids'] = kjs_about_normalize_ids( $out['factory_ids'] ?? array() );
+
 	return $out;
 }
 
@@ -66,17 +103,54 @@ function kjs_about( string $key, $default = '' ) {
 }
 
 /**
- * Attachment URL helper for About images.
+ * Render letter body HTML (supports legacy plain text).
  */
-function kjs_about_img_url( $id, string $size = 'large', string $fallback = '' ): string {
-	$id = absint( $id );
-	if ( $id > 0 ) {
-		$url = wp_get_attachment_image_url( $id, $size );
-		if ( is_string( $url ) && $url ) {
-			return $url;
-		}
+function kjs_about_letter_html( string $body ): string {
+	$body = trim( $body );
+	if ( '' === $body ) {
+		return '';
 	}
-	return $fallback;
+	if ( $body === wp_strip_all_tags( $body ) ) {
+		return wpautop( esc_html( $body ) );
+	}
+	return wp_kses_post( $body );
+}
+
+/**
+ * Attachment URLs for a gallery (thumb + full).
+ *
+ * @param int[]  $ids Attachment IDs.
+ * @param string $fallback_url Optional single fallback when empty.
+ * @return array<int,array{id:int,thumb:string,full:string,alt:string}>
+ */
+function kjs_about_gallery_items( array $ids, string $fallback_url = '' ): array {
+	$items = array();
+	foreach ( $ids as $id ) {
+		$id = absint( $id );
+		if ( $id < 1 ) {
+			continue;
+		}
+		$full  = wp_get_attachment_image_url( $id, 'full' );
+		$thumb = wp_get_attachment_image_url( $id, 'large' );
+		if ( ! $full ) {
+			continue;
+		}
+		$items[] = array(
+			'id'    => $id,
+			'thumb' => $thumb ? $thumb : $full,
+			'full'  => $full,
+			'alt'   => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+		);
+	}
+	if ( ! $items && $fallback_url ) {
+		$items[] = array(
+			'id'    => 0,
+			'thumb' => $fallback_url,
+			'full'  => $fallback_url,
+			'alt'   => '',
+		);
+	}
+	return $items;
 }
 
 /**
@@ -136,7 +210,7 @@ function kjs_render_about_metabox( $post ): void {
 	wp_nonce_field( 'kjs_about_meta_save', 'kjs_about_meta_nonce' );
 	?>
 	<div class="kjs-home-meta" data-kjs-about-meta>
-		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Trang chỉ gồm thư ngỏ canh giữa và hai hình ảnh (vườn táo / nhà máy). Bấm Cập nhật để lưu.', 'korean-jujube-story' ); ?></p>
+		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Thư ngỏ canh giữa + 2 section gallery (vườn táo / nhà máy) có lightbox. Bấm Cập nhật để lưu.', 'korean-jujube-story' ); ?></p>
 
 		<section class="kjs-home-sec">
 			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">01</span><h3><?php echo esc_html__( 'Thư ngỏ (canh giữa)', 'korean-jujube-story' ); ?></h3></header>
@@ -144,7 +218,25 @@ function kjs_render_about_metabox( $post ): void {
 				<?php
 				kjs_about_field_text( 'letter_eyebrow', (string) $m['letter_eyebrow'], __( 'Eyebrow', 'korean-jujube-story' ) );
 				kjs_about_field_text( 'letter_title', (string) $m['letter_title'], __( 'Tiêu đề thư', 'korean-jujube-story' ) );
-				kjs_about_field_textarea( 'letter_body', (string) $m['letter_body'], __( 'Nội dung thư', 'korean-jujube-story' ), 8 );
+				?>
+				<div class="kjs-home-field kjs-home-field--editor">
+					<label for="kjs_about_letter_body"><?php echo esc_html__( 'Nội dung thư ngỏ', 'korean-jujube-story' ); ?></label>
+					<?php
+					wp_editor(
+						(string) $m['letter_body'],
+						'kjs_about_letter_body',
+						array(
+							'textarea_name' => 'kjs_about[letter_body]',
+							'textarea_rows' => 12,
+							'media_buttons' => true,
+							'teeny'         => false,
+							'quicktags'     => true,
+							'editor_height' => 280,
+						)
+					);
+					?>
+				</div>
+				<?php
 				kjs_about_field_text( 'letter_signoff', (string) $m['letter_signoff'], __( 'Dòng kết thư', 'korean-jujube-story' ) );
 				kjs_about_field_text( 'letter_signature', (string) $m['letter_signature'], __( 'Chữ ký / chức danh', 'korean-jujube-story' ) );
 				kjs_about_field_text( 'letter_company', (string) $m['letter_company'], __( 'Tên công ty (để trống = lấy từ Cài đặt theme)', 'korean-jujube-story' ) );
@@ -153,25 +245,19 @@ function kjs_render_about_metabox( $post ): void {
 		</section>
 
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">02</span><h3><?php echo esc_html__( 'Hình ảnh', 'korean-jujube-story' ); ?></h3></header>
-			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
-				<div class="kjs-home-col kjs-home-col--visual">
-					<p class="kjs-home-col__label"><?php echo esc_html__( 'Vườn táo tự nhiên', 'korean-jujube-story' ); ?></p>
-					<?php
-					kjs_about_field_image( 'orchard_image_id', (int) $m['orchard_image_id'], __( 'Ảnh vườn táo', 'korean-jujube-story' ) );
-					kjs_about_field_text( 'orchard_caption', (string) $m['orchard_caption'], __( 'Chú thích', 'korean-jujube-story' ) );
-					kjs_about_field_text( 'orchard_alt', (string) $m['orchard_alt'], __( 'Alt ảnh', 'korean-jujube-story' ) );
-					?>
-				</div>
-				<div class="kjs-home-col kjs-home-col--visual">
-					<p class="kjs-home-col__label"><?php echo esc_html__( 'Nhà máy sản xuất', 'korean-jujube-story' ); ?></p>
-					<?php
-					kjs_about_field_image( 'factory_image_id', (int) $m['factory_image_id'], __( 'Ảnh nhà máy', 'korean-jujube-story' ) );
-					kjs_about_field_text( 'factory_caption', (string) $m['factory_caption'], __( 'Chú thích', 'korean-jujube-story' ) );
-					kjs_about_field_text( 'factory_alt', (string) $m['factory_alt'], __( 'Alt ảnh', 'korean-jujube-story' ) );
-					?>
-				</div>
-			</div>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">02</span><h3><?php echo esc_html__( 'Gallery — Vườn táo tự nhiên', 'korean-jujube-story' ); ?></h3></header>
+			<?php
+			kjs_about_field_text( 'orchard_title', (string) $m['orchard_title'], __( 'Tiêu đề section', 'korean-jujube-story' ) );
+			kjs_about_field_gallery( 'orchard_ids', $m['orchard_ids'], __( 'Ảnh gallery', 'korean-jujube-story' ) );
+			?>
+		</section>
+
+		<section class="kjs-home-sec">
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">03</span><h3><?php echo esc_html__( 'Gallery — Nhà máy sản xuất', 'korean-jujube-story' ); ?></h3></header>
+			<?php
+			kjs_about_field_text( 'factory_title', (string) $m['factory_title'], __( 'Tiêu đề section', 'korean-jujube-story' ) );
+			kjs_about_field_gallery( 'factory_ids', $m['factory_ids'], __( 'Ảnh gallery', 'korean-jujube-story' ) );
+			?>
 		</section>
 	</div>
 	<?php
@@ -192,35 +278,39 @@ function kjs_about_field_text( string $key, string $value, string $label ): void
 }
 
 /**
+ * Multi-image gallery field.
+ *
  * @param string $key   Field key.
- * @param string $value Value.
- * @param string $label Label.
- * @param int    $rows  Rows.
- */
-function kjs_about_field_textarea( string $key, string $value, string $label, int $rows = 3 ): void {
-	?>
-	<p class="kjs-home-field">
-		<label for="kjs_about_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label>
-		<textarea class="widefat" rows="<?php echo (int) $rows; ?>" id="kjs_about_<?php echo esc_attr( $key ); ?>" name="kjs_about[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $value ); ?></textarea>
-	</p>
-	<?php
-}
-
-/**
- * @param string $key   Field key.
- * @param int    $id    Attachment ID.
+ * @param int[]  $ids   Attachment IDs.
  * @param string $label Label.
  */
-function kjs_about_field_image( string $key, int $id, string $label ): void {
-	$url = $id > 0 ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+function kjs_about_field_gallery( string $key, array $ids, string $label ): void {
+	$ids = kjs_about_normalize_ids( $ids );
 	?>
-	<div class="kjs-home-field kjs-home-field--image" data-kjs-image-field>
+	<div class="kjs-home-field kjs-home-field--gallery" data-kjs-gallery-field>
 		<span class="kjs-home-field__label"><?php echo esc_html( $label ); ?></span>
-		<div class="kjs-home-meta__preview"><?php echo $url ? '<img src="' . esc_url( $url ) . '" alt="">' : '<span class="kjs-home-meta__ph">' . esc_html__( 'Chưa chọn ảnh', 'korean-jujube-story' ) . '</span>'; ?></div>
-		<input type="hidden" name="kjs_about[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) $id ); ?>" data-kjs-image-id>
+		<div class="kjs-home-meta__gallery" data-kjs-gallery-preview>
+			<?php if ( $ids ) : ?>
+				<?php foreach ( $ids as $id ) : ?>
+					<?php
+					$url = wp_get_attachment_image_url( $id, 'thumbnail' );
+					if ( ! $url ) {
+						continue;
+					}
+					?>
+					<figure class="kjs-home-meta__thumb" data-id="<?php echo esc_attr( (string) $id ); ?>">
+						<img src="<?php echo esc_url( $url ); ?>" alt="">
+						<button type="button" class="button-link kjs-home-meta__thumb-remove" data-kjs-gallery-remove aria-label="<?php echo esc_attr__( 'Xóa ảnh', 'korean-jujube-story' ); ?>">&times;</button>
+					</figure>
+				<?php endforeach; ?>
+			<?php else : ?>
+				<span class="kjs-home-meta__ph"><?php echo esc_html__( 'Chưa chọn ảnh', 'korean-jujube-story' ); ?></span>
+			<?php endif; ?>
+		</div>
+		<input type="hidden" name="kjs_about[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" data-kjs-gallery-ids>
 		<p class="kjs-home-field__actions">
-			<button type="button" class="button" data-kjs-image-pick><?php echo esc_html__( 'Chọn ảnh', 'korean-jujube-story' ); ?></button>
-			<button type="button" class="button" data-kjs-image-clear><?php echo esc_html__( 'Xóa', 'korean-jujube-story' ); ?></button>
+			<button type="button" class="button" data-kjs-gallery-pick><?php echo esc_html__( 'Chọn / thêm ảnh', 'korean-jujube-story' ); ?></button>
+			<button type="button" class="button" data-kjs-gallery-clear><?php echo esc_html__( 'Xóa hết', 'korean-jujube-story' ); ?></button>
 		</p>
 	</div>
 	<?php
@@ -234,14 +324,13 @@ function kjs_sanitize_about_meta_input( array $raw ): array {
 	$defaults = kjs_about_meta_defaults();
 	$out      = array();
 	foreach ( $defaults as $key => $default ) {
-		$is_id_key = ( strlen( $key ) >= 3 && substr( $key, -3 ) === '_id' );
-		if ( $is_id_key ) {
-			$out[ $key ] = isset( $raw[ $key ] ) ? absint( $raw[ $key ] ) : 0;
+		if ( 'orchard_ids' === $key || 'factory_ids' === $key ) {
+			$out[ $key ] = kjs_about_normalize_ids( $raw[ $key ] ?? array() );
 			continue;
 		}
 		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
 		if ( 'letter_body' === $key ) {
-			$out[ $key ] = sanitize_textarea_field( $val );
+			$out[ $key ] = wp_kses_post( $val );
 		} else {
 			$out[ $key ] = sanitize_text_field( $val );
 		}
@@ -273,3 +362,21 @@ function kjs_save_about_meta( int $post_id ): void {
 	update_post_meta( $post_id, KJS_ABOUT_META_KEY, kjs_sanitize_about_meta_input( is_array( $raw ) ? $raw : array() ) );
 }
 add_action( 'save_post_page', 'kjs_save_about_meta' );
+
+/**
+ * Enqueue editor + media for About metabox.
+ *
+ * @param string $hook Hook.
+ */
+function kjs_about_meta_admin_editor( string $hook ): void {
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		return;
+	}
+	$post = get_post();
+	if ( ! $post instanceof WP_Post || ! kjs_is_about_edit_screen( $post ) ) {
+		return;
+	}
+	wp_enqueue_editor();
+	wp_enqueue_media();
+}
+add_action( 'admin_enqueue_scripts', 'kjs_about_meta_admin_editor', 5 );

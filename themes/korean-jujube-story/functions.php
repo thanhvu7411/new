@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.8.5' );
+define( 'KJS_THEME_VERSION', '1.8.6' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
@@ -131,6 +131,16 @@ function kjs_enqueue_assets(): void {
 			'kjs-archive-ajax',
 			KJS_THEME_URI . '/assets/js/archive-ajax.js',
 			array( 'lucide' ),
+			KJS_THEME_VERSION,
+			true
+		);
+	}
+
+	if ( is_page_template( 'page-templates/about.php' ) ) {
+		wp_enqueue_script(
+			'kjs-about-lightbox',
+			KJS_THEME_URI . '/assets/js/about-lightbox.js',
+			array(),
 			KJS_THEME_VERSION,
 			true
 		);

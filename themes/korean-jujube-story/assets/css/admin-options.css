@@ -383,8 +383,8 @@ body.kjs-fa-modal-open {
 .kjs-fa-modal__panel {
 	position: relative;
 	z-index: 1;
-	width: min(720px, 100%);
-	max-height: min(80vh, 720px);
+	width: min(920px, 96vw);
+	max-height: min(86vh, 860px);
 	display: flex;
 	flex-direction: column;
 	background: #fffdf9;
@@ -441,7 +441,7 @@ body.kjs-fa-modal-open {
 	padding: 12px;
 	overflow: auto;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	grid-template-columns: repeat(7, minmax(0, 1fr));
 	gap: 8px;
 	align-content: start;
 }
@@ -450,28 +450,43 @@ body.kjs-fa-modal-open {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 	gap: 6px;
-	padding: 12px 6px;
+	padding: 10px 4px 8px;
 	border: 1px solid rgba(200, 162, 82, 0.28);
-	border-radius: 12px;
+	border-radius: 10px;
 	background: #fff;
 	cursor: pointer;
 	color: #1f1a18;
-	min-height: 96px;
+	min-width: 0;
 }
 
 .kjs-fa-modal__icon i {
-	font-size: 36px;
-	line-height: 1;
+	font-size: 26px;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	text-align: center;
 	color: #7b1e26;
 }
 
 .kjs-fa-modal__icon span {
-	font-size: 10px;
+	font-size: 9px;
 	line-height: 1.2;
-	word-break: break-all;
+	word-break: break-word;
 	text-align: center;
 	color: #57534e;
+	max-width: 100%;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+@media (max-width: 782px) {
+	.kjs-fa-modal__grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
 }
 
 .kjs-fa-modal__icon:hover,
