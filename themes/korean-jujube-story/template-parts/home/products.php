@@ -48,14 +48,11 @@ $kjs_render_product_cards = static function ( WP_Query $query ): void {
 if ( 'mobile' === $context ) :
 	?>
 	<section id="sec-products" class="px-4 py-6 bg-cream-light border-y border-champagne/25">
-		<div class="mb-4 flex items-end justify-between gap-3">
-			<div>
-				<span class="text-[10px] font-bold uppercase tracking-[0.16em] text-burgundy block"><?php echo esc_html( $badge ); ?></span>
-				<h2 class="font-serif text-xl font-extrabold text-burgundy mt-0.5"><?php echo esc_html( $title ); ?></h2>
-			</div>
-			<a href="<?php echo esc_url( $shop ); ?>" class="shrink-0 text-xs font-semibold text-burgundy underline underline-offset-2"><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></a>
+		<div class="mb-3">
+			<span class="text-[10px] font-bold uppercase tracking-[0.16em] text-burgundy block"><?php echo esc_html( $badge ); ?></span>
+			<h2 class="font-serif text-xl font-extrabold text-burgundy mt-0.5"><?php echo esc_html( $title ); ?></h2>
 		</div>
-		<div class="flex gap-2 overflow-x-auto pb-3 no-scrollbar" data-kjs-home-filters>
+		<div class="flex flex-nowrap gap-2 overflow-x-auto pb-3 no-scrollbar" data-kjs-home-filters>
 			<button type="button" data-cat="all" class="kjs-home-cat-btn mcat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-burgundy text-white">Tất cả</button>
 			<?php foreach ( $terms as $term ) : ?>
 			<button type="button" data-cat="<?php echo esc_attr( $term->slug ); ?>" class="kjs-home-cat-btn mcat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cream text-stone-700 border border-champagne/30"><?php echo esc_html( $term->name ); ?></button>
@@ -66,6 +63,12 @@ if ( 'mobile' === $context ) :
 				<?php $kjs_render_product_cards( $query ); ?>
 			</ul>
 		</div>
+		<div class="mt-4 flex justify-center">
+			<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-burgundy text-white text-xs font-semibold shadow-sm">
+				<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>
+				<span aria-hidden="true">→</span>
+			</a>
+		</div>
 	</section>
 	<?php
 	return;
@@ -73,8 +76,8 @@ endif;
 ?>
 <section id="products" class="py-16 sm:py-20 bg-cream-light border-y border-champagne/25">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-			<div class="space-y-2">
+		<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+			<div class="space-y-2 min-w-0 shrink">
 				<div class="flex items-center gap-3">
 					<span class="h-0.5 w-8 bg-burgundy"></span>
 					<span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy"><?php echo esc_html( $badge ); ?></span>
@@ -82,17 +85,11 @@ endif;
 				<h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy"><?php echo esc_html( $title ); ?></h2>
 				<p class="text-sm sm:text-base text-stone-600 max-w-2xl"><?php echo esc_html( $desc ); ?></p>
 			</div>
-			<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-				<div class="flex flex-wrap gap-2" id="category-tabs" data-kjs-home-filters>
-					<button type="button" data-cat="all" class="kjs-home-cat-btn cat-btn px-4 py-2 rounded-full text-sm font-semibold bg-burgundy text-white shadow-sm transition-all">Tất cả</button>
-					<?php foreach ( $terms as $term ) : ?>
-					<button type="button" data-cat="<?php echo esc_attr( $term->slug ); ?>" class="kjs-home-cat-btn cat-btn px-4 py-2 rounded-full text-sm font-medium bg-cream text-stone-700 hover:bg-cream-dark border border-champagne/30 transition-all"><?php echo esc_html( $term->name ); ?></button>
-					<?php endforeach; ?>
-				</div>
-				<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white text-sm font-semibold shadow-sm transition-colors">
-					<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>
-					<span aria-hidden="true">→</span>
-				</a>
+			<div class="kjs-home-cat-row flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar min-w-0 lg:max-w-[52%] lg:justify-end" id="category-tabs" data-kjs-home-filters>
+				<button type="button" data-cat="all" class="kjs-home-cat-btn cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold bg-burgundy text-white shadow-sm transition-all">Tất cả</button>
+				<?php foreach ( $terms as $term ) : ?>
+				<button type="button" data-cat="<?php echo esc_attr( $term->slug ); ?>" class="kjs-home-cat-btn cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-cream text-stone-700 hover:bg-cream-dark border border-champagne/30 transition-all"><?php echo esc_html( $term->name ); ?></button>
+				<?php endforeach; ?>
 			</div>
 		</div>
 
@@ -102,6 +99,13 @@ endif;
 				<?php $kjs_render_product_cards( $query ); ?>
 			</ul>
 			<button type="button" class="kjs-product-slider__nav kjs-product-slider__nav--next" data-kjs-slider-next aria-label="<?php echo esc_attr__( 'Sản phẩm sau', 'korean-jujube-story' ); ?>">&#10095;</button>
+		</div>
+
+		<div class="mt-8 flex justify-center">
+			<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white text-sm font-semibold shadow-sm transition-colors">
+				<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>
+				<span aria-hidden="true">→</span>
+			</a>
 		</div>
 	</div>
 </section>
