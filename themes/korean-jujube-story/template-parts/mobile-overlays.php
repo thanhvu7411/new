@@ -109,16 +109,24 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         <div id="video-sheet" class="absolute inset-0 z-50 hidden flex flex-col justify-center p-4">
             <div class="absolute inset-0 bg-black/80 backdrop-blur-xs" onclick="closeSheet('video-sheet')"></div>
             <div class="relative bg-stone-900 rounded-3xl overflow-hidden border border-champagne/50 z-10 text-white">
-                <div class="px-4 py-3 bg-burgundy flex items-center justify-between">
-                    <span class="text-xs font-semibold">Tư liệu vùng trồng Boeun, Hàn Quốc</span>
-                    <button onclick="closeSheet('video-sheet')"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <div class="px-4 py-3 bg-burgundy flex items-center justify-between gap-3">
+                    <span id="video-sheet-title" class="text-xs font-semibold line-clamp-1"><?php echo esc_html( (string) kjs_home( 'certs_video_title' ) ); ?></span>
+                    <button type="button" onclick="closeSheet('video-sheet')" aria-label="<?php echo esc_attr__( 'Đóng', 'korean-jujube-story' ); ?>"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <div class="p-5 text-center space-y-3">
-                    <img src="https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=700&q=80" alt="Vườn táo Boeun" class="w-full h-44 object-cover rounded-2xl">
-                    <h4 class="font-serif font-bold text-base text-champagne-light">Thu hoạch trực tiếp tại nông trại Boeun</h4>
-                    <p class="text-xs text-cream/85 leading-relaxed">
-                        Đội ngũ Korean Jujube Story ghi hình thực tế quá trình thu hoạch táo chín cây và kiểm tra độ ngọt tự nhiên trước khi đưa vào nhà máy sấy.
-                    </p>
+                <div class="relative aspect-video bg-black">
+                    <iframe
+                        id="video-sheet-frame"
+                        class="absolute inset-0 w-full h-full hidden"
+                        title="<?php echo esc_attr( (string) kjs_home( 'certs_video_title' ) ); ?>"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen
+                        hidden
+                    ></iframe>
+                    <div id="video-sheet-placeholder" class="absolute inset-0 z-[1] flex flex-col items-center justify-center p-6 text-center text-cream">
+                        <i data-lucide="video-off" class="w-8 h-8 text-champagne-light mb-3"></i>
+                        <p class="text-sm font-semibold m-0"><?php echo esc_html__( 'Chưa có link video', 'korean-jujube-story' ); ?></p>
+                        <p class="text-xs text-cream/80 mt-2 mb-0 leading-relaxed"><?php echo esc_html__( 'Thêm YouTube URL trong editor trang chủ → Chứng nhận & truy xuất.', 'korean-jujube-story' ); ?></p>
+                    </div>
                 </div>
             </div>
         </div>

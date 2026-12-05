@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
+
+$kjs_home_docs_payload = function_exists( 'kjs_home_certs_docs_js_payload' ) ? kjs_home_certs_docs_js_payload() : array();
+$kjs_home_video_title  = (string) kjs_home( 'certs_video_title' );
 ?>
 
 <div class="kjs-desktop">
@@ -33,6 +36,11 @@ get_header();
 		<?php get_template_part( 'template-parts/mobile', 'overlays' ); ?>
 	</div>
 </div>
+
+<script>
+window.kjsCertDocs = <?php echo wp_json_encode( $kjs_home_docs_payload ); ?>;
+window.kjsVideoTitle = <?php echo wp_json_encode( $kjs_home_video_title ); ?>;
+</script>
 
 <?php
 get_footer();

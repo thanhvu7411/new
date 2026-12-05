@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $hero_img     = kjs_home_img_url( kjs_home( 'hero_image_id' ), 'large', 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1200&q=85' );
 $hero_cap_img = kjs_home_img_url( kjs_home( 'hero_caption_img_id' ), 'thumbnail', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80' );
 $certs_vid    = kjs_home_img_url( kjs_home( 'certs_video_image_id' ), 'large', 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80' );
+$certs_yt     = function_exists( 'kjs_youtube_embed_url' ) ? kjs_youtube_embed_url( (string) kjs_home( 'certs_video_youtube' ) ) : '';
 
 $journey_fb = array(
 	1 => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',
@@ -203,7 +204,11 @@ $doc_bg    = array(
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <div class="lg:col-span-5 flex flex-col">
                 <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-champagne/30 flex-1 flex flex-col justify-between">
-                    <div class="relative rounded-2xl overflow-hidden aspect-video lg:aspect-[4/3] bg-stone-900 group cursor-pointer" onclick="openVideoModal()">
+                    <div
+                        class="relative rounded-2xl overflow-hidden aspect-video lg:aspect-[4/3] bg-stone-900 group cursor-pointer"
+                        data-kjs-youtube="<?php echo esc_url( $certs_yt ); ?>"
+                        onclick="typeof openVideoModal==='function'&&openVideoModal(this.getAttribute('data-kjs-youtube')||'')"
+                    >
                         <img src="<?php echo esc_url( $certs_vid ); ?>"
                              alt="<?php echo esc_attr( (string) kjs_home( 'certs_video_title' ) ); ?>"
                              class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500">

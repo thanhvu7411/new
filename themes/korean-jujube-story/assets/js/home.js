@@ -255,7 +255,7 @@
     } else {
       html +=
         '<div class="bg-cream rounded-xl p-4 text-sm text-stone-600 border border-dashed border-champagne">' +
-        'Chưa có ảnh chứng nhận. Thêm ảnh trong editor trang Sản phẩm.' +
+        'Chưa có ảnh chứng nhận. Thêm ảnh trong page editor (Trang chủ / Sản phẩm).' +
         '</div>';
     }
     return html;
@@ -351,7 +351,47 @@
     frame.classList.toggle('hidden', !visible);
   }
 
+  function normalizeVideoEmbedUrl(embedUrl, frame) {
+    var url = (embedUrl || '').trim().replace(/&amp;/g, '&').trim();
+    if (!url && frame && frame.getAttribute('data-default-src')) {
+      url = (frame.getAttribute('data-default-src') || '').replace(/&amp;/g, '&').trim();
+    }
+    return url;
+  }
+
+  function applyVideoEmbed(frame, placeholder, url) {
+    if (!frame) return;
+    if (url) {
+      frame.src = url;
+      setVideoFrameVisible(frame, true);
+      setVideoPlaceholderVisible(placeholder, false);
+    } else {
+      frame.removeAttribute('src');
+      setVideoFrameVisible(frame, false);
+      setVideoPlaceholderVisible(placeholder, true);
+    }
+  }
+
   window.openVideoModal = function (embedUrl) {
+    var sheet = document.getElementById('video-sheet');
+    var preferSheet =
+      sheet &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1023px)').matches;
+
+    if (preferSheet) {
+      var sheetFrame = document.getElementById('video-sheet-frame');
+      var sheetTitle = document.getElementById('video-sheet-title');
+      var sheetPlaceholder = document.getElementById('video-sheet-placeholder');
+      if (sheetTitle && window.kjsVideoTitle) {
+        sheetTitle.textContent = window.kjsVideoTitle;
+      }
+      applyVideoEmbed(sheetFrame, sheetPlaceholder, normalizeVideoEmbedUrl(embedUrl, sheetFrame));
+      openSheet('video-sheet');
+      if (window.lucide && lucide.createIcons) lucide.createIcons();
+      return;
+    }
+
     var modal = document.getElementById('video-modal');
     var frame = document.getElementById('video-modal-frame');
     var titleEl = document.getElementById('video-modal-title');
@@ -362,25 +402,7 @@
       titleEl.textContent = window.kjsVideoTitle;
     }
 
-    var url = (embedUrl || '').trim();
-    // Browser may leave entities encoded in some contexts; normalize.
-    url = url.replace(/&amp;/g, '&').trim();
-    if (!url && frame && frame.getAttribute('data-default-src')) {
-      url = (frame.getAttribute('data-default-src') || '').replace(/&amp;/g, '&').trim();
-    }
-
-    if (frame) {
-      if (url) {
-        frame.src = url;
-        setVideoFrameVisible(frame, true);
-        setVideoPlaceholderVisible(placeholder, false);
-      } else {
-        frame.removeAttribute('src');
-        setVideoFrameVisible(frame, false);
-        setVideoPlaceholderVisible(placeholder, true);
-      }
-    }
-
+    applyVideoEmbed(frame, placeholder, normalizeVideoEmbedUrl(embedUrl, frame));
     modal.classList.remove('hidden');
     syncModalOpenClass();
   };
@@ -553,6 +575,14 @@
   window.closeSheet = function (id) {
     var el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+    if (id === 'video-sheet') {
+      var sheetFrame = document.getElementById('video-sheet-frame');
+      if (sheetFrame) {
+        sheetFrame.removeAttribute('src');
+        setVideoFrameVisible(sheetFrame, false);
+      }
+      setVideoPlaceholderVisible(document.getElementById('video-sheet-placeholder'), true);
+    }
     syncModalOpenClass();
   };
 

@@ -86,6 +86,7 @@ function kjs_home_meta_defaults(): array {
 		'certs_title'         => 'Chứng Nhận & Minh Bạch Nguồn Gốc',
 		'certs_desc'          => 'Khách hàng và đối tác có thể kiểm tra trực tiếp hình ảnh vùng trồng và bấm xem từng bản sao hồ sơ nhập khẩu, kiểm nghiệm chất lượng của lô hàng hiện hành.',
 		'certs_video_image_id'=> 0,
+		'certs_video_youtube' => '',
 		'certs_video_title'   => 'Giới thiệu vùng trồng táo đỏ tại Hàn Quốc | Korean Jujube Story',
 		'certs_video_note'    => 'Xem tư liệu vùng trồng thực tế (02:45)',
 		'certs_batch_code'    => 'KJS-KR26-09B',
@@ -96,18 +97,22 @@ function kjs_home_meta_defaults(): array {
 		'certs_doc_1_text'    => 'Tờ khai hải quan thông quan & Giấy chứng nhận xuất xứ (C/O Form AK) cấp bởi Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI).',
 		'certs_doc_1_meta'    => 'Số chứng từ: CO-KR-2026-88412 · Ngày cấp: 28/10/2026',
 		'certs_doc_1_badge'   => 'Đã xác thực',
+		'certs_doc_1_ids'     => array(),
 		'certs_doc_2_title'   => 'Hồ sơ vùng trồng Boeun & Kiểm dịch thực vật',
 		'certs_doc_2_text'    => 'Giấy chứng nhận kiểm dịch thực vật (Phytosanitary Certificate) do Cơ quan Kiểm dịch Động thực vật Hàn Quốc (APQA) cấp cho vùng nguyên liệu Boeun.',
 		'certs_doc_2_meta'    => 'Đơn vị cấp: APQA Korea · Hiệu lực theo lô hàng KJS-KR26-09B',
 		'certs_doc_2_badge'   => 'Hợp lệ',
+		'certs_doc_2_ids'     => array(),
 		'certs_doc_3_title'   => 'Kiểm nghiệm chất lượng sản phẩm',
 		'certs_doc_3_text'    => 'Phiếu kết quả thử nghiệm chỉ tiêu vi sinh, kim loại nặng, độc tố vi nấm (Aflatoxin) và dư lượng thuốc bảo vệ thực vật tại trung tâm kiểm nghiệm được chỉ định.',
 		'certs_doc_3_meta'    => 'Đơn vị kiểm nghiệm: QUATEST 3 / Eurofins · Mã phiếu: QT26-11092',
 		'certs_doc_3_badge'   => 'Đạt chuẩn ATTP',
+		'certs_doc_3_ids'     => array(),
 		'certs_doc_4_title'   => 'Hồ sơ tự công bố & Truy xuất lô hàng',
 		'certs_doc_4_text'    => 'Bản tự công bố sản phẩm của Công ty TNHH TM DV 2N VINA, quy cách nhãn phụ tiếng Việt và nhật ký truy xuất từ nông trại đến kho phân phối.',
 		'certs_doc_4_meta'    => 'Số tự công bố: 01/2NVINA/2026 · Hạn sử dụng: 24 tháng',
 		'certs_doc_4_badge'   => 'Minh bạch',
+		'certs_doc_4_ids'     => array(),
 
 		// B2B.
 		'b2b_badge'           => 'Dành cho Đại lý · Nhà phân phối · Doanh nghiệp quà tặng',
@@ -158,9 +163,71 @@ function kjs_get_home_meta( ?int $post_id = null ): array {
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$out[ "journey_{$i}_image_id" ] = absint( $out[ "journey_{$i}_image_id" ] ?? 0 );
 		$out[ "journey_{$i}_icon" ]     = kjs_normalize_fa_icon( (string) ( $out[ "journey_{$i}_icon" ] ?? '' ), (string) $defaults[ "journey_{$i}_icon" ] );
+		$out[ "certs_doc_{$i}_ids" ]    = kjs_home_normalize_ids( $out[ "certs_doc_{$i}_ids" ] ?? array() );
 	}
 	for ( $i = 1; $i <= 3; $i++ ) {
 		$out[ "value_{$i}_icon" ] = kjs_normalize_fa_icon( (string) ( $out[ "value_{$i}_icon" ] ?? '' ), (string) $defaults[ "value_{$i}_icon" ] );
+	}
+	return $out;
+}
+
+/**
+ * Normalize comma-string or array of attachment IDs.
+ *
+ * @param mixed $raw Raw IDs.
+ * @return int[]
+ */
+function kjs_home_normalize_ids( $raw ): array {
+	if ( is_string( $raw ) ) {
+		$raw = preg_split( '/\s*,\s*/', $raw );
+	}
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$ids = array();
+	foreach ( $raw as $id ) {
+		$id = absint( $id );
+		if ( $id > 0 ) {
+			$ids[] = $id;
+		}
+	}
+	return array_values( array_unique( $ids ) );
+}
+
+/**
+ * Homepage certs docs payload for JS modals (desktop + mobile).
+ *
+ * @param array<string,mixed>|null $meta Meta; null = load current homepage.
+ * @return array<string,array<string,mixed>>
+ */
+function kjs_home_certs_docs_js_payload( ?array $meta = null ): array {
+	if ( null === $meta ) {
+		$meta = kjs_get_home_meta();
+	}
+	$keys = array( 1 => 'import', 2 => 'orchard', 3 => 'quality', 4 => 'traceability' );
+	$out  = array();
+	for ( $i = 1; $i <= 4; $i++ ) {
+		$key    = $keys[ $i ];
+		$images = array();
+		$ids    = kjs_home_normalize_ids( $meta[ "certs_doc_{$i}_ids" ] ?? array() );
+		foreach ( $ids as $id ) {
+			$full = wp_get_attachment_image_url( $id, 'full' );
+			if ( ! $full ) {
+				continue;
+			}
+			$alt = (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
+			$images[] = array(
+				'src' => $full,
+				'alt' => $alt ? $alt : (string) ( $meta[ "certs_doc_{$i}_title" ] ?? '' ),
+			);
+		}
+		$out[ $key ] = array(
+			'title'  => (string) ( $meta[ "certs_doc_{$i}_title" ] ?? '' ),
+			'badge'  => (string) ( $meta[ "certs_doc_{$i}_badge" ] ?? '' ),
+			'text'   => (string) ( $meta[ "certs_doc_{$i}_text" ] ?? '' ),
+			'meta'   => (string) ( $meta[ "certs_doc_{$i}_meta" ] ?? '' ),
+			'images' => $images,
+		);
 	}
 	return $out;
 }
@@ -574,6 +641,7 @@ function kjs_render_homepage_metabox( $post ): void {
 					<p class="kjs-home-col__label"><?php echo esc_html__( 'Cột trái — video & lô hàng', 'korean-jujube-story' ); ?></p>
 					<?php
 					kjs_home_field_image( 'certs_video_image_id', (int) $m['certs_video_image_id'], __( 'Ảnh cover video', 'korean-jujube-story' ) );
+					kjs_home_field_text( 'certs_video_youtube', (string) $m['certs_video_youtube'], __( 'YouTube URL hoặc ID', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'certs_video_title', (string) $m['certs_video_title'], __( 'Tiêu đề video', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'certs_video_note', (string) $m['certs_video_note'], __( 'Ghi chú video', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'certs_batch_code', (string) $m['certs_batch_code'], __( 'Mã lô', 'korean-jujube-story' ) );
@@ -593,6 +661,7 @@ function kjs_render_homepage_metabox( $post ): void {
 							kjs_home_field_text( "certs_doc_{$i}_badge", (string) $m[ "certs_doc_{$i}_badge" ], __( 'Badge', 'korean-jujube-story' ) );
 							kjs_home_field_textarea( "certs_doc_{$i}_text", (string) $m[ "certs_doc_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
 							kjs_home_field_text( "certs_doc_{$i}_meta", (string) $m[ "certs_doc_{$i}_meta" ], __( 'Meta / số chứng từ', 'korean-jujube-story' ) );
+							kjs_home_field_gallery( "certs_doc_{$i}_ids", $m[ "certs_doc_{$i}_ids" ], __( 'Ảnh giấy chứng nhận (hiện trong modal)', 'korean-jujube-story' ) );
 							?>
 						</div>
 						<?php endfor; ?>
@@ -672,6 +741,45 @@ function kjs_home_field_image( string $key, int $id, string $label ): void {
 }
 
 /**
+ * Gallery field (multi-image) for homepage meta.
+ *
+ * @param string $key   Field key.
+ * @param mixed  $ids   Attachment IDs.
+ * @param string $label Label.
+ */
+function kjs_home_field_gallery( string $key, $ids, string $label ): void {
+	$ids = kjs_home_normalize_ids( $ids );
+	?>
+	<div class="kjs-home-field kjs-home-field--gallery" data-kjs-gallery-field>
+		<span class="kjs-home-field__label"><?php echo esc_html( $label ); ?></span>
+		<div class="kjs-home-meta__gallery" data-kjs-gallery-preview>
+			<?php if ( $ids ) : ?>
+				<?php foreach ( $ids as $id ) : ?>
+					<?php
+					$url = wp_get_attachment_image_url( $id, 'thumbnail' );
+					if ( ! $url ) {
+						continue;
+					}
+					?>
+					<figure class="kjs-home-meta__thumb" data-id="<?php echo esc_attr( (string) $id ); ?>">
+						<img src="<?php echo esc_url( $url ); ?>" alt="">
+						<button type="button" class="button-link kjs-home-meta__thumb-remove" data-kjs-gallery-remove aria-label="<?php echo esc_attr__( 'Xóa ảnh', 'korean-jujube-story' ); ?>">&times;</button>
+					</figure>
+				<?php endforeach; ?>
+			<?php else : ?>
+				<span class="kjs-home-meta__ph"><?php echo esc_html__( 'Chưa chọn ảnh', 'korean-jujube-story' ); ?></span>
+			<?php endif; ?>
+		</div>
+		<input type="hidden" name="kjs_home[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" data-kjs-gallery-ids>
+		<p class="kjs-home-field__actions">
+			<button type="button" class="button" data-kjs-gallery-pick><?php echo esc_html__( 'Chọn / thêm ảnh', 'korean-jujube-story' ); ?></button>
+			<button type="button" class="button" data-kjs-gallery-clear><?php echo esc_html__( 'Xóa hết', 'korean-jujube-story' ); ?></button>
+		</p>
+	</div>
+	<?php
+}
+
+/**
  * Sanitize homepage meta input array.
  *
  * @param array<string,mixed> $raw Raw input.
@@ -691,6 +799,10 @@ function kjs_sanitize_home_meta_input( array $raw ): array {
 			$out[ $key ] = kjs_normalize_product_ids( $raw['products_ids'] ?? array() );
 			continue;
 		}
+		if ( strlen( $key ) >= 4 && substr( $key, -4 ) === '_ids' ) {
+			$out[ $key ] = kjs_home_normalize_ids( $raw[ $key ] ?? array() );
+			continue;
+		}
 		$is_id_key = ( strlen( $key ) >= 3 && substr( $key, -3 ) === '_id' );
 		if ( $is_id_key || 'products_limit' === $key ) {
 			$out[ $key ] = isset( $raw[ $key ] ) ? absint( $raw[ $key ] ) : 0;
@@ -702,6 +814,13 @@ function kjs_sanitize_home_meta_input( array $raw ): array {
 		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
 		if ( strlen( $key ) >= 5 && substr( $key, -5 ) === '_icon' ) {
 			$out[ $key ] = kjs_normalize_fa_icon( $val, (string) $default );
+			continue;
+		}
+		if ( 'certs_video_youtube' === $key ) {
+			$out[ $key ] = esc_url_raw( trim( $val ) );
+			if ( '' === $out[ $key ] && preg_match( '/^[a-zA-Z0-9_-]{11}$/', trim( $val ) ) ) {
+				$out[ $key ] = sanitize_text_field( trim( $val ) );
+			}
 			continue;
 		}
 		if ( false !== strpos( $key, 'text' ) || false !== strpos( $key, 'desc' ) || 'hero_title' === $key ) {
