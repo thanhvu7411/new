@@ -63,7 +63,7 @@ if ( 'mobile' === $context ) :
 				<?php $kjs_render_product_cards( $query ); ?>
 			</ul>
 		</div>
-		<div class="mt-4 flex justify-center">
+		<div class="kjs-home-products-cta flex justify-center">
 			<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-burgundy text-white text-xs font-semibold shadow-sm">
 				<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>
 				<span aria-hidden="true">→</span>
@@ -101,7 +101,7 @@ endif;
 			<button type="button" class="kjs-product-slider__nav kjs-product-slider__nav--next" data-kjs-slider-next aria-label="<?php echo esc_attr__( 'Sản phẩm sau', 'korean-jujube-story' ); ?>">&#10095;</button>
 		</div>
 
-		<div class="mt-8 flex justify-center">
+		<div class="kjs-home-products-cta flex justify-center">
 			<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full bg-burgundy hover:bg-burgundy-dark text-white text-sm font-semibold shadow-sm transition-colors">
 				<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>
 				<span aria-hidden="true">→</span>

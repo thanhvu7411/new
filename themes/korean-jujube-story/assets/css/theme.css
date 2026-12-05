@@ -601,6 +601,7 @@ html,body{overflow-x:hidden}
 	-webkit-overflow-scrolling:touch;
 }
 .kjs-home-cat-row .kjs-home-cat-btn{white-space:nowrap}
+.kjs-home-products-cta{margin-top:2rem}
 
 /* Homepage / featured product horizontal slider */
 .kjs-product-slider{
