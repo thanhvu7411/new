@@ -7,6 +7,15 @@
   var CAT_IDLE_DESKTOP = 'kjs-home-cat-btn cat-btn px-4 py-2 rounded-full text-sm font-medium bg-cream text-stone-700 hover:bg-cream-dark border border-champagne/30 transition-all';
   var CAT_ACTIVE_MOBILE = 'kjs-home-cat-btn mcat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-burgundy text-white';
   var CAT_IDLE_MOBILE = 'kjs-home-cat-btn mcat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cream text-stone-700 border border-champagne/30';
+  var MODAL_IDS = ['doc-modal', 'b2b-modal', 'video-modal', 'cart-drawer', 'doc-sheet', 'b2b-sheet', 'cart-sheet', 'video-sheet', 'mobile-drawer'];
+
+  function syncModalOpenClass() {
+    var open = MODAL_IDS.some(function (id) {
+      var el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+    document.body.classList.toggle('kjs-modal-open', open);
+  }
 
   function productMatchesCat(el, category) {
     if (!category || category === 'all') {
@@ -134,6 +143,7 @@
     var drawer = document.getElementById('cart-drawer');
     if (!drawer) return;
     drawer.classList.toggle('hidden', !open);
+    syncModalOpenClass();
   };
 
   window.checkoutOrder = function () {
@@ -293,6 +303,7 @@
       titleEl.textContent = cert.title || 'Hồ sơ chứng nhận';
       bodyEl.innerHTML = renderCertDocImages(cert);
       modal.classList.remove('hidden');
+      syncModalOpenClass();
       if (window.lucide && lucide.createIcons) lucide.createIcons();
       return;
     }
@@ -302,12 +313,14 @@
     titleEl.textContent = doc.title;
     bodyEl.innerHTML = renderLegacyDoc(doc);
     modal.classList.remove('hidden');
+    syncModalOpenClass();
     if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
 
   window.closeDocModal = function () {
     var modal = document.getElementById('doc-modal');
     if (modal) modal.classList.add('hidden');
+    syncModalOpenClass();
   };
 
   window.openB2BModal = function (title) {
@@ -315,11 +328,13 @@
     var modal = document.getElementById('b2b-modal');
     if (titleEl) titleEl.textContent = title;
     if (modal) modal.classList.remove('hidden');
+    syncModalOpenClass();
   };
 
   window.closeB2BModal = function () {
     var modal = document.getElementById('b2b-modal');
     if (modal) modal.classList.add('hidden');
+    syncModalOpenClass();
   };
 
   window.submitB2BForm = function () {};
@@ -367,6 +382,7 @@
     }
 
     modal.classList.remove('hidden');
+    syncModalOpenClass();
   };
 
   window.closeVideoModal = function () {
@@ -378,6 +394,7 @@
     }
     setVideoPlaceholderVisible(document.getElementById('video-modal-placeholder'), true);
     if (modal) modal.classList.add('hidden');
+    syncModalOpenClass();
   };
 
   window.openPolicyModal = function (policyName) {
@@ -395,6 +412,7 @@
       '<li>Bảo mật tuyệt đối thông tin cá nhân và thông tin đối tác B2B theo quy định pháp luật Việt Nam.</li>' +
       '</ul></div>';
     modal.classList.remove('hidden');
+    syncModalOpenClass();
   };
 
   window.toggleMobileMenu = function () {
@@ -518,6 +536,7 @@
     document.querySelectorAll('.kjs-float-nav').forEach(function (nav) {
       nav.classList.toggle('is-covered', !!open);
     });
+    syncModalOpenClass();
   };
 
   window.drawerNav = function (id) {
@@ -528,11 +547,13 @@
   window.openSheet = function (id) {
     var el = document.getElementById(id);
     if (el) el.classList.remove('hidden');
+    syncModalOpenClass();
   };
 
   window.closeSheet = function (id) {
     var el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+    syncModalOpenClass();
   };
 
   window.toggleSearchBar = function () {

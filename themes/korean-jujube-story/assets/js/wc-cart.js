@@ -58,10 +58,12 @@
     if (open) {
       drawer.classList.remove('hidden');
       document.documentElement.classList.add('kjs-cart-open');
+      document.body.classList.add('kjs-modal-open');
       refreshFragments();
     } else {
       drawer.classList.add('hidden');
       document.documentElement.classList.remove('kjs-cart-open');
+      document.body.classList.remove('kjs-modal-open');
     }
   };
 
