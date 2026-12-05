@@ -128,7 +128,7 @@ $doc_bg    = array(
     </section>
 
     <section id="journey" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div class="kjs-journey-head text-center max-w-6xl mx-auto mb-14 space-y-3">
             <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full">
                 <?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?>
             </span>

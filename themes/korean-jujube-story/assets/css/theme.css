@@ -689,6 +689,17 @@ html,body{overflow-x:hidden}
 	align-items:center;
 }
 
+/* Journey / products section headers — wider so long titles don't wrap awkwardly */
+.kjs-journey-head{
+	max-width:72rem; /* ~max-w-6xl */
+	margin-left:auto;
+	margin-right:auto;
+}
+.kjs-journey-head h2{
+	line-height:1.25;
+	text-wrap:balance;
+}
+
 /* Products page — journey steps as full sections */
 .kjs-journey-step{
 	margin-bottom:2.75rem;

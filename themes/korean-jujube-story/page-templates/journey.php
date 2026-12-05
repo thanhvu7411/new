@@ -41,7 +41,7 @@ kjs_render_page_header(
 );
 ?>
 
-<section class="kjs-page-section kjs-products-intro text-center max-w-3xl mx-auto mb-10 space-y-3">
+<section class="kjs-page-section kjs-products-intro kjs-journey-head text-center max-w-6xl mx-auto mb-10 space-y-3">
 	<?php if ( $m['steps_badge'] ) : ?>
 	<span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full"><?php echo esc_html( (string) $m['steps_badge'] ); ?></span>
 	<?php endif; ?>
