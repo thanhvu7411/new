@@ -76,16 +76,16 @@ endif;
 ?>
 <section id="products" class="py-16 sm:py-20 bg-cream-light border-y border-champagne/25">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
-			<div class="space-y-2 min-w-0 shrink">
+		<div class="kjs-home-products-head flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 mb-8">
+			<div class="kjs-home-products-head__copy space-y-2 min-w-0 md:flex-1 md:max-w-xl lg:max-w-2xl">
 				<div class="flex items-center gap-3">
 					<span class="h-0.5 w-8 bg-burgundy"></span>
 					<span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy"><?php echo esc_html( $badge ); ?></span>
 				</div>
 				<h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy"><?php echo esc_html( $title ); ?></h2>
-				<p class="text-sm sm:text-base text-stone-600 max-w-2xl"><?php echo esc_html( $desc ); ?></p>
+				<p class="text-sm sm:text-base text-stone-600"><?php echo esc_html( $desc ); ?></p>
 			</div>
-			<div class="kjs-home-cat-row flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar min-w-0 lg:max-w-[52%] lg:justify-end" id="category-tabs" data-kjs-home-filters>
+			<div class="kjs-home-cat-row flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar md:ml-auto md:justify-end md:max-w-[min(100%,28rem)] lg:max-w-[34rem] shrink-0" id="category-tabs" data-kjs-home-filters>
 				<button type="button" data-cat="all" class="kjs-home-cat-btn cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold bg-burgundy text-white shadow-sm transition-all">Tất cả</button>
 				<?php foreach ( $terms as $term ) : ?>
 				<button type="button" data-cat="<?php echo esc_attr( $term->slug ); ?>" class="kjs-home-cat-btn cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-cream text-stone-700 hover:bg-cream-dark border border-champagne/30 transition-all"><?php echo esc_html( $term->name ); ?></button>

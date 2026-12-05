@@ -587,7 +587,15 @@ html,body{overflow-x:hidden}
 	border-color:#fff;
 }
 
-/* Homepage featured products — category chips stay on one row */
+/* Homepage featured products — title/desc left, categories right on one row */
+.kjs-home-products-head{
+	align-items:stretch;
+}
+@media (min-width:768px){
+	.kjs-home-products-head{
+		align-items:center;
+	}
+}
 .kjs-home-cat-row{
 	flex-wrap:nowrap;
 	-webkit-overflow-scrolling:touch;
