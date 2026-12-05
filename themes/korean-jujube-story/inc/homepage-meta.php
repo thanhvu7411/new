@@ -832,7 +832,9 @@ function kjs_homepage_meta_admin_assets( string $hook ): void {
 		true
 	);
 
-	if ( kjs_is_homepage_edit_screen( $post ) ) {
+	$need_fa_picker = kjs_is_homepage_edit_screen( $post )
+		|| ( function_exists( 'kjs_is_about_edit_screen' ) && kjs_is_about_edit_screen( $post ) );
+	if ( $need_fa_picker ) {
 		kjs_enqueue_fontawesome();
 		wp_enqueue_style(
 			'kjs-admin-options',

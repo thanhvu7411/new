@@ -16,8 +16,25 @@ get_header();
 
 $m           = kjs_get_about_meta();
 $company     = trim( (string) ( $m['letter_company'] ?: kjs_get_option( 'company_name' ) ) );
-$orchard_fb  = 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1400&q=85';
-$factory_fb  = 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=85';
+$mission_fb  = array(
+	'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1506807803488-8ee411be51ee?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=1200&q=85',
+);
+$orchard_fb  = array(
+	'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1506807803488-8ee411be51ee?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1447452001602-7090c7ab2db3?auto=format&fit=crop&w=1200&q=85',
+);
+$factory_fb  = array(
+	'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1565793298595-6a879b1d9492?auto=format&fit=crop&w=1200&q=85',
+	'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=85',
+);
+$mission     = kjs_about_gallery_items( $m['mission_ids'], $mission_fb );
 $orchard     = kjs_about_gallery_items( $m['orchard_ids'], $orchard_fb );
 $factory     = kjs_about_gallery_items( $m['factory_ids'], $factory_fb );
 $letter_html = kjs_about_letter_html( (string) $m['letter_body'] );
@@ -64,17 +81,38 @@ kjs_render_page_header(
 	</article>
 </section>
 
-<?php if ( $m['mission_title'] || $m['mission_text'] ) : ?>
+<?php if ( $m['mission_title'] || $m['mission_text'] || $mission ) : ?>
 <section class="kjs-page-section kjs-about-mission">
-	<div class="kjs-about-mission__inner">
-		<?php if ( $m['mission_badge'] ) : ?>
-		<span class="kjs-about-kicker"><?php echo esc_html( (string) $m['mission_badge'] ); ?></span>
-		<?php endif; ?>
-		<?php if ( $m['mission_title'] ) : ?>
-		<h2 class="kjs-about-mission__title font-serif"><?php echo esc_html( (string) $m['mission_title'] ); ?></h2>
-		<?php endif; ?>
-		<?php if ( $m['mission_text'] ) : ?>
-		<p class="kjs-about-mission__text"><?php echo esc_html( (string) $m['mission_text'] ); ?></p>
+	<div class="kjs-about-mission__inner<?php echo $mission ? ' kjs-about-mission__inner--media' : ''; ?>">
+		<div class="kjs-about-mission__copy">
+			<?php if ( $m['mission_badge'] ) : ?>
+			<span class="kjs-about-kicker"><?php echo esc_html( (string) $m['mission_badge'] ); ?></span>
+			<?php endif; ?>
+			<?php if ( $m['mission_title'] ) : ?>
+			<h2 class="kjs-about-mission__title font-serif"><?php echo esc_html( (string) $m['mission_title'] ); ?></h2>
+			<?php endif; ?>
+			<?php if ( $m['mission_text'] ) : ?>
+			<p class="kjs-about-mission__text"><?php echo esc_html( (string) $m['mission_text'] ); ?></p>
+			<?php endif; ?>
+		</div>
+		<?php if ( $mission ) : ?>
+		<div class="kjs-about-mission__media" data-kjs-lightbox-gallery>
+			<?php foreach ( array_slice( $mission, 0, 4 ) as $item ) : ?>
+			<a
+				class="kjs-about-mission__shot"
+				href="<?php echo esc_url( $item['full'] ); ?>"
+				data-kjs-lightbox
+				data-alt="<?php echo esc_attr( $item['alt'] ); ?>"
+			>
+				<img
+					src="<?php echo esc_url( $item['thumb'] ); ?>"
+					alt="<?php echo esc_attr( $item['alt'] ); ?>"
+					loading="lazy"
+					decoding="async"
+				>
+			</a>
+			<?php endforeach; ?>
+		</div>
 		<?php endif; ?>
 	</div>
 </section>
@@ -96,6 +134,9 @@ kjs_render_page_header(
 		<?php for ( $i = 1; $i <= 3; $i++ ) : ?>
 			<?php if ( ! $m[ "value_{$i}_title" ] && ! $m[ "value_{$i}_text" ] ) { continue; } ?>
 		<article class="kjs-about-value">
+			<span class="kjs-about-value__icon" aria-hidden="true">
+				<?php echo kjs_fa_icon_html( (string) $m[ "value_{$i}_icon" ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</span>
 			<span class="kjs-about-value__num"><?php echo esc_html( sprintf( '%02d', $i ) ); ?></span>
 			<?php if ( $m[ "value_{$i}_title" ] ) : ?>
 			<h3 class="kjs-about-value__title font-serif"><?php echo esc_html( (string) $m[ "value_{$i}_title" ] ); ?></h3>
@@ -124,9 +165,14 @@ kjs_render_page_header(
 		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 			<?php if ( ! $m[ "mile_{$i}_title" ] && ! $m[ "mile_{$i}_text" ] ) { continue; } ?>
 		<li class="kjs-about-mile">
-			<?php if ( $m[ "mile_{$i}_year" ] ) : ?>
-			<span class="kjs-about-mile__year"><?php echo esc_html( (string) $m[ "mile_{$i}_year" ] ); ?></span>
-			<?php endif; ?>
+			<span class="kjs-about-mile__icon" aria-hidden="true">
+				<?php echo kjs_fa_icon_html( (string) $m[ "mile_{$i}_icon" ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</span>
+			<div class="kjs-about-mile__meta">
+				<?php if ( $m[ "mile_{$i}_year" ] ) : ?>
+				<span class="kjs-about-mile__year"><?php echo esc_html( (string) $m[ "mile_{$i}_year" ] ); ?></span>
+				<?php endif; ?>
+			</div>
 			<div class="kjs-about-mile__body">
 				<?php if ( $m[ "mile_{$i}_title" ] ) : ?>
 				<h3 class="kjs-about-mile__title font-serif"><?php echo esc_html( (string) $m[ "mile_{$i}_title" ] ); ?></h3>

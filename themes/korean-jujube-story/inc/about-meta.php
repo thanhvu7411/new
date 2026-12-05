@@ -28,6 +28,7 @@ function kjs_about_meta_defaults(): array {
 		'mission_badge' => 'Sứ mệnh',
 		'mission_title' => 'Mang táo đỏ chính gốc đến gần hơn với mọi nhà',
 		'mission_text'  => 'Chúng tôi chọn con đường dài hơi: hợp tác nông trại, kiểm soát chuỗi cung ứng và công bố hồ sơ rõ ràng — để Quý khách an tâm thưởng thức và đối tác yên tâm kinh doanh.',
+		'mission_ids'   => array(),
 
 		'values_badge' => 'Giá trị cốt lõi',
 		'values_title' => 'Ba trụ cột tạo nên Korean Jujube Story',
@@ -59,46 +60,55 @@ function kjs_about_meta_defaults(): array {
 
 	$value_defaults = array(
 		1 => array(
+			'icon'  => 'seedling',
 			'title' => 'Nguồn gốc rõ ràng',
 			'text'  => 'Liên kết trực tiếp nông trại Boeun, kèm C/O, kiểm dịch và hồ sơ nhập khẩu chính ngạch cho từng lô.',
 		),
 		2 => array(
+			'icon'  => 'certificate',
 			'title' => 'Chất lượng khép kín',
 			'text'  => 'Thu hoạch đúng vụ, sấy chuẩn nhiệt độ, kiểm nghiệm ATTP và đóng gói nhãn phụ tiếng Việt đầy đủ.',
 		),
 		3 => array(
+			'icon'  => 'handshake',
 			'title' => 'Đồng hành lâu dài',
 			'text'  => 'Hỗ trợ đại lý, doanh nghiệp quà tặng và người tiêu dùng bằng dịch vụ tận tâm, ổn định nguồn hàng quanh năm.',
 		),
 	);
 	for ( $i = 1; $i <= 3; $i++ ) {
+		$out[ "value_{$i}_icon" ]  = $value_defaults[ $i ]['icon'];
 		$out[ "value_{$i}_title" ] = $value_defaults[ $i ]['title'];
 		$out[ "value_{$i}_text" ]  = $value_defaults[ $i ]['text'];
 	}
 
 	$mile_defaults = array(
 		1 => array(
+			'icon'  => 'tree',
 			'year'  => 'Khởi nguồn',
 			'title' => 'Kết nối nhà vườn Boeun',
 			'text'  => 'Lựa chọn vùng trồng nổi tiếng với táo đỏ chín đỏ tự nhiên, hợp tác nông hộ bản địa.',
 		),
 		2 => array(
+			'icon'  => 'file-shield',
 			'year'  => 'Chuẩn hóa',
 			'title' => 'Xây dựng chuỗi nhập khẩu',
 			'text'  => 'Hoàn thiện bộ hồ sơ xuất xứ, kiểm dịch và kiểm nghiệm cho từng lô hàng về Việt Nam.',
 		),
 		3 => array(
+			'icon'  => 'tags',
 			'year'  => 'Ra mắt',
 			'title' => 'Korean Jujube Story',
 			'text'  => 'Ra mắt thương hiệu với bao bì nhận diện, nhãn phụ tiếng Việt và truy xuất mã lô.',
 		),
 		4 => array(
+			'icon'  => 'truck',
 			'year'  => 'Mở rộng',
 			'title' => 'Phân phối & hợp tác B2B',
 			'text'  => 'Đồng hành cùng đại lý, chuỗi bán lẻ và doanh nghiệp trên toàn quốc.',
 		),
 	);
 	for ( $i = 1; $i <= 4; $i++ ) {
+		$out[ "mile_{$i}_icon" ]  = $mile_defaults[ $i ]['icon'];
 		$out[ "mile_{$i}_year" ]  = $mile_defaults[ $i ]['year'];
 		$out[ "mile_{$i}_title" ] = $mile_defaults[ $i ]['title'];
 		$out[ "mile_{$i}_text" ]  = $mile_defaults[ $i ]['text'];
@@ -185,8 +195,22 @@ function kjs_get_about_meta( ?int $post_id = null ): array {
 		$out['factory_title'] = (string) $stored['factory_caption'];
 	}
 
+	$out['mission_ids'] = kjs_about_normalize_ids( $out['mission_ids'] ?? array() );
 	$out['orchard_ids'] = kjs_about_normalize_ids( $out['orchard_ids'] ?? array() );
 	$out['factory_ids'] = kjs_about_normalize_ids( $out['factory_ids'] ?? array() );
+
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$out[ "value_{$i}_icon" ] = kjs_normalize_fa_icon(
+			(string) ( $out[ "value_{$i}_icon" ] ?? '' ),
+			(string) $defaults[ "value_{$i}_icon" ]
+		);
+	}
+	for ( $i = 1; $i <= 4; $i++ ) {
+		$out[ "mile_{$i}_icon" ] = kjs_normalize_fa_icon(
+			(string) ( $out[ "mile_{$i}_icon" ] ?? '' ),
+			(string) $defaults[ "mile_{$i}_icon" ]
+		);
+	}
 
 	return $out;
 }
@@ -218,11 +242,11 @@ function kjs_about_letter_html( string $body ): string {
 /**
  * Attachment URLs for a gallery (thumb + full).
  *
- * @param int[]  $ids Attachment IDs.
- * @param string $fallback_url Optional single fallback when empty.
+ * @param int[]               $ids            Attachment IDs.
+ * @param string|string[]     $fallback_urls  Optional fallback image URL(s) when empty.
  * @return array<int,array{id:int,thumb:string,full:string,alt:string}>
  */
-function kjs_about_gallery_items( array $ids, string $fallback_url = '' ): array {
+function kjs_about_gallery_items( array $ids, $fallback_urls = '' ): array {
 	$items = array();
 	foreach ( $ids as $id ) {
 		$id = absint( $id );
@@ -241,13 +265,20 @@ function kjs_about_gallery_items( array $ids, string $fallback_url = '' ): array
 			'alt'   => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
 		);
 	}
-	if ( ! $items && $fallback_url ) {
-		$items[] = array(
-			'id'    => 0,
-			'thumb' => $fallback_url,
-			'full'  => $fallback_url,
-			'alt'   => '',
-		);
+	if ( ! $items && $fallback_urls ) {
+		$urls = is_array( $fallback_urls ) ? $fallback_urls : array( $fallback_urls );
+		foreach ( $urls as $url ) {
+			$url = trim( (string) $url );
+			if ( '' === $url ) {
+				continue;
+			}
+			$items[] = array(
+				'id'    => 0,
+				'thumb' => $url,
+				'full'  => $url,
+				'alt'   => '',
+			);
+		}
 	}
 	return $items;
 }
@@ -349,6 +380,7 @@ function kjs_render_about_metabox( $post ): void {
 			kjs_about_field_text( 'mission_badge', (string) $m['mission_badge'], __( 'Badge', 'korean-jujube-story' ) );
 			kjs_about_field_text( 'mission_title', (string) $m['mission_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
 			kjs_about_field_textarea( 'mission_text', (string) $m['mission_text'], __( 'Nội dung', 'korean-jujube-story' ), 3 );
+			kjs_about_field_gallery( 'mission_ids', $m['mission_ids'], __( 'Ảnh sứ mệnh (khuyến nghị 2–4 ảnh)', 'korean-jujube-story' ) );
 			?>
 		</section>
 
@@ -364,6 +396,7 @@ function kjs_render_about_metabox( $post ): void {
 				<div class="kjs-home-col">
 					<p class="kjs-home-col__label"><?php echo esc_html( sprintf( __( 'Giá trị %d', 'korean-jujube-story' ), $i ) ); ?></p>
 					<?php
+					kjs_admin_fa_icon_picker( "kjs_about[value_{$i}_icon]", (string) $m[ "value_{$i}_icon" ], __( 'Icon Font Awesome', 'korean-jujube-story' ) );
 					kjs_about_field_text( "value_{$i}_title", (string) $m[ "value_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_about_field_textarea( "value_{$i}_text", (string) $m[ "value_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 3 );
 					?>
@@ -384,6 +417,7 @@ function kjs_render_about_metabox( $post ): void {
 				<div class="kjs-home-col">
 					<p class="kjs-home-col__label"><?php echo esc_html( sprintf( __( 'Mốc %d', 'korean-jujube-story' ), $i ) ); ?></p>
 					<?php
+					kjs_admin_fa_icon_picker( "kjs_about[mile_{$i}_icon]", (string) $m[ "mile_{$i}_icon" ], __( 'Icon Font Awesome', 'korean-jujube-story' ) );
 					kjs_about_field_text( "mile_{$i}_year", (string) $m[ "mile_{$i}_year" ], __( 'Nhãn / năm', 'korean-jujube-story' ) );
 					kjs_about_field_text( "mile_{$i}_title", (string) $m[ "mile_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_about_field_textarea( "mile_{$i}_text", (string) $m[ "mile_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
@@ -522,13 +556,15 @@ function kjs_sanitize_about_meta_input( array $raw ): array {
 	$defaults = kjs_about_meta_defaults();
 	$out      = array();
 	foreach ( $defaults as $key => $default ) {
-		if ( 'orchard_ids' === $key || 'factory_ids' === $key ) {
+		if ( in_array( $key, array( 'mission_ids', 'orchard_ids', 'factory_ids' ), true ) ) {
 			$out[ $key ] = kjs_about_normalize_ids( $raw[ $key ] ?? array() );
 			continue;
 		}
 		$val = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
 		if ( 'letter_body' === $key ) {
 			$out[ $key ] = wp_kses_post( $val );
+		} elseif ( false !== strpos( $key, '_icon' ) ) {
+			$out[ $key ] = kjs_normalize_fa_icon( $val, (string) $default );
 		} elseif ( false !== strpos( $key, '_url' ) ) {
 			$out[ $key ] = esc_url_raw( $val );
 		} elseif ( false !== strpos( $key, 'text' ) || false !== strpos( $key, 'desc' ) || false !== strpos( $key, 'body' ) ) {
