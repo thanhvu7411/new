@@ -411,27 +411,9 @@ function kjs_product_cat_slugs( int $product_id ): string {
 }
 
 /**
- * Register classic metabox on page edit screen.
+ * Homepage content metabox is registered centrally in page-editor-admin.php
+ * so it can appear when the Trang chủ template is selected on any page.
  */
-function kjs_register_homepage_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_homepage_edit_screen( $post ) ) {
-		return;
-	}
-
-	add_meta_box(
-		'kjs_homepage_fields',
-		__( 'Nội dung trang chủ', 'korean-jujube-story' ),
-		'kjs_render_homepage_metabox',
-		'page',
-		'normal',
-		'high',
-		array(
-			'__block_editor_compatible_meta_box' => true,
-		)
-	);
-}
-add_action( 'add_meta_boxes_page', 'kjs_register_homepage_metabox' );
 
 /**
  * Keep metabox expanded.
@@ -792,72 +774,6 @@ function kjs_save_homepage_meta( int $post_id ): void {
 add_action( 'save_post_page', 'kjs_save_homepage_meta' );
 
 /**
- * Admin assets for homepage / about metaboxes (media + FA picker).
- *
- * @param string $hook Hook.
+ * Page editor admin assets (media, FA picker, template toggle) live in
+ * page-editor-admin.php so every page screen gets them when templates switch.
  */
-function kjs_homepage_meta_admin_assets( string $hook ): void {
-	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
-		return;
-	}
-	$screen = get_current_screen();
-	if ( ! $screen || 'page' !== $screen->post_type ) {
-		return;
-	}
-
-	$post = get_post();
-	$need_page_meta = $post instanceof WP_Post && (
-		kjs_is_homepage_edit_screen( $post )
-		|| ( function_exists( 'kjs_is_about_edit_screen' ) && kjs_is_about_edit_screen( $post ) )
-		|| ( function_exists( 'kjs_is_page_header_edit_screen' ) && kjs_is_page_header_edit_screen( $post ) )
-		|| ( function_exists( 'kjs_is_contact_edit_screen' ) && kjs_is_contact_edit_screen( $post ) )
-		|| ( function_exists( 'kjs_is_products_page_edit_screen' ) && kjs_is_products_page_edit_screen( $post ) )
-	);
-	if ( ! $need_page_meta ) {
-		return;
-	}
-
-	wp_enqueue_media();
-	wp_enqueue_style(
-		'kjs-home-meta',
-		KJS_THEME_URI . '/assets/css/home-meta.css',
-		array(),
-		KJS_THEME_VERSION
-	);
-	wp_enqueue_script(
-		'kjs-home-meta',
-		KJS_THEME_URI . '/assets/js/home-meta.js',
-		array( 'jquery' ),
-		KJS_THEME_VERSION,
-		true
-	);
-
-	$need_fa_picker = kjs_is_homepage_edit_screen( $post )
-		|| ( function_exists( 'kjs_is_about_edit_screen' ) && kjs_is_about_edit_screen( $post ) );
-	if ( $need_fa_picker ) {
-		kjs_enqueue_fontawesome();
-		wp_enqueue_style(
-			'kjs-admin-options',
-			KJS_THEME_URI . '/assets/css/admin-options.css',
-			array( 'kjs-fontawesome' ),
-			KJS_THEME_VERSION
-		);
-		wp_enqueue_script(
-			'kjs-admin-options',
-			KJS_THEME_URI . '/assets/js/admin-options.js',
-			array( 'jquery' ),
-			KJS_THEME_VERSION,
-			true
-		);
-		wp_localize_script(
-			'kjs-admin-options',
-			'kjsAdminOptions',
-			array(
-				'iconsUrl' => KJS_THEME_URI . '/assets/vendor/fontawesome/icons-solid.json',
-				'noIcons'  => __( 'Không tìm thấy icon.', 'korean-jujube-story' ),
-			)
-		);
-		add_action( 'admin_footer', 'kjs_admin_render_fa_modal' );
-	}
-}
-add_action( 'admin_enqueue_scripts', 'kjs_homepage_meta_admin_assets' );

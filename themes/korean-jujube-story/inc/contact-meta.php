@@ -169,27 +169,8 @@ function kjs_is_contact_edit_screen( $post = null ): bool {
 }
 
 /**
- * Register metabox.
+ * Contact content metabox is registered centrally in page-editor-admin.php.
  */
-function kjs_register_contact_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_contact_edit_screen( $post ) ) {
-		return;
-	}
-
-	add_meta_box(
-		'kjs_contact_fields',
-		__( 'Nội dung trang Liên hệ', 'korean-jujube-story' ),
-		'kjs_render_contact_metabox',
-		'page',
-		'normal',
-		'high',
-		array(
-			'__block_editor_compatible_meta_box' => true,
-		)
-	);
-}
-add_action( 'add_meta_boxes_page', 'kjs_register_contact_metabox' );
 
 /**
  * @param string[] $classes Classes.

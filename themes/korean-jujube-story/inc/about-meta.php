@@ -299,27 +299,8 @@ function kjs_is_about_edit_screen( $post = null ): bool {
 }
 
 /**
- * Register classic metabox on About page.
+ * About content metabox is registered centrally in page-editor-admin.php.
  */
-function kjs_register_about_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_about_edit_screen( $post ) ) {
-		return;
-	}
-
-	add_meta_box(
-		'kjs_about_fields',
-		__( 'Nội dung Về chúng tôi', 'korean-jujube-story' ),
-		'kjs_render_about_metabox',
-		'page',
-		'normal',
-		'high',
-		array(
-			'__block_editor_compatible_meta_box' => true,
-		)
-	);
-}
-add_action( 'add_meta_boxes_page', 'kjs_register_about_metabox' );
 
 /**
  * Keep metabox expanded.
@@ -602,19 +583,5 @@ function kjs_save_about_meta( int $post_id ): void {
 add_action( 'save_post_page', 'kjs_save_about_meta' );
 
 /**
- * Enqueue editor + media for About metabox.
- *
- * @param string $hook Hook.
+ * About editor assets are enqueued centrally in page-editor-admin.php.
  */
-function kjs_about_meta_admin_editor( string $hook ): void {
-	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
-		return;
-	}
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_about_edit_screen( $post ) ) {
-		return;
-	}
-	wp_enqueue_editor();
-	wp_enqueue_media();
-}
-add_action( 'admin_enqueue_scripts', 'kjs_about_meta_admin_editor', 5 );

@@ -1,0 +1,60 @@
+/* Pinned page-header panel (not a sortable postbox handle). */
+.kjs-pinned-header-panel{
+	margin:16px 0 12px;
+	border:1px solid #c3c4c7;
+	box-shadow:0 1px 1px rgba(0,0,0,.04);
+	background:#fff;
+}
+.kjs-pinned-header-panel.hidden,
+.kjs-pinned-header-panel[hidden]{
+	display:none!important;
+}
+.kjs-pinned-header-panel .postbox-header{
+	border-bottom:1px solid #dcdcde;
+	background:#f6f7f7;
+}
+.kjs-pinned-header-panel .hndle{
+	cursor:default!important;
+	pointer-events:none;
+	font-size:14px;
+}
+.kjs-pinned-header-panel .handle-actions,
+.kjs-pinned-header-panel .handlediv,
+.kjs-pinned-header-panel .handle-order-higher,
+.kjs-pinned-header-panel .handle-order-lower{
+	display:none!important;
+}
+.kjs-pinned-header-panel .inside{
+	margin:0;
+	padding:0;
+}
+
+/* Template content metaboxes — hide inactive ones. */
+.postbox.kjs-metabox-hidden{
+	display:none!important;
+}
+
+/* Hide page content editor when a KJS template owns the fields. */
+body.kjs-page-hide-editor #postdivrich,
+body.kjs-page-hide-editor #wp-content-editor-tools,
+body.kjs-page-hide-editor #post-status-info,
+body.kjs-page-hide-editor .block-editor-block-list__layout,
+body.kjs-page-hide-editor .editor-styles-wrapper .is-root-container,
+body.kjs-page-hide-editor .edit-post-visual-editor .block-editor-writing-flow > .is-root-container{
+	display:none!important;
+}
+body.kjs-page-hide-editor .edit-post-visual-editor{
+	flex:0 0 auto;
+	min-height:0;
+}
+body.kjs-page-hide-editor .editor-styles-wrapper{
+	padding-bottom:0!important;
+	min-height:0!important;
+}
+/* Keep the title field readable; collapse empty canvas. */
+body.kjs-page-hide-editor .edit-post-visual-editor__post-title-wrapper{
+	margin-bottom:0;
+}
+body.kjs-page-hide-editor .interface-interface-skeleton__content{
+	background:#f0f0f1;
+}

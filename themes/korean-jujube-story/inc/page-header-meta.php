@@ -134,36 +134,9 @@ function kjs_contact_map_embed_url( string $query = '' ): string {
 }
 
 /**
- * Register metabox.
+ * Page header UI is pinned under the title via page-editor-admin.php
+ * (not a movable metabox).
  */
-function kjs_register_page_header_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_page_header_edit_screen( $post ) ) {
-		return;
-	}
-
-	add_meta_box(
-		'kjs_page_header_fields',
-		__( 'Nội dung page header', 'korean-jujube-story' ),
-		'kjs_render_page_header_metabox',
-		'page',
-		'normal',
-		'high',
-		array(
-			'__block_editor_compatible_meta_box' => true,
-		)
-	);
-}
-add_action( 'add_meta_boxes_page', 'kjs_register_page_header_metabox' );
-
-/**
- * @param string[] $classes Classes.
- * @return string[]
- */
-function kjs_page_header_metabox_classes( array $classes ): array {
-	return array_values( array_diff( $classes, array( 'closed' ) ) );
-}
-add_filter( 'postbox_classes_page_kjs_page_header_fields', 'kjs_page_header_metabox_classes' );
 
 /**
  * @param WP_Post $post Post.

@@ -276,27 +276,8 @@ function kjs_products_docs_js_payload( array $meta ): array {
 }
 
 /**
- * Register metabox.
+ * Products page content metabox is registered centrally in page-editor-admin.php.
  */
-function kjs_register_products_page_metabox(): void {
-	$post = get_post();
-	if ( ! $post instanceof WP_Post || ! kjs_is_products_page_edit_screen( $post ) ) {
-		return;
-	}
-
-	add_meta_box(
-		'kjs_products_page_fields',
-		__( 'Nội dung trang Sản phẩm', 'korean-jujube-story' ),
-		'kjs_render_products_page_metabox',
-		'page',
-		'normal',
-		'high',
-		array(
-			'__block_editor_compatible_meta_box' => true,
-		)
-	);
-}
-add_action( 'add_meta_boxes_page', 'kjs_register_products_page_metabox' );
 
 /**
  * @param string[] $classes Classes.
