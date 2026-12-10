@@ -143,30 +143,119 @@ function kjs_ensure_contact_form(): int {
 }
 
 /**
- * Assign marketing templates to known pages (idempotent).
+ * Marketing pages: slug → title, template, optional meta seeder.
+ *
+ * @return array<string,array{title:string,template:string,seed?:callable(int):void}>
  */
-function kjs_assign_marketing_page_templates(): void {
-	$map = array(
-		've-chung-toi' => 'page-templates/about.php',
-		'san-pham'     => 'page-templates/journey.php',
-		'hanh-trinh'   => 'page-templates/journey.php',
-		'chung-nhan'   => 'page-templates/certifications.php',
-		'lien-he'      => 'page-templates/contact.php',
-		'hop-tac-b2b'  => 'page-templates/b2b.php',
+function kjs_marketing_pages_map(): array {
+	return array(
+		've-chung-toi' => array(
+			'title'    => 'Về chúng tôi',
+			'template' => 'page-templates/about.php',
+		),
+		'san-pham'     => array(
+			'title'    => 'Sản phẩm',
+			'template' => 'page-templates/journey.php',
+		),
+		'hanh-trinh'   => array(
+			'title'    => 'Hành trình',
+			'template' => 'page-templates/journey.php',
+		),
+		'chung-nhan'   => array(
+			'title'    => 'Chứng nhận',
+			'template' => 'page-templates/certifications.php',
+		),
+		'lien-he'      => array(
+			'title'    => 'Liên hệ',
+			'template' => 'page-templates/contact.php',
+		),
+		'hop-tac-b2b'  => array(
+			'title'    => 'Hợp tác B2B',
+			'template' => 'page-templates/b2b.php',
+			'seed'     => 'kjs_seed_b2b_page_meta',
+		),
 	);
-	foreach ( $map as $slug => $template ) {
-		$page = get_page_by_path( $slug );
-		if ( ! $page ) {
+}
+
+/**
+ * Seed B2B metabox defaults when page has no saved meta yet.
+ */
+function kjs_seed_b2b_page_meta( int $post_id ): void {
+	$stored = get_post_meta( $post_id, KJS_B2B_META_KEY, true );
+	if ( is_array( $stored ) && array_filter( $stored ) ) {
+		return;
+	}
+	update_post_meta( $post_id, KJS_B2B_META_KEY, kjs_b2b_meta_defaults() );
+}
+
+/**
+ * Create missing marketing pages and assign templates (idempotent).
+ */
+function kjs_ensure_marketing_pages(): void {
+	foreach ( kjs_marketing_pages_map() as $slug => $config ) {
+		$page = get_page_by_path( $slug, OBJECT, 'page' );
+		if ( ! $page instanceof WP_Post ) {
+			$post_id = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => $config['title'],
+					'post_name'    => $slug,
+					'post_content' => '',
+				),
+				true
+			);
+			if ( is_wp_error( $post_id ) || ! $post_id ) {
+				continue;
+			}
+			$page = get_post( (int) $post_id );
+		}
+		if ( ! $page instanceof WP_Post ) {
 			continue;
 		}
-		update_post_meta( (int) $page->ID, '_wp_page_template', $template );
+		$post_id  = (int) $page->ID;
+		$current  = (string) get_page_template_slug( $post_id );
+		$template = $config['template'];
+		if ( $current !== $template ) {
+			update_post_meta( $post_id, '_wp_page_template', $template );
+		}
+		if ( ! empty( $config['seed'] ) && is_callable( $config['seed'] ) ) {
+			call_user_func( $config['seed'], $post_id );
+		}
 	}
 }
+
+/**
+ * @deprecated 1.10.26 Use kjs_ensure_marketing_pages().
+ */
+function kjs_assign_marketing_page_templates(): void {
+	kjs_ensure_marketing_pages();
+}
+
+/**
+ * Run theme data upgrades when version bumps (deploy-safe without re-activating theme).
+ */
+function kjs_maybe_run_theme_upgrades(): void {
+	if ( wp_installing() ) {
+		return;
+	}
+	$done = (string) get_option( 'kjs_theme_upgrade_version', '' );
+	if ( '' !== $done && version_compare( $done, KJS_THEME_VERSION, '>=' ) ) {
+		return;
+	}
+	kjs_ensure_contact_form();
+	if ( function_exists( 'kjs_ensure_b2b_form' ) ) {
+		kjs_ensure_b2b_form();
+	}
+	kjs_ensure_marketing_pages();
+	update_option( 'kjs_theme_upgrade_version', KJS_THEME_VERSION, false );
+}
+add_action( 'init', 'kjs_maybe_run_theme_upgrades', 20 );
 
 add_action(
 	'after_switch_theme',
 	static function (): void {
-		kjs_ensure_contact_form();
-		kjs_assign_marketing_page_templates();
+		delete_option( 'kjs_theme_upgrade_version' );
+		kjs_maybe_run_theme_upgrades();
 	}
 );
