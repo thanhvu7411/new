@@ -1233,8 +1233,8 @@ body.kjs-modal-open{
 .kjs-article-content strong{color:#1c1917;font-weight:700}
 
 /* Hợp tác B2B page */
-.kjs-b2b-page{max-width:56rem;margin:0 auto}
-.kjs-b2b-section{background:#fff;border:1px solid rgba(200,162,82,.28);border-radius:1.5rem;padding:1.25rem;box-shadow:0 8px 30px rgba(123,30,38,.06)}
+.kjs-b2b-page{max-width:100%;width:100%;margin:0}
+.kjs-b2b-section{margin-bottom:3rem;background:#fff;border:1px solid rgba(200,162,82,.28);border-radius:1.5rem;padding:1.25rem;box-shadow:0 8px 30px rgba(123,30,38,.06)}
 @media(min-width:640px){.kjs-b2b-section{padding:1.75rem 2rem}}
 .kjs-b2b-section__grid{display:grid;gap:1.5rem;align-items:center}
 @media(min-width:768px){.kjs-b2b-section__grid{grid-template-columns:1fr 1.05fr;gap:2rem}}
