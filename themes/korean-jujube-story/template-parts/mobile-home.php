@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $hero_img     = kjs_home_img_url( kjs_home( 'hero_image_id' ), 'large', 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=85' );
-$hero_cap_img = kjs_home_img_url( kjs_home( 'hero_caption_img_id' ), 'thumbnail', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80' );
+$hero_cap_img = kjs_home_img_url( kjs_home( 'hero_caption_img_id' ), 'thumbnail', '' );
 $certs_vid    = kjs_home_img_url( kjs_home( 'certs_video_image_id' ), 'large', 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=700&q=80' );
 $certs_yt     = function_exists( 'kjs_youtube_embed_url' ) ? kjs_youtube_embed_url( (string) kjs_home( 'certs_video_youtube' ) ) : '';
 
@@ -38,24 +38,36 @@ $doc_bg    = array(
                          class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
 
+                    <?php if ( kjs_home( 'hero_badge' ) ) : ?>
                     <div class="absolute top-3 left-3 bg-cream-light/95 backdrop-blur-xs px-3 py-1 rounded-full border border-champagne/40 flex items-center gap-1.5 shadow-sm">
                         <span class="w-1.5 h-1.5 rounded-full bg-forest animate-pulse"></span>
                         <span class="text-[10px] font-bold text-forest tracking-wide uppercase"><?php echo esc_html( (string) kjs_home( 'hero_badge' ) ); ?></span>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if ( kjs_home_hero_caption_visible( 'mobile' ) ) : ?>
                     <div class="absolute bottom-3 left-3 right-3 bg-cream-light/95 backdrop-blur-md p-2.5 rounded-2xl border border-champagne/40 flex items-center gap-2.5 shadow-md">
+                        <?php if ( $hero_cap_img ) : ?>
                         <img src="<?php echo esc_url( $hero_cap_img ); ?>"
                              alt=""
                              class="w-10 h-10 rounded-full object-cover border-2 border-burgundy shrink-0">
+                        <?php endif; ?>
+                        <?php if ( kjs_home( 'hero_seal_title' ) || kjs_home( 'hero_caption_text' ) ) : ?>
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1">
-                                <span class="text-[10px] font-extrabold text-burgundy uppercase tracking-wider"><?php echo esc_html( (string) kjs_home( 'hero_seal_title' ) ); ?></span>
-                            </div>
-                            <p class="text-[11px] text-stone-700 leading-tight line-clamp-2 mt-0.5">
+                            <?php if ( kjs_home( 'hero_seal_title' ) ) : ?>
+                            <p class="text-[10px] font-extrabold text-burgundy uppercase tracking-wider m-0">
+                                <?php echo esc_html( (string) kjs_home( 'hero_seal_title' ) ); ?>
+                            </p>
+                            <?php endif; ?>
+                            <?php if ( kjs_home( 'hero_caption_text' ) ) : ?>
+                            <p class="text-[11px] text-stone-700 leading-tight line-clamp-2<?php echo kjs_home( 'hero_seal_title' ) ? ' mt-0.5' : ' m-0'; ?>">
                                 <?php echo esc_html( (string) kjs_home( 'hero_caption_text' ) ); ?>
                             </p>
+                            <?php endif; ?>
                         </div>
+                        <?php endif; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mt-5 space-y-3 text-left">

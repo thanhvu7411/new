@@ -257,6 +257,35 @@ function kjs_home_img_url( $id, string $size = 'large', string $fallback = '' ):
 }
 
 /**
+ * Hero overlay seal (góc trên ảnh) — ẩn khi không có chữ.
+ */
+function kjs_home_hero_seal_visible(): bool {
+	return '' !== trim( (string) kjs_home( 'hero_seal_title' ) )
+		|| '' !== trim( (string) kjs_home( 'hero_seal_sub' ) );
+}
+
+/**
+ * Hero caption bar (khối dưới ảnh) — ẩn khi không có nhãn / mô tả / ảnh / pill.
+ *
+ * @param string $context `desktop` hoặc `mobile` (mobile không có pill).
+ */
+function kjs_home_hero_caption_visible( string $context = 'desktop' ): bool {
+	if ( absint( kjs_home( 'hero_caption_img_id' ) ) > 0 ) {
+		return true;
+	}
+	$keys = array( 'hero_caption_label', 'hero_caption_text', 'hero_seal_title' );
+	foreach ( $keys as $key ) {
+		if ( '' !== trim( (string) kjs_home( $key ) ) ) {
+			return true;
+		}
+	}
+	if ( 'desktop' === $context && '' !== trim( (string) kjs_home( 'hero_pill' ) ) ) {
+		return true;
+	}
+	return false;
+}
+
+/**
  * Whether current admin screen is the homepage editor.
  *
  * @param WP_Post|null $post Post.
