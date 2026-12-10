@@ -1,0 +1,32 @@
+name: Deploy taohanquoc theme
+
+on:
+  push:
+    branches:
+      - 'cursor/**'
+    paths:
+      - 'themes/korean-jujube-story/**'
+      - 'scripts/deploy-taohanquoc-theme.sh'
+      - '.github/workflows/deploy-taohanquoc-theme.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install sshpass
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sshpass rsync
+
+      - name: Rsync theme to expro VPS
+        env:
+          EXPRO_SSH_PASSWORD: ${{ secrets.EXPRO_SSH_PASSWORD }}
+          EXPRO_SSH_HOST: ${{ vars.EXPRO_SSH_HOST }}
+          EXPRO_SSH_USER: ${{ vars.EXPRO_SSH_USER }}
+        run: bash scripts/deploy-taohanquoc-theme.sh
+
+      - name: Verify live version header
+        run: |
+          ver=$(curl -fsSL "https://taohanquoc.exproweb.com/wp-content/themes/korean-jujube-story/style.css" | grep -m1 '^Version:' | awk '{print $2}')
+          echo "Live theme version: $ver"
