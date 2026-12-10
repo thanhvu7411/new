@@ -12,6 +12,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 const KJS_B2B_META_KEY = '_kjs_b2b';
 
 /**
+ * Built-in B2B section stock photos (theme assets).
+ *
+ * @param int $section 1–3.
+ */
+function kjs_b2b_stock_image_url( int $section ): string {
+	$map = array(
+		1 => 'sec-1-wholesale.jpg',
+		2 => 'sec-2-oem.jpg',
+		3 => 'sec-3-trade.jpg',
+	);
+	$file = $map[ $section ] ?? '';
+	if ( '' === $file || ! defined( 'KJS_THEME_URI' ) ) {
+		return '';
+	}
+	$path = KJS_THEME_DIR . '/assets/images/b2b/' . $file;
+	if ( ! is_readable( $path ) ) {
+		return '';
+	}
+	return KJS_THEME_URI . '/assets/images/b2b/' . $file;
+}
+
+/**
  * @return array<string,mixed>
  */
 function kjs_b2b_meta_defaults(): array {
@@ -81,7 +103,10 @@ function kjs_b2b_section_visible( array $m, int $section ): bool {
 	$text  = trim( (string) ( $m[ "sec_{$section}_text" ] ?? '' ) );
 	$img   = absint( $m[ "sec_{$section}_image_id" ] ?? 0 );
 	$cta   = trim( (string) ( $m[ "sec_{$section}_cta" ] ?? '' ) );
-	return '' !== $title || '' !== $text || $img > 0 || '' !== $cta;
+	if ( '' !== $title || '' !== $text || $img > 0 || '' !== $cta ) {
+		return true;
+	}
+	return (bool) kjs_b2b_stock_image_url( $section );
 }
 
 /**
@@ -213,6 +238,9 @@ function kjs_render_b2b_section( array $m, int $section ): void {
 	$modal   = $title ?: __( 'Liên hệ hợp tác B2B', 'korean-jujube-story' );
 	$flip    = ( 2 === $section );
 	$img_url = $img_id > 0 ? wp_get_attachment_image_url( $img_id, 'large' ) : '';
+	if ( ! $img_url ) {
+		$img_url = kjs_b2b_stock_image_url( $section );
+	}
 	$cta_js  = esc_attr( wp_json_encode( $modal ) );
 	$cta_lbl = $cta ?: __( 'Liên hệ', 'korean-jujube-story' );
 	?>

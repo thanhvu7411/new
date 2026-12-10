@@ -17,7 +17,13 @@ $size_class = isset( $args['size_class'] ) ? (string) $args['size_class'] : '';
 $variant    = isset( $args['variant'] ) ? (string) $args['variant'] : 'auto';
 
 $size_class = trim( preg_replace( '/\b(border(?:-\S*)?|p-\S+|px-\S+|py-\S+|rounded-full|bg-cream|shadow-sm)\b/', '', $size_class ) );
-$wrap_class = 'kjs-brand-logo-wrap' . ( '' !== $size_class ? ' ' . $size_class : '' );
+$wrap_class = 'kjs-brand-logo-wrap';
+if ( 'footer' === $variant ) {
+	$wrap_class .= ' kjs-brand-logo-wrap--footer';
+}
+if ( '' !== $size_class ) {
+	$wrap_class .= ' ' . $size_class;
+}
 
 $pc_logo     = function_exists( 'kjs_get_logo_url' ) ? kjs_get_logo_url( 'medium' ) : '';
 $mob_logo    = function_exists( 'kjs_get_mobile_logo_url' ) ? kjs_get_mobile_logo_url( 'medium' ) : $pc_logo;
