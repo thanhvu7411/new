@@ -12,18 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
                 <!-- Logo & Slogan -->
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-3.5 group">
-                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-12 h-12', 'svg_class' => 'w-10 h-10', 'variant' => 'desktop' ) ); ?>
-                    <div class="flex flex-col">
-                        <span class="font-serif font-extrabold text-lg sm:text-xl tracking-wide text-burgundy leading-none">
-                            <?php echo esc_html( kjs_get_option( 'site_name' ) ); ?>
-                        </span>
-                        <?php if ( kjs_get_option( 'tagline' ) ) : ?>
-                        <span class="hidden md:inline-block text-xs text-stone-600 mt-1.5 pl-3 border-l-2 border-champagne font-medium">
-                            <?php echo esc_html( kjs_get_option( 'tagline' ) ); ?>
-                        </span>
-                        <?php endif; ?>
-                    </div>
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center group shrink-0" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ?: __( 'Trang chủ', 'korean-jujube-story' ) ); ?>">
+                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-12 w-auto max-w-[200px]', 'svg_class' => 'w-10 h-10', 'variant' => 'desktop' ) ); ?>
                 </a>
 
                 <!-- Utility Icons (Search & Cart) + Mobile Menu Button -->
@@ -36,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     </div>
 
                     <!-- B2B Quick Badge -->
-                    <a href="<?php echo esc_url( home_url( '/#b2b-section' ) ); ?>" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy bg-burgundy-soft px-3 py-1.5 rounded-full border border-burgundy/15 hover:bg-burgundy hover:text-white transition-colors">
+                    <a href="<?php echo esc_url( home_url( '/hop-tac-b2b/' ) ); ?>" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy bg-burgundy-soft px-3 py-1.5 rounded-full border border-burgundy/15 hover:bg-burgundy hover:text-white transition-colors">
                         <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
                         <span>Đối tác B2B</span>
                     </a>

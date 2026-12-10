@@ -18,7 +18,7 @@ function kjs_product_meta_fields(): array {
 	return array(
 		'_kjs_origin'  => array(
 			'label'   => __( 'Xuất xứ', 'korean-jujube-story' ),
-			'default' => 'Hàn Quốc',
+			'default' => '',
 			'type'    => 'text',
 		),
 		'_kjs_region'  => array(
@@ -44,11 +44,7 @@ function kjs_product_meta_fields(): array {
  * @param string $key        Meta key.
  */
 function kjs_get_product_meta( int $product_id, string $key ): string {
-	$fields = kjs_product_meta_fields();
-	$raw    = get_post_meta( $product_id, $key, true );
-	if ( ( '' === $raw || null === $raw ) && isset( $fields[ $key ]['default'] ) && '' !== $fields[ $key ]['default'] ) {
-		return (string) $fields[ $key ]['default'];
-	}
+	$raw = get_post_meta( $product_id, $key, true );
 	return is_string( $raw ) ? $raw : '';
 }
 
@@ -335,9 +331,6 @@ function kjs_render_product_metabox_after_title( $post ): void {
 	echo '<div class="inside"><div class="kjs-product-metabox" style="display:grid;gap:12px">';
 	foreach ( $fields as $key => $field ) {
 		$value = get_post_meta( $post->ID, $key, true );
-		if ( ( '' === $value || null === $value ) && '' !== $field['default'] ) {
-			$value = $field['default'];
-		}
 		$value = is_string( $value ) ? $value : '';
 		echo '<p style="margin:0">';
 		echo '<label for="' . esc_attr( $key ) . '" style="display:block;font-weight:600;margin-bottom:4px">' . esc_html( $field['label'] ) . '</label>';
@@ -349,10 +342,9 @@ function kjs_render_product_metabox_after_title( $post ): void {
 			);
 		} else {
 			printf(
-				'<input type="text" class="widefat" id="%1$s" name="%1$s" value="%2$s"%3$s>',
+				'<input type="text" class="widefat" id="%1$s" name="%1$s" value="%2$s">',
 				esc_attr( $key ),
-				esc_attr( $value ),
-				'_kjs_origin' === $key ? ' placeholder="Hàn Quốc"' : ''
+				esc_attr( $value )
 			);
 		}
 		echo '</p>';
@@ -385,30 +377,11 @@ function kjs_save_product_metabox( int $post_id ): void {
 		} else {
 			$value = sanitize_text_field( (string) $raw );
 		}
-		if ( '_kjs_origin' === $key && '' === $value ) {
-			$value = 'Hàn Quốc';
-		}
 		update_post_meta( $post_id, $key, $value );
 	}
 }
 add_action( 'save_post_product', 'kjs_save_product_metabox' );
 
-/**
- * Default origin when creating a product.
- *
- * @param int     $post_id Post ID.
- * @param WP_Post $post    Post.
- * @param bool    $update  Updating.
- */
-function kjs_product_default_origin( int $post_id, $post, bool $update ): void {
-	if ( $update || 'product' !== $post->post_type ) {
-		return;
-	}
-	if ( '' === (string) get_post_meta( $post_id, '_kjs_origin', true ) ) {
-		update_post_meta( $post_id, '_kjs_origin', 'Hàn Quốc' );
-	}
-}
-add_action( 'wp_insert_post', 'kjs_product_default_origin', 20, 3 );
 
 /**
  * Specs block under product title (priority 6; title is 5).

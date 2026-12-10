@@ -20,6 +20,7 @@ function kjs_page_content_metabox_map(): array {
 		'page-templates/about.php'    => 'kjs_about_fields',
 		'page-templates/journey.php'  => 'kjs_products_page_fields',
 		'page-templates/contact.php'  => 'kjs_contact_fields',
+		'page-templates/b2b.php'      => 'kjs_b2b_fields',
 	);
 }
 
@@ -88,6 +89,11 @@ function kjs_register_all_page_content_metaboxes(): void {
 			'id'       => 'kjs_contact_fields',
 			'title'    => __( 'Nội dung trang Liên hệ', 'korean-jujube-story' ),
 			'callback' => 'kjs_render_contact_metabox',
+		),
+		array(
+			'id'       => 'kjs_b2b_fields',
+			'title'    => __( 'Nội dung Hợp tác B2B', 'korean-jujube-story' ),
+			'callback' => 'kjs_render_b2b_metabox',
 		),
 	);
 
@@ -302,3 +308,11 @@ add_filter( 'postbox_classes_page_kjs_homepage_fields', 'kjs_homepage_fields_vis
 add_filter( 'postbox_classes_page_kjs_about_fields', 'kjs_about_fields_visibility_classes' );
 add_filter( 'postbox_classes_page_kjs_products_page_fields', 'kjs_products_fields_visibility_classes' );
 add_filter( 'postbox_classes_page_kjs_contact_fields', 'kjs_contact_fields_visibility_classes' );
+/**
+ * @param string[] $classes Classes.
+ * @return string[]
+ */
+function kjs_b2b_fields_visibility_classes( array $classes ): array {
+	return kjs_page_content_metabox_visibility_classes( $classes, 'kjs_b2b_fields' );
+}
+add_filter( 'postbox_classes_page_kjs_b2b_fields', 'kjs_b2b_fields_visibility_classes' );

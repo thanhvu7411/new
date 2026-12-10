@@ -323,12 +323,32 @@
     syncModalOpenClass();
   };
 
+  function kjsSetB2bCooperationType(title) {
+    var val = title || '';
+    document.querySelectorAll('input[name="loai_hop_tac"]').forEach(function (el) {
+      el.value = val;
+    });
+  }
+
+  window.kjsOpenB2BContact = function (title) {
+    var t = title || '';
+    var mobileShell = document.querySelector('.kjs-mobile');
+    var useSheet = mobileShell && !mobileShell.classList.contains('hidden') && window.matchMedia('(max-width: 1023px)').matches;
+    if (useSheet && typeof openB2BSheet === 'function') {
+      openB2BSheet(t);
+    } else if (typeof openB2BModal === 'function') {
+      openB2BModal(t);
+    }
+  };
+
   window.openB2BModal = function (title) {
     var titleEl = document.getElementById('b2b-modal-title');
     var modal = document.getElementById('b2b-modal');
-    if (titleEl) titleEl.textContent = title;
+    if (titleEl) titleEl.textContent = title || '';
+    kjsSetB2bCooperationType(title);
     if (modal) modal.classList.remove('hidden');
     syncModalOpenClass();
+    if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
 
   window.closeB2BModal = function () {
@@ -525,11 +545,11 @@
   };
 
   window.openB2BSheet = function (title) {
-    if (typeof openB2BModal === 'function') {
-      openB2BModal(title || 'Đăng ký làm đại lý');
-      return;
-    }
+    var titleEl = document.getElementById('b2b-sheet-title');
+    if (titleEl) titleEl.textContent = title || '';
+    kjsSetB2bCooperationType(title);
     openSheet('b2b-sheet');
+    if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
 
   window.submitMobileB2B = function () {};

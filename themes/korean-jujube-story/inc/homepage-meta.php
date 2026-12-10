@@ -126,9 +126,9 @@ function kjs_home_meta_defaults(): array {
 		'b2b_stat_3_text'     => 'Hỗ trợ thiết kế set quà doanh nghiệp riêng',
 		'b2b_box_title'       => 'Kết nối hợp tác kinh doanh',
 		'b2b_box_text'        => 'Chọn nhu cầu hợp tác phù hợp để nhận bảng chiết khấu, hồ sơ năng lực nhập khẩu và mẫu thử sản phẩm từ 2N VINA:',
-		'b2b_btn_1'           => 'Đăng ký làm đại lý',
-		'b2b_btn_2'           => 'Nhận chính sách phân phối',
-		'b2b_btn_3'           => 'Liên hệ hợp tác nhập khẩu',
+		'b2b_btn_1'           => 'Đăng ký làm đại lý, sỉ',
+		'b2b_btn_2'           => 'OEM / Set quà doanh nghiệp',
+		'b2b_btn_3'           => 'Liên hệ hợp tác xuất nhập khẩu',
 	);
 }
 

@@ -79,9 +79,17 @@ function kjs_ensure_b2b_form(): int {
 	$config = Lamda_Extra_Forms::get_default_form_config();
 	$config['fields'] = array(
 		array(
+			'id'          => 'f_type',
+			'type'        => 'hidden',
+			'label'       => 'Loại hợp tác',
+			'name'        => 'loai_hop_tac',
+			'required'    => false,
+			'default'     => '',
+		),
+		array(
 			'id'          => 'f_name',
 			'type'        => 'text',
-			'label'       => 'Họ và tên người liên hệ',
+			'label'       => 'Họ và tên',
 			'name'        => 'hoten',
 			'required'    => true,
 			'placeholder' => 'Nguyễn Văn A',
@@ -89,34 +97,26 @@ function kjs_ensure_b2b_form(): int {
 		array(
 			'id'          => 'f_phone',
 			'type'        => 'tel',
-			'label'       => 'Số điện thoại / Zalo',
+			'label'       => 'Số điện thoại',
 			'name'        => 'phone',
 			'required'    => true,
 			'placeholder' => '09xx xxx xxx',
 		),
 		array(
-			'id'          => 'f_email',
-			'type'        => 'email',
-			'label'       => 'Email nhận bảng giá',
-			'name'        => 'email',
-			'required'    => false,
-			'placeholder' => 'partner@company.vn',
-		),
-		array(
 			'id'          => 'f_company',
 			'type'        => 'text',
-			'label'       => 'Tên Doanh nghiệp / Cửa hàng / Khu vực',
+			'label'       => 'Tên doanh nghiệp',
 			'name'        => 'company',
 			'required'    => false,
-			'placeholder' => 'VD: Cửa hàng Nông sản sạch - TP.HCM',
+			'placeholder' => 'Công ty / cửa hàng của bạn',
 		),
 		array(
 			'id'          => 'f_msg',
 			'type'        => 'textarea',
-			'label'       => 'Nhu cầu hợp tác & sản lượng dự kiến',
+			'label'       => 'Nội dung yêu cầu',
 			'name'        => 'message',
 			'required'    => false,
-			'placeholder' => 'Tôi muốn nhận chính sách chiết khấu đại lý và hồ sơ nhập khẩu...',
+			'placeholder' => 'Mô tả nhu cầu hợp tác, sản lượng hoặc thời gian cần hàng…',
 		),
 		array(
 			'id'    => 'f_submit',
@@ -127,7 +127,7 @@ function kjs_ensure_b2b_form(): int {
 	);
 	$config['messages']['success'] = 'Đã gửi thông tin hợp tác B2B! Bộ phận kinh doanh 2N VINA sẽ phản hồi sớm.';
 	$config['mail']['subject']     = 'Yêu cầu B2B mới từ {hoten}';
-	$config['mail']['body']        = "Họ tên: {hoten}\nĐiện thoại: {phone}\nEmail: {email}\nDoanh nghiệp: {company}\n\n{message}";
+	$config['mail']['body']        = "Loại hợp tác: {loai_hop_tac}\nHọ tên: {hoten}\nĐiện thoại: {phone}\nDoanh nghiệp: {company}\n\n{message}";
 
 	Lamda_Extra_Forms::save_form_config( (int) $form_id, $config );
 	update_option( KJS_B2B_FORM_OPTION, (int) $form_id, false );

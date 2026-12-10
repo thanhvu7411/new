@@ -152,6 +152,7 @@ function kjs_assign_marketing_page_templates(): void {
 		'hanh-trinh'   => 'page-templates/journey.php',
 		'chung-nhan'   => 'page-templates/certifications.php',
 		'lien-he'      => 'page-templates/contact.php',
+		'hop-tac-b2b'  => 'page-templates/b2b.php',
 	);
 	foreach ( $map as $slug => $template ) {
 		$page = get_page_by_path( $slug );

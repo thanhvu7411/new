@@ -9,14 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </button>
 
             <!-- Center: Brand Logo -->
-            <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center gap-2 max-w-[58%]">
-                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'w-8 h-8', 'svg_class' => 'w-6 h-6', 'variant' => 'mobile' ) ); ?>
-                <div class="text-left leading-none min-w-0">
-                    <span class="font-serif font-extrabold text-[12px] tracking-tight text-burgundy block truncate"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></span>
-                    <?php if ( kjs_get_option( 'tagline' ) ) : ?>
-                    <span class="text-[9px] font-medium text-champagne-dark block mt-0.5 truncate"><?php echo esc_html( kjs_get_option( 'tagline' ) ); ?></span>
-                    <?php endif; ?>
-                </div>
+            <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center justify-center max-w-[50%] min-w-0" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ?: __( 'Trang chủ', 'korean-jujube-story' ) ); ?>">
+                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-9 w-auto max-w-[160px]', 'svg_class' => 'w-6 h-6', 'variant' => 'mobile' ) ); ?>
             </a>
 
             <!-- Right: Search & Cart with Badge -->

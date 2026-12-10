@@ -17,31 +17,36 @@ const KJS_OPTIONS_SLUG = 'kjs-tuy-chinh';
  */
 function kjs_default_options(): array {
 	return array(
-		'site_name'       => 'KOREAN JUJUBE STORY',
+		'site_name'       => '',
 		'logo_id'         => '',
 		'logo_mobile_id'  => '',
-		'intro'           => 'Từ vùng trồng Hàn Quốc đến sản phẩm hoàn chỉnh tại Việt Nam. Cam kết nhập khẩu chính ngạch và minh bạch chất lượng trên từng lô hàng.',
-		'company_name'    => 'CÔNG TY TNHH TM DV 2N VINA',
-		'tax_id'          => '0317274151',
-		'address'         => '212 Trương Công Định, P. Tân Bình, TP.HCM',
-		'email'           => 'koreadriedjujubes@gmail.com',
-		'hotline'         => '0938 850 258',
-		'website'         => 'https://taodohanquoc.vn',
-		'tagline'         => 'Từ vùng trồng Hàn Quốc đến sản phẩm hoàn chỉnh tại Việt Nam',
-		'moit_registered' => '1',
+		'logo_footer_id'  => '',
+		'intro'           => '',
+		'company_name'    => '',
+		'tax_id'          => '',
+		'address'         => '',
+		'email'           => '',
+		'hotline'         => '',
+		'website'         => '',
+		'tagline'         => '',
+		'moit_registered' => '0',
 		'moit_logo_id'    => '',
-		'float_1_label'   => 'Sản phẩm',
-		'float_1_icon'    => 'route',
+		'float_1_label'   => '',
+		'float_1_icon'    => '',
 		'float_1_url'     => '',
-		'float_2_label'   => 'Cửa hàng',
-		'float_2_icon'    => 'bag-shopping',
+		'float_2_label'   => '',
+		'float_2_icon'    => '',
 		'float_2_url'     => '',
-		'float_3_label'   => 'Chứng nhận',
-		'float_3_icon'    => 'shield-halved',
+		'float_3_label'   => '',
+		'float_3_icon'    => '',
 		'float_3_url'     => '',
-		'float_4_label'   => 'Hợp tác B2B',
-		'float_4_icon'    => 'handshake',
+		'float_4_label'   => '',
+		'float_4_icon'    => '',
 		'float_4_url'     => '',
+		'social_youtube'  => '',
+		'social_facebook' => '',
+		'social_instagram'=> '',
+		'social_zalo'     => '',
 	);
 }
 
@@ -162,8 +167,148 @@ function kjs_get_mobile_logo_url( string $size = 'full' ): string {
 	return kjs_get_logo_url( $size );
 }
 
+/**
+ * Footer logo — falls back to logo PC when not set.
+ */
+function kjs_get_footer_logo_url( string $size = 'medium' ): string {
+	$id = absint( kjs_get_option( 'logo_footer_id' ) );
+	if ( $id > 0 ) {
+		$url = wp_get_attachment_image_url( $id, $size );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+	return kjs_get_logo_url( $size );
+}
+
+/**
+ * Non-empty trimmed option value.
+ */
+function kjs_option_filled( string $key ): bool {
+	return '' !== trim( kjs_get_option( $key ) );
+}
+
+/**
+ * Copyright line for footer (year + optional site / company names).
+ */
+function kjs_footer_copyright_line(): string {
+	$site    = trim( kjs_get_option( 'site_name' ) );
+	$company = trim( kjs_get_option( 'company_name' ) );
+	$line    = '© ' . gmdate( 'Y' );
+	if ( $site ) {
+		$line .= ' ' . $site;
+	}
+	if ( $company ) {
+		$line .= ' — ' . $company;
+	}
+	return $line . '. ' . __( 'All rights reserved.', 'korean-jujube-story' );
+}
+
 function kjs_hotline_tel(): string {
 	return preg_replace( '/\D+/', '', kjs_get_option( 'hotline' ) ) ?: '';
+}
+
+/**
+ * Footer social + hotline chips (cột đầu footer).
+ *
+ * @return array<int,array{label:string,url:string,kind:string,icon:string}>
+ */
+function kjs_footer_social_items(): array {
+	$items   = array();
+	$hotline = trim( kjs_get_option( 'hotline' ) );
+	$tel     = kjs_hotline_tel();
+	if ( $hotline && $tel ) {
+		$items[] = array(
+			'label' => __( 'Hotline', 'korean-jujube-story' ),
+			'url'   => 'tel:' . $tel,
+			'kind'  => 'lucide',
+			'icon'  => 'phone-call',
+		);
+	}
+
+	$socials = array(
+		'social_youtube'   => array(
+			'label' => 'YouTube',
+			'fa'    => 'youtube',
+		),
+		'social_facebook'  => array(
+			'label' => 'Facebook',
+			'fa'    => 'facebook-f',
+		),
+		'social_instagram' => array(
+			'label' => 'Instagram',
+			'fa'    => 'instagram',
+		),
+		'social_zalo'      => array(
+			'label' => 'Zalo',
+			'fa'    => '',
+		),
+	);
+
+	foreach ( $socials as $key => $meta ) {
+		$url = trim( kjs_get_option( $key ) );
+		if ( '' === $url ) {
+			continue;
+		}
+		if ( 'social_zalo' === $key && ! preg_match( '#^https?://#i', $url ) ) {
+			$digits = preg_replace( '/\D+/', '', $url );
+			$url    = $digits ? 'https://zalo.me/' . $digits : '';
+		}
+		if ( '' === $url ) {
+			continue;
+		}
+		$items[] = array(
+			'label' => $meta['label'],
+			'url'   => $url,
+			'kind'  => $meta['fa'] ? 'fa' : 'zalo',
+			'icon'  => $meta['fa'],
+		);
+	}
+
+	return $items;
+}
+
+/**
+ * Whether footer brand column has social links to show.
+ */
+function kjs_footer_has_social(): bool {
+	return count( kjs_footer_social_items() ) > 0;
+}
+
+/**
+ * Social row at bottom of footer column 1.
+ */
+function kjs_render_footer_social(): void {
+	$items = kjs_footer_social_items();
+	if ( ! $items ) {
+		return;
+	}
+	?>
+	<nav class="kjs-footer-social" aria-label="<?php echo esc_attr__( 'Kênh liên hệ & mạng xã hội', 'korean-jujube-story' ); ?>">
+		<ul class="kjs-footer-social__list">
+			<?php foreach ( $items as $item ) : ?>
+			<li>
+				<a
+					class="kjs-footer-social__link"
+					href="<?php echo esc_url( $item['url'] ); ?>"
+					<?php echo 0 === strpos( $item['url'], 'tel:' ) ? '' : 'target="_blank" rel="noopener noreferrer"'; ?>
+				>
+					<span class="kjs-footer-social__icon" aria-hidden="true">
+						<?php if ( 'lucide' === $item['kind'] ) : ?>
+							<i data-lucide="<?php echo esc_attr( $item['icon'] ); ?>" class="w-4 h-4"></i>
+						<?php elseif ( 'fa' === $item['kind'] ) : ?>
+							<i class="fa-brands fa-<?php echo esc_attr( $item['icon'] ); ?>" aria-hidden="true"></i>
+						<?php else : ?>
+							<span class="kjs-footer-social__zalo">Z</span>
+						<?php endif; ?>
+					</span>
+					<span class="kjs-footer-social__label"><?php echo esc_html( $item['label'] ); ?></span>
+				</a>
+			</li>
+			<?php endforeach; ?>
+		</ul>
+	</nav>
+	<?php
 }
 
 /**
@@ -220,8 +365,7 @@ function kjs_site_initials( int $max = 3 ): string {
  * @return array<int,array{label:string,icon:string,url:string}>
  */
 function kjs_get_float_items(): array {
-	$defaults = kjs_default_float_urls();
-	$items    = array();
+	$items = array();
 	for ( $i = 1; $i <= 4; $i++ ) {
 		$label = trim( kjs_get_option( "float_{$i}_label" ) );
 		$icon  = trim( kjs_get_option( "float_{$i}_icon" ) );
@@ -231,7 +375,7 @@ function kjs_get_float_items(): array {
 		}
 		$icon = kjs_normalize_fa_icon( $icon, 'circle' );
 		if ( '' === $url ) {
-			$url = $defaults[ $i ] ?? home_url( '/' );
+			continue;
 		}
 		$items[] = array(
 			'label' => $label,
@@ -303,8 +447,9 @@ function kjs_sanitize_options( $input ): array {
 	$out      = array();
 
 	$out['site_name']      = isset( $input['site_name'] ) ? sanitize_text_field( (string) $input['site_name'] ) : $defaults['site_name'];
-	$out['logo_id']        = isset( $input['logo_id'] ) ? (string) absint( $input['logo_id'] ) : '';
-	$out['logo_mobile_id'] = isset( $input['logo_mobile_id'] ) ? (string) absint( $input['logo_mobile_id'] ) : '';
+	$out['logo_id']         = isset( $input['logo_id'] ) ? (string) absint( $input['logo_id'] ) : '';
+	$out['logo_mobile_id']  = isset( $input['logo_mobile_id'] ) ? (string) absint( $input['logo_mobile_id'] ) : '';
+	$out['logo_footer_id']  = isset( $input['logo_footer_id'] ) ? (string) absint( $input['logo_footer_id'] ) : '';
 	$out['intro']          = isset( $input['intro'] ) ? sanitize_textarea_field( (string) $input['intro'] ) : $defaults['intro'];
 	$out['company_name']   = isset( $input['company_name'] ) ? sanitize_text_field( (string) $input['company_name'] ) : $defaults['company_name'];
 	$out['tax_id']         = isset( $input['tax_id'] ) ? sanitize_text_field( (string) $input['tax_id'] ) : $defaults['tax_id'];
@@ -315,16 +460,19 @@ function kjs_sanitize_options( $input ): array {
 	$out['tagline']        = isset( $input['tagline'] ) ? sanitize_text_field( (string) $input['tagline'] ) : $defaults['tagline'];
 	$out['moit_registered'] = ( isset( $input['moit_registered'] ) && '1' === (string) $input['moit_registered'] ) ? '1' : '0';
 	$out['moit_logo_id']    = isset( $input['moit_logo_id'] ) ? (string) absint( $input['moit_logo_id'] ) : '';
+	$out['social_youtube']  = isset( $input['social_youtube'] ) ? esc_url_raw( (string) $input['social_youtube'] ) : '';
+	$out['social_facebook'] = isset( $input['social_facebook'] ) ? esc_url_raw( (string) $input['social_facebook'] ) : '';
+	$out['social_instagram']= isset( $input['social_instagram'] ) ? esc_url_raw( (string) $input['social_instagram'] ) : '';
+	$zalo_raw               = isset( $input['social_zalo'] ) ? trim( (string) $input['social_zalo'] ) : '';
+	$out['social_zalo']     = ( '' !== $zalo_raw && ! preg_match( '#^https?://#i', $zalo_raw ) )
+		? sanitize_text_field( $zalo_raw )
+		: esc_url_raw( $zalo_raw );
 
 	for ( $i = 1; $i <= 4; $i++ ) {
-		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : $defaults[ "float_{$i}_label" ];
-		$raw_icon                  = isset( $input[ "float_{$i}_icon" ] ) ? (string) $input[ "float_{$i}_icon" ] : $defaults[ "float_{$i}_icon" ];
-		$out[ "float_{$i}_icon" ]  = kjs_normalize_fa_icon( $raw_icon, $defaults[ "float_{$i}_icon" ] );
+		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : '';
+		$raw_icon                  = isset( $input[ "float_{$i}_icon" ] ) ? (string) $input[ "float_{$i}_icon" ] : '';
+		$out[ "float_{$i}_icon" ]  = '' !== trim( $raw_icon ) ? kjs_normalize_fa_icon( $raw_icon, 'circle' ) : '';
 		$out[ "float_{$i}_url" ]   = isset( $input[ "float_{$i}_url" ] ) ? esc_url_raw( (string) $input[ "float_{$i}_url" ] ) : '';
-	}
-
-	if ( '' === $out['site_name'] ) {
-		$out['site_name'] = $defaults['site_name'];
 	}
 
 	return $out;
@@ -551,12 +699,13 @@ function kjs_render_options_page(): void {
 								'logo_mobile_id',
 								__( 'Logo mobile', 'korean-jujube-story' ),
 								__( 'Hiển thị trên header mobile. Không chọn → mặc định theo logo PC.', 'korean-jujube-story' ),
-								__( 'Chưa chọn — đang dùng logo PC / biểu tượng mặc định', 'korean-jujube-story' )
+								__( 'Chưa chọn — đang dùng logo header PC', 'korean-jujube-story' )
 							);
 							?>
 							<?php // Keep PC fields in POST when saving from mobile tab. ?>
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[site_name]" value="<?php echo esc_attr( $opts['site_name'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_id]" value="<?php echo esc_attr( $opts['logo_id'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_footer_id]" value="<?php echo esc_attr( $opts['logo_footer_id'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[tagline]" value="<?php echo esc_attr( $opts['tagline'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[intro]" value="<?php echo esc_attr( $opts['intro'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[company_name]" value="<?php echo esc_attr( $opts['company_name'] ); ?>">
@@ -567,6 +716,10 @@ function kjs_render_options_page(): void {
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[website]" value="<?php echo esc_attr( $opts['website'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[moit_registered]" value="<?php echo esc_attr( $opts['moit_registered'] ); ?>">
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[moit_logo_id]" value="<?php echo esc_attr( $opts['moit_logo_id'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_youtube]" value="<?php echo esc_attr( $opts['social_youtube'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_facebook]" value="<?php echo esc_attr( $opts['social_facebook'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_instagram]" value="<?php echo esc_attr( $opts['social_instagram'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_zalo]" value="<?php echo esc_attr( $opts['social_zalo'] ); ?>">
 						</div>
 					</section>
 
@@ -588,7 +741,6 @@ function kjs_render_options_page(): void {
 							</div>
 
 							<?php
-							$float_defaults = kjs_default_float_urls();
 							for ( $i = 1; $i <= 4; $i++ ) :
 								$n = $i + 1;
 								?>
@@ -602,7 +754,7 @@ function kjs_render_options_page(): void {
 										<?php kjs_admin_fa_icon_field( $i, (string) $opts[ "float_{$i}_icon" ] ); ?>
 										<label class="kjs-field">
 											<span class="kjs-label"><?php echo esc_html__( 'Liên kết', 'korean-jujube-story' ); ?></span>
-											<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_url]" value="<?php echo esc_attr( $opts[ "float_{$i}_url" ] ); ?>" placeholder="<?php echo esc_attr( $float_defaults[ $i ] ?? '' ); ?>">
+											<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_url]" value="<?php echo esc_attr( $opts[ "float_{$i}_url" ] ); ?>" placeholder="https://">
 										</label>
 									</div>
 								</div>
@@ -615,7 +767,7 @@ function kjs_render_options_page(): void {
 							<div class="kjs-card-icon"><svg aria-hidden="true"><use href="#i-info"/></svg></div>
 							<div>
 								<h2><?php echo esc_html__( 'Thông tin chung', 'korean-jujube-story' ); ?></h2>
-								<p><?php echo esc_html__( 'Các trường này hiển thị trên header và footer.', 'korean-jujube-story' ); ?></p>
+								<p><?php echo esc_html__( 'Header chỉ hiển thị logo ảnh; footer dùng bố cục 4 cột.', 'korean-jujube-story' ); ?></p>
 							</div>
 						</header>
 						<div class="kjs-card-body">
@@ -633,16 +785,22 @@ function kjs_render_options_page(): void {
 							<?php
 							kjs_admin_logo_field(
 								'logo_id',
-								__( 'Logo', 'korean-jujube-story' ),
-								__( 'Logo PC / mặc định. Không viền, không padding.', 'korean-jujube-story' ),
-								__( 'Chưa chọn logo — header dùng biểu tượng mặc định', 'korean-jujube-story' )
+								__( 'Logo header (PC)', 'korean-jujube-story' ),
+								__( 'Hiển thị trên header desktop — chỉ ảnh, không kèm tên website.', 'korean-jujube-story' ),
+								__( 'Chưa chọn logo header PC', 'korean-jujube-story' )
+							);
+							kjs_admin_logo_field(
+								'logo_footer_id',
+								__( 'Logo footer', 'korean-jujube-story' ),
+								__( 'Cột đầu footer. Để trống sẽ dùng logo header PC.', 'korean-jujube-story' ),
+								__( 'Chưa chọn — dùng logo header PC khi có', 'korean-jujube-story' )
 							);
 							?>
 
 							<label class="kjs-field">
 								<span class="kjs-label"><?php echo esc_html__( 'Giới thiệu ngắn', 'korean-jujube-story' ); ?></span>
 								<textarea class="large-text" rows="3" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[intro]"><?php echo esc_textarea( $opts['intro'] ); ?></textarea>
-								<span class="kjs-help"><?php echo esc_html__( 'Đoạn mô tả dưới thương hiệu ở footer.', 'korean-jujube-story' ); ?></span>
+								<span class="kjs-help"><?php echo esc_html__( 'Đoạn mô tả cột đầu footer (ẩn nếu để trống).', 'korean-jujube-story' ); ?></span>
 							</label>
 
 							<label class="kjs-field">
@@ -677,6 +835,29 @@ function kjs_render_options_page(): void {
 								</label>
 							</div>
 
+							<div class="kjs-field">
+								<span class="kjs-label"><?php echo esc_html__( 'Mạng xã hội (cột đầu footer)', 'korean-jujube-story' ); ?></span>
+								<p class="description" style="margin:.35rem 0 .75rem"><?php echo esc_html__( 'Hotline lấy từ ô Hotline phía trên. Các ô dưới để trống thì ẩn trên web.', 'korean-jujube-story' ); ?></p>
+								<div class="kjs-grid-2">
+									<label class="kjs-field">
+										<span class="kjs-label">YouTube</span>
+										<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_youtube]" value="<?php echo esc_attr( $opts['social_youtube'] ); ?>" placeholder="https://youtube.com/…">
+									</label>
+									<label class="kjs-field">
+										<span class="kjs-label">Facebook</span>
+										<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_facebook]" value="<?php echo esc_attr( $opts['social_facebook'] ); ?>" placeholder="https://facebook.com/…">
+									</label>
+									<label class="kjs-field">
+										<span class="kjs-label">Instagram</span>
+										<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_instagram]" value="<?php echo esc_attr( $opts['social_instagram'] ); ?>" placeholder="https://instagram.com/…">
+									</label>
+									<label class="kjs-field">
+										<span class="kjs-label">Zalo</span>
+										<input type="url" class="regular-text" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[social_zalo]" value="<?php echo esc_attr( $opts['social_zalo'] ); ?>" placeholder="https://zalo.me/… hoặc SĐT">
+									</label>
+								</div>
+							</div>
+
 							<label class="kjs-field kjs-field--check">
 								<span class="kjs-label"><?php echo esc_html__( 'Đã đăng ký với bộ công thương?', 'korean-jujube-story' ); ?></span>
 								<span class="kjs-check">
@@ -698,6 +879,7 @@ function kjs_render_options_page(): void {
 
 							<?php // Preserve mobile fields when saving general tab. ?>
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_mobile_id]" value="<?php echo esc_attr( $opts['logo_mobile_id'] ); ?>">
+							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_footer_id]" value="<?php echo esc_attr( $opts['logo_footer_id'] ); ?>">
 							<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_label]" value="<?php echo esc_attr( $opts[ "float_{$i}_label" ] ); ?>">
 								<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_icon]" value="<?php echo esc_attr( $opts[ "float_{$i}_icon" ] ); ?>">
@@ -806,15 +988,18 @@ function kjs_render_primary_nav( string $context = 'desktop' ): void {
 	$GLOBALS['kjs_nav_close_js'] = '';
 }
 
-function kjs_render_footer_nav(): void {
+function kjs_render_footer_nav( string $menu_class = '' ): void {
 	if ( ! has_nav_menu( 'footer' ) ) {
 		return;
+	}
+	if ( '' === $menu_class ) {
+		$menu_class = 'kjs-footer-nav flex flex-wrap justify-center gap-x-5 gap-y-2';
 	}
 	wp_nav_menu(
 		array(
 			'theme_location' => 'footer',
 			'container'      => false,
-			'menu_class'     => 'kjs-footer-nav flex flex-wrap justify-center sm:justify-start gap-x-5 gap-y-2',
+			'menu_class'     => $menu_class,
 			'fallback_cb'    => false,
 			'depth'          => 1,
 		)

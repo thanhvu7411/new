@@ -6,12 +6,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <div class="relative w-72 h-full bg-cream-light shadow-2xl border-r border-champagne/40 flex flex-col justify-between p-5">
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-champagne/30 gap-2">
-                        <div class="min-w-0">
-                            <div class="font-serif font-extrabold text-sm text-burgundy truncate"><?php echo esc_html( kjs_get_option( 'site_name' ) ); ?></div>
-                            <?php if ( kjs_get_option( 'tagline' ) ) : ?>
-                            <div class="text-[10px] text-forest font-semibold line-clamp-2"><?php echo esc_html( kjs_get_option( 'tagline' ) ); ?></div>
-                            <?php endif; ?>
-                        </div>
+                        <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="min-w-0 flex items-center" onclick="toggleDrawer(false)">
+                            <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-9 w-auto max-w-[140px]', 'variant' => 'mobile' ) ); ?>
+                        </a>
                         <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg bg-cream text-stone-600 shrink-0">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
@@ -63,15 +60,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto"></div>
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-burgundy">Hợp tác B2B · 2N VINA</span>
-                        <h3 id="b2b-sheet-title" class="font-serif font-bold text-lg text-burgundy mt-0.5">Đăng ký làm đại lý</h3>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-burgundy"><?php echo esc_html__( 'Liên hệ hợp tác', 'korean-jujube-story' ); ?></span>
+                        <h3 id="b2b-sheet-title" class="font-serif font-bold text-lg text-burgundy mt-0.5"><?php echo esc_html__( 'Đăng ký làm đại lý, sỉ', 'korean-jujube-story' ); ?></h3>
                     </div>
                     <button onclick="closeSheet('b2b-sheet')" class="p-1.5 rounded-full bg-cream text-stone-600">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <p class="text-xs text-stone-600 mb-3">Nhấn tiếp tục để mở form hợp tác B2B (lamda-extra).</p>
-                <button type="button" onclick="closeSheet('b2b-sheet'); if(typeof openB2BModal==='function'){openB2BModal(document.getElementById('b2b-sheet-title')?.textContent||'Đăng ký làm đại lý');}" class="w-full py-3 rounded-full bg-burgundy text-white text-sm font-semibold">Mở form đăng ký</button>
+                <div class="pt-2 kjs-lamda-form" id="b2b-sheet-form">
+                    <?php echo kjs_render_b2b_form(); ?>
+                </div>
             </div>
         </div>
 

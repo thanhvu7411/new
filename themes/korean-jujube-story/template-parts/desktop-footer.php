@@ -1,6 +1,6 @@
 <?php
 /**
- * Desktop footer — dữ liệu từ Giao diện KJS.
+ * Desktop footer — 4 cột; menu footer ở cột cuối; copyright căn giữa.
  *
  * @package Korean_Jujube_Story
  */
@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$site_name    = kjs_get_option( 'site_name' );
 $intro        = kjs_get_option( 'intro' );
 $company_name = kjs_get_option( 'company_name' );
 $tax_id       = kjs_get_option( 'tax_id' );
@@ -17,39 +16,36 @@ $email        = kjs_get_option( 'email' );
 $hotline      = kjs_get_option( 'hotline' );
 $hotline_tel  = kjs_hotline_tel();
 $website      = kjs_get_option( 'website' );
-$initials     = kjs_site_initials();
+$footer_logo  = kjs_get_footer_logo_url( 'medium' );
+
+$show_brand_col   = $footer_logo || $intro || kjs_footer_has_social();
+$show_legal_col   = $company_name || $tax_id || $address;
+$show_contact_col = $website || $email || $hotline || kjs_show_moit_badge();
+$show_menu_col    = has_nav_menu( 'footer' );
+$has_grid         = $show_brand_col || $show_legal_col || $show_contact_col || $show_menu_col;
 ?>
     <footer id="footer" class="bg-burgundy-dark text-cream-light border-t-4 border-champagne mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-
-                <div class="lg:col-span-4 space-y-4">
-                    <div class="flex items-center gap-3">
-                        <?php $logo = kjs_get_logo_url( 'thumbnail' ); ?>
-                        <div class="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden<?php echo $logo ? '' : ' rounded-full bg-cream-light'; ?>">
-                            <?php if ( $logo ) : ?>
-                                <img src="<?php echo esc_url( $logo ); ?>" alt="" class="kjs-brand-logo-img">
-                            <?php else : ?>
-                                <span class="font-serif font-extrabold text-burgundy text-base"><?php echo esc_html( $initials ?: 'KJS' ); ?></span>
-                            <?php endif; ?>
-                        </div>
-                        <div>
-                            <div class="font-serif font-extrabold text-lg tracking-wide text-white leading-tight">
-                                <?php echo esc_html( $site_name ); ?>
-                            </div>
-                            <div class="text-[11px] text-champagne-light tracking-wider uppercase">
-                                Authentic Korean Orchard
-                            </div>
-                        </div>
-                    </div>
+            <?php if ( $has_grid ) : ?>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                <?php if ( $show_brand_col ) : ?>
+                <div class="space-y-4">
+                    <?php if ( $footer_logo ) : ?>
+                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex items-center">
+                        <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-14 w-auto max-w-[220px]', 'variant' => 'footer' ) ); ?>
+                    </a>
+                    <?php endif; ?>
                     <?php if ( $intro ) : ?>
                     <p class="text-sm text-cream/85 leading-relaxed">
                         <?php echo esc_html( $intro ); ?>
                     </p>
                     <?php endif; ?>
+                    <?php kjs_render_footer_social(); ?>
                 </div>
+                <?php endif; ?>
 
-                <div class="lg:col-span-4 space-y-3">
+                <?php if ( $show_legal_col ) : ?>
+                <div class="space-y-3">
                     <h4 class="font-serif font-bold text-base text-champagne-light uppercase tracking-wider">
                         <?php echo esc_html__( 'Nhập khẩu và phân phối', 'korean-jujube-story' ); ?>
                     </h4>
@@ -62,7 +58,7 @@ $initials     = kjs_site_initials();
                         <?php if ( $tax_id ) : ?>
                         <li class="flex items-start gap-2.5">
                             <i data-lucide="building" class="w-4 h-4 text-champagne-light shrink-0 mt-0.5"></i>
-                            <span>MST: <strong class="text-white"><?php echo esc_html( $tax_id ); ?></strong></span>
+                            <span><?php echo esc_html__( 'MST:', 'korean-jujube-story' ); ?> <strong class="text-white"><?php echo esc_html( $tax_id ); ?></strong></span>
                         </li>
                         <?php endif; ?>
                         <?php if ( $address ) : ?>
@@ -73,8 +69,10 @@ $initials     = kjs_site_initials();
                         <?php endif; ?>
                     </ul>
                 </div>
+                <?php endif; ?>
 
-                <div class="lg:col-span-4 space-y-3">
+                <?php if ( $show_contact_col ) : ?>
+                <div class="space-y-3">
                     <h4 class="font-serif font-bold text-base text-champagne-light uppercase tracking-wider">
                         <?php echo esc_html__( 'Thông tin liên hệ', 'korean-jujube-story' ); ?>
                     </h4>
@@ -82,13 +80,13 @@ $initials     = kjs_site_initials();
                         <?php if ( $website ) : ?>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="globe" class="w-4 h-4 text-champagne-light shrink-0"></i>
-                            <a href="<?php echo esc_url( $website ); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-champagne-light transition-colors"><?php echo esc_html( $website ); ?></a>
+                            <a href="<?php echo esc_url( $website ); ?>" target="_blank" rel="noopener noreferrer" class="hover:text-champagne-light transition-colors break-all"><?php echo esc_html( $website ); ?></a>
                         </li>
                         <?php endif; ?>
                         <?php if ( $email ) : ?>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="mail" class="w-4 h-4 text-champagne-light shrink-0"></i>
-                            <a href="mailto:<?php echo esc_attr( $email ); ?>" class="hover:text-champagne-light transition-colors"><?php echo esc_html( $email ); ?></a>
+                            <a href="mailto:<?php echo esc_attr( $email ); ?>" class="hover:text-champagne-light transition-colors break-all"><?php echo esc_html( $email ); ?></a>
                         </li>
                         <?php endif; ?>
                         <?php if ( $hotline ) : ?>
@@ -114,26 +112,21 @@ $initials     = kjs_site_initials();
                     </div>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
+                <?php if ( $show_menu_col ) : ?>
+                <div class="space-y-3">
+                    <h4 class="font-serif font-bold text-base text-champagne-light uppercase tracking-wider">
+                        <?php echo esc_html__( 'Liên kết', 'korean-jujube-story' ); ?>
+                    </h4>
+                    <?php kjs_render_footer_nav( 'kjs-footer-nav kjs-footer-nav--column space-y-2 text-sm text-cream/85' ); ?>
+                </div>
+                <?php endif; ?>
             </div>
+            <?php endif; ?>
 
-            <div class="mt-10 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/75">
-                <div class="flex flex-wrap justify-center sm:justify-start gap-x-5 gap-y-2 items-center">
-                    <?php if ( has_nav_menu( 'footer' ) ) : ?>
-                        <?php kjs_render_footer_nav(); ?>
-                    <?php else : ?>
-                        <button type="button" onclick="openPolicyModal('Chính sách mua hàng')" class="hover:text-champagne-light transition-colors">Chính sách mua hàng</button>
-                        <span>|</span>
-                        <button type="button" onclick="openPolicyModal('Chính sách đổi trả')" class="hover:text-champagne-light transition-colors">Chính sách đổi trả</button>
-                        <span>|</span>
-                        <button type="button" onclick="openPolicyModal('Chính sách bảo mật')" class="hover:text-champagne-light transition-colors">Chính sách bảo mật</button>
-                        <span>|</span>
-                        <button type="button" onclick="openPolicyModal('Điều khoản sử dụng')" class="hover:text-champagne-light transition-colors">Điều khoản sử dụng</button>
-                    <?php endif; ?>
-                </div>
-                <div>
-                    © <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( $site_name ); ?><?php echo $company_name ? ' — ' . esc_html( $company_name ) : ''; ?>. All rights reserved.
-                </div>
+            <div class="mt-10 pt-6 border-t border-white/15 text-center text-xs text-cream/75">
+                <?php echo esc_html( kjs_footer_copyright_line() ); ?>
             </div>
         </div>
     </footer>
