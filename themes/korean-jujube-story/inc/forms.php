@@ -26,6 +26,25 @@ function kjs_get_b2b_form_id(): int {
 /**
  * Render B2B partnership form via lamda-extra shortcode.
  */
+/**
+ * Render a lamda_form shortcode by post ID (0 = default B2B form).
+ */
+function kjs_render_lamda_form_by_id( int $form_id ): string {
+	if ( $form_id < 1 ) {
+		return kjs_render_b2b_form();
+	}
+	if ( ! get_post( $form_id ) || 'lamda_form' !== get_post_type( $form_id ) ) {
+		return kjs_render_b2b_form();
+	}
+	if ( ! shortcode_exists( 'lamda_form' ) ) {
+		if ( current_user_can( 'edit_theme_options' ) ) {
+			return '<p class="text-sm text-burgundy">' . esc_html__( 'Plugin lamda-extra chưa bật — shortcode [lamda_form] không khả dụng.', 'korean-jujube-story' ) . '</p>';
+		}
+		return '';
+	}
+	return do_shortcode( '[lamda_form id="' . $form_id . '"]' );
+}
+
 function kjs_render_b2b_form(): string {
 	$form_id = kjs_get_b2b_form_id();
 

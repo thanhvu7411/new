@@ -330,18 +330,62 @@
     });
   }
 
-  window.kjsOpenB2BContact = function (title) {
+  function kjsB2bFormMountEl() {
+    return document.querySelector('#b2b-modal .kjs-lamda-form');
+  }
+
+  function kjsB2bSheetFormMountEl() {
+    return document.getElementById('b2b-sheet-form');
+  }
+
+  function kjsCacheB2bDefaultFormHtml() {
+    if (window.kjsB2bDefaultFormHtml) {
+      return;
+    }
+    var mount = kjsB2bFormMountEl();
+    if (mount) {
+      window.kjsB2bDefaultFormHtml = mount.innerHTML;
+    }
+  }
+
+  function kjsSwapB2bForm(formId) {
+    kjsCacheB2bDefaultFormHtml();
+    var id = parseInt(formId, 10) || 0;
+    var html = '';
+    var tplRoot = document.getElementById('kjs-b2b-form-templates');
+    if (tplRoot && id > 0) {
+      var tpl = tplRoot.querySelector('[data-b2b-form-id="' + id + '"]');
+      if (tpl) {
+        html = tpl.innerHTML;
+      }
+    }
+    if (!html) {
+      html = window.kjsB2bDefaultFormHtml || '';
+    }
+    var mounts = [kjsB2bFormMountEl(), kjsB2bSheetFormMountEl()];
+    mounts.forEach(function (el) {
+      if (el) {
+        el.innerHTML = html;
+      }
+    });
+  }
+
+  window.kjsOpenB2BContact = function (title, formId) {
     var t = title || '';
+    kjsSwapB2bForm(formId);
     var mobileShell = document.querySelector('.kjs-mobile');
     var useSheet = mobileShell && !mobileShell.classList.contains('hidden') && window.matchMedia('(max-width: 1023px)').matches;
     if (useSheet && typeof openB2BSheet === 'function') {
-      openB2BSheet(t);
+      openB2BSheet(t, formId);
     } else if (typeof openB2BModal === 'function') {
-      openB2BModal(t);
+      openB2BModal(t, formId);
     }
   };
 
-  window.openB2BModal = function (title) {
+  window.openB2BModal = function (title, formId) {
+    if (formId) {
+      kjsSwapB2bForm(formId);
+    }
     var titleEl = document.getElementById('b2b-modal-title');
     var modal = document.getElementById('b2b-modal');
     if (titleEl) titleEl.textContent = title || '';
@@ -544,13 +588,18 @@
     if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
 
-  window.openB2BSheet = function (title) {
+  window.openB2BSheet = function (title, formId) {
+    if (formId) {
+      kjsSwapB2bForm(formId);
+    }
     var titleEl = document.getElementById('b2b-sheet-title');
     if (titleEl) titleEl.textContent = title || '';
     kjsSetB2bCooperationType(title);
     openSheet('b2b-sheet');
     if (window.lucide && lucide.createIcons) lucide.createIcons();
   };
+
+  document.addEventListener('DOMContentLoaded', kjsCacheB2bDefaultFormHtml);
 
   window.submitMobileB2B = function () {};
 

@@ -155,6 +155,7 @@ function kjs_b2b_meta_defaults(): array {
 		$out[ "sec_{$i}_title" ]    = $row['title'];
 		$out[ "sec_{$i}_text" ]     = $row['text'];
 		$out[ "sec_{$i}_image_id" ] = 0;
+		$out[ "sec_{$i}_form_id" ]  = 0;
 		$out[ "sec_{$i}_cta" ]      = $row['cta'];
 	}
 	return $out;
@@ -178,6 +179,7 @@ function kjs_get_b2b_meta( ?int $post_id = null ): array {
 	$out = array_merge( kjs_b2b_meta_defaults(), $stored );
 	for ( $i = 1; $i <= 3; $i++ ) {
 		$out[ "sec_{$i}_image_id" ] = absint( $out[ "sec_{$i}_image_id" ] ?? 0 );
+		$out[ "sec_{$i}_form_id" ]  = absint( $out[ "sec_{$i}_form_id" ] ?? 0 );
 		$out[ "sec_{$i}_title" ]    = (string) ( $out[ "sec_{$i}_title" ] ?? '' );
 		$out[ "sec_{$i}_text" ]     = (string) ( $out[ "sec_{$i}_text" ] ?? '' );
 		$out[ "sec_{$i}_cta" ]      = (string) ( $out[ "sec_{$i}_cta" ] ?? '' );
@@ -198,6 +200,48 @@ function kjs_b2b_section_visible( array $m, int $section ): bool {
 	$img   = absint( $m[ "sec_{$section}_image_id" ] ?? 0 );
 	$cta   = trim( (string) ( $m[ "sec_{$section}_cta" ] ?? '' ) );
 	return '' !== $title || '' !== $text || $img > 0 || '' !== $cta;
+}
+
+/**
+ * Lamda form ID for a B2B section (0 metabox = form B2B mặc định theme).
+ *
+ * @param array<string,mixed> $m       Meta.
+ * @param int                 $section 1–3.
+ */
+function kjs_b2b_section_form_id( array $m, int $section ): int {
+	$id = absint( $m[ "sec_{$section}_form_id" ] ?? 0 );
+	if ( $id > 0 && get_post( $id ) && 'lamda_form' === get_post_type( $id ) ) {
+		return $id;
+	}
+	return kjs_get_b2b_form_id();
+}
+
+/**
+ * Hidden markup: one lamda_form per ID used on this page.
+ *
+ * @param array<string,mixed> $m Page meta.
+ */
+function kjs_render_b2b_form_templates( array $m ): void {
+	$form_ids = array();
+	for ( $i = 1; $i <= 3; $i++ ) {
+		if ( ! kjs_b2b_section_visible( $m, $i ) ) {
+			continue;
+		}
+		$form_ids[ kjs_b2b_section_form_id( $m, $i ) ] = true;
+	}
+	$form_ids = array_filter( array_map( 'absint', array_keys( $form_ids ) ) );
+	if ( ! $form_ids ) {
+		return;
+	}
+	?>
+	<div id="kjs-b2b-form-templates" class="hidden" aria-hidden="true">
+		<?php foreach ( $form_ids as $form_id ) : ?>
+		<div data-b2b-form-id="<?php echo (int) $form_id; ?>">
+			<?php echo kjs_render_lamda_form_by_id( (int) $form_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</div>
+		<?php endforeach; ?>
+	</div>
+	<?php
 }
 
 /**
@@ -225,6 +269,29 @@ function kjs_b2b_field_textarea( string $key, string $value, string $label, int 
 	<p class="kjs-home-field">
 		<label for="kjs_b2b_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label>
 		<textarea class="widefat" rows="<?php echo (int) $rows; ?>" id="kjs_b2b_<?php echo esc_attr( $key ); ?>" name="kjs_b2b[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $value ); ?></textarea>
+	</p>
+	<?php
+}
+
+/**
+ * @param string $key   image_id key.
+ * @param int    $id    Attachment ID.
+ * @param string $label Label.
+ */
+function kjs_b2b_field_form_select( string $key, int $selected_id, string $label ): void {
+	$forms           = function_exists( 'kjs_contact_available_forms' ) ? kjs_contact_available_forms() : array();
+	$default_form_id = kjs_get_b2b_form_id();
+	?>
+	<p class="kjs-home-field">
+		<label for="kjs_b2b_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label>
+		<select class="widefat" id="kjs_b2b_<?php echo esc_attr( $key ); ?>" name="kjs_b2b[<?php echo esc_attr( $key ); ?>]">
+			<option value="0"><?php echo esc_html__( '— Form B2B mặc định —', 'korean-jujube-story' ); ?><?php echo $default_form_id ? ' (#' . (int) $default_form_id . ')' : ''; ?></option>
+			<?php foreach ( $forms as $form ) : ?>
+			<option value="<?php echo (int) $form->ID; ?>" <?php selected( $selected_id, (int) $form->ID ); ?>>
+				<?php echo esc_html( get_the_title( $form ) . ' (#' . (int) $form->ID . ')' ); ?>
+			</option>
+			<?php endforeach; ?>
+		</select>
 	</p>
 	<?php
 }
@@ -276,6 +343,7 @@ function kjs_render_b2b_metabox( $post ): void {
 			kjs_b2b_field_text( "sec_{$i}_title", (string) $m[ "sec_{$i}_title" ], __( 'Tiêu đề section', 'korean-jujube-story' ) );
 			kjs_b2b_field_textarea( "sec_{$i}_text", (string) $m[ "sec_{$i}_text" ], __( 'Giới thiệu ngắn', 'korean-jujube-story' ), 3 );
 			kjs_b2b_field_image( "sec_{$i}_image_id", (int) $m[ "sec_{$i}_image_id" ], __( 'Hình minh họa', 'korean-jujube-story' ) );
+			kjs_b2b_field_form_select( "sec_{$i}_form_id", (int) $m[ "sec_{$i}_form_id" ], __( 'Form popup (lamda-extra)', 'korean-jujube-story' ) );
 			kjs_b2b_field_text( "sec_{$i}_cta", (string) $m[ "sec_{$i}_cta" ], __( 'Nhãn nút CTA', 'korean-jujube-story' ) );
 			?>
 		</section>
@@ -306,6 +374,7 @@ function kjs_save_b2b_meta( int $post_id ): void {
 		$out[ "sec_{$i}_title" ]    = isset( $raw[ "sec_{$i}_title" ] ) ? sanitize_text_field( (string) $raw[ "sec_{$i}_title" ] ) : '';
 		$out[ "sec_{$i}_text" ]     = isset( $raw[ "sec_{$i}_text" ] ) ? sanitize_textarea_field( (string) $raw[ "sec_{$i}_text" ] ) : '';
 		$out[ "sec_{$i}_image_id" ] = isset( $raw[ "sec_{$i}_image_id" ] ) ? absint( $raw[ "sec_{$i}_image_id" ] ) : 0;
+		$out[ "sec_{$i}_form_id" ]  = isset( $raw[ "sec_{$i}_form_id" ] ) ? absint( $raw[ "sec_{$i}_form_id" ] ) : 0;
 		$out[ "sec_{$i}_cta" ]      = isset( $raw[ "sec_{$i}_cta" ] ) ? sanitize_text_field( (string) $raw[ "sec_{$i}_cta" ] ) : '';
 	}
 	update_post_meta( $post_id, KJS_B2B_META_KEY, $out );
@@ -329,6 +398,7 @@ function kjs_render_b2b_section( array $m, int $section ): void {
 	$modal   = $title ?: __( 'Liên hệ hợp tác B2B', 'korean-jujube-story' );
 	$flip    = ( 2 === $section );
 	$img_url = $img_id > 0 ? wp_get_attachment_image_url( $img_id, 'large' ) : '';
+	$form_id = kjs_b2b_section_form_id( $m, $section );
 	$cta_js  = esc_attr( wp_json_encode( $modal ) );
 	$cta_lbl = $cta ?: __( 'Liên hệ', 'korean-jujube-story' );
 	?>
@@ -350,7 +420,8 @@ function kjs_render_b2b_section( array $m, int $section ): void {
 					type="button"
 					class="kjs-b2b-section__cta kjs-b2b-open"
 					data-b2b-title="<?php echo esc_attr( $modal ); ?>"
-					onclick="if(window.kjsOpenB2BContact){kjsOpenB2BContact(<?php echo $cta_js; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>);}"
+					data-b2b-form-id="<?php echo (int) $form_id; ?>"
+					onclick="if(window.kjsOpenB2BContact){kjsOpenB2BContact(<?php echo $cta_js; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>, <?php echo (int) $form_id; ?>);}"
 				>
 					<span><?php echo esc_html( $cta_lbl ); ?></span>
 					<i data-lucide="arrow-right" class="w-4 h-4"></i>

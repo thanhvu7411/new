@@ -38,4 +38,6 @@ kjs_render_page_shell(
 	}
 );
 
+kjs_render_b2b_form_templates( $m );
+
 get_footer();
