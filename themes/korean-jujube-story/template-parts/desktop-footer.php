@@ -32,7 +32,7 @@ $has_grid         = $show_brand_col || $show_legal_col || $show_contact_col || $
                 <div class="space-y-4">
                     <?php if ( $footer_logo ) : ?>
                     <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex items-center">
-                        <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-14 w-auto max-w-[220px]', 'variant' => 'footer' ) ); ?>
+                        <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'footer' ) ); ?>
                     </a>
                     <?php endif; ?>
                     <?php if ( $intro ) : ?>

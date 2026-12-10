@@ -13,10 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$size_class = isset( $args['size_class'] ) ? (string) $args['size_class'] : 'w-12 h-12';
+$size_class = isset( $args['size_class'] ) ? (string) $args['size_class'] : '';
 $variant    = isset( $args['variant'] ) ? (string) $args['variant'] : 'auto';
 
 $size_class = trim( preg_replace( '/\b(border(?:-\S*)?|p-\S+|px-\S+|py-\S+|rounded-full|bg-cream|shadow-sm)\b/', '', $size_class ) );
+$wrap_class = 'kjs-brand-logo-wrap' . ( '' !== $size_class ? ' ' . $size_class : '' );
 
 $pc_logo     = function_exists( 'kjs_get_logo_url' ) ? kjs_get_logo_url( 'medium' ) : '';
 $mob_logo    = function_exists( 'kjs_get_mobile_logo_url' ) ? kjs_get_mobile_logo_url( 'medium' ) : $pc_logo;
@@ -45,7 +46,7 @@ if ( ! $use_pc && ! $use_mob ) {
 	return;
 }
 ?>
-<div class="<?php echo esc_attr( $size_class ); ?> flex items-center justify-center overflow-hidden relative shrink-0">
+<div class="<?php echo esc_attr( $wrap_class ); ?>">
 	<?php if ( $use_pc && $use_mob ) : ?>
 		<img src="<?php echo esc_url( $use_pc ); ?>" alt="<?php echo esc_attr( $alt ); ?>" class="kjs-brand-logo-img kjs-logo--desktop">
 		<img src="<?php echo esc_url( $use_mob ); ?>" alt="<?php echo esc_attr( $alt ); ?>" class="kjs-brand-logo-img kjs-logo--mobile">

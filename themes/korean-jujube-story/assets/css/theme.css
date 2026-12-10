@@ -30,6 +30,8 @@ html,body{overflow-x:hidden}
 .kjs-footer-social__icon{display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem}
 .kjs-footer-social__zalo{display:inline-flex;align-items:center;justify-content:center;width:1rem;height:1rem;border-radius:50%;background:#0068ff;color:#fff;font-size:.62rem;font-weight:800;line-height:1}
 .kjs-footer-social__label{white-space:nowrap}
+.kjs-brand-logo-wrap{height:6rem;width:auto;max-width:min(100%,20rem);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.kjs-brand-logo-wrap .kjs-brand-logo-img,.kjs-brand-logo-wrap .kjs-footer-logo-img{height:6rem;width:auto;max-width:100%;object-fit:contain;padding:0;border:0;display:block}
 .kjs-brand-logo-img{width:100%;height:100%;object-fit:contain;padding:0;border:0;display:block}
 .kjs-footer-logo-img{height:100%;width:auto;max-width:100%}
 .kjs-logo--desktop{display:block}

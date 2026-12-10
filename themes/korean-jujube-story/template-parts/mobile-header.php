@@ -2,7 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 ?>
         <div id="mobile-toast" class="absolute top-20 left-4 right-4 z-50 pointer-events-none flex justify-center"></div>
-        <header class="sticky top-0 z-30 bg-cream-light/95 backdrop-blur-md border-b border-champagne/30 px-3.5 h-14 flex items-center justify-between shrink-0">
+        <header class="sticky top-0 z-30 bg-cream-light/95 backdrop-blur-md border-b border-champagne/30 px-3.5 min-h-[6rem] py-2 flex items-center justify-between shrink-0">
             <!-- Left: Hamburger Menu Button -->
             <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-xl flex items-center justify-center text-burgundy hover:bg-burgundy-soft active:scale-95 transition-all" aria-label="Mở menu">
                 <i data-lucide="menu" class="w-5 h-5"></i>
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
             <!-- Center: Brand Logo -->
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center justify-center max-w-[50%] min-w-0" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ?: __( 'Trang chủ', 'korean-jujube-story' ) ); ?>">
-                <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-9 w-auto max-w-[160px]', 'svg_class' => 'w-6 h-6', 'variant' => 'mobile' ) ); ?>
+                <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'mobile' ) ); ?>
             </a>
 
             <!-- Right: Search & Cart with Badge -->

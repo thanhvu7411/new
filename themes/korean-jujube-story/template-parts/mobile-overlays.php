@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-champagne/30 gap-2">
                         <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="min-w-0 flex items-center" onclick="toggleDrawer(false)">
-                            <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-9 w-auto max-w-[140px]', 'variant' => 'mobile' ) ); ?>
+                            <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'mobile' ) ); ?>
                         </a>
                         <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg bg-cream text-stone-600 shrink-0">
                             <i data-lucide="x" class="w-4 h-4"></i>

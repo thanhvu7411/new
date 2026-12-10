@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
     <header class="sticky top-0 z-40 bg-cream-light/95 backdrop-blur-md border-b border-champagne/25 shadow-sm">
         <!-- Top Brand Bar -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between min-h-[6rem] py-2">
                 <!-- Logo & Slogan -->
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center group shrink-0" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ?: __( 'Trang chủ', 'korean-jujube-story' ) ); ?>">
-                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'size_class' => 'h-12 w-auto max-w-[200px]', 'svg_class' => 'w-10 h-10', 'variant' => 'desktop' ) ); ?>
+                    <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'desktop' ) ); ?>
                 </a>
 
                 <!-- Utility Icons (Search & Cart) + Mobile Menu Button -->
