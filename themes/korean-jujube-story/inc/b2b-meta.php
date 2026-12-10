@@ -9,28 +9,122 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const KJS_B2B_META_KEY = '_kjs_b2b';
+const KJS_B2B_META_KEY           = '_kjs_b2b';
+const KJS_B2B_STOCK_MEDIA_VER    = '2';
+const KJS_B2B_STOCK_MEDIA_OPTION = 'kjs_b2b_stock_media_ids';
 
 /**
- * Built-in B2B section stock photos (theme assets).
+ * One-time stock files (bundled only until imported to Media).
  *
- * @param int $section 1–3.
+ * @return array<int,array{file:string,title:string}>
  */
-function kjs_b2b_stock_image_url( int $section ): string {
-	$map = array(
-		1 => 'sec-1-wholesale.jpg',
-		2 => 'sec-2-oem.jpg',
-		3 => 'sec-3-trade.jpg',
+function kjs_b2b_stock_file_map(): array {
+	return array(
+		1 => array(
+			'file'  => 'sec-1-wholesale.jpg',
+			'title' => 'B2B — Đại lý, sỉ',
+		),
+		2 => array(
+			'file'  => 'sec-2-oem.jpg',
+			'title' => 'B2B — OEM / Set quà',
+		),
+		3 => array(
+			'file'  => 'sec-3-trade.jpg',
+			'title' => 'B2B — Xuất nhập khẩu',
+		),
 	);
-	$file = $map[ $section ] ?? '';
-	if ( '' === $file || ! defined( 'KJS_THEME_URI' ) ) {
-		return '';
+}
+
+/**
+ * Copy a local image into wp-content/uploads and register attachment.
+ *
+ * @param string $source_path Absolute path to image file.
+ * @param string $title       Attachment title.
+ */
+function kjs_media_import_from_path( string $source_path, string $title ): int {
+	if ( ! is_readable( $source_path ) ) {
+		return 0;
 	}
-	$path = KJS_THEME_DIR . '/assets/images/b2b/' . $file;
-	if ( ! is_readable( $path ) ) {
-		return '';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$contents = file_get_contents( $source_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( false === $contents ) {
+		return 0;
 	}
-	return KJS_THEME_URI . '/assets/images/b2b/' . $file;
+
+	$filename = basename( $source_path );
+	$upload   = wp_upload_bits( $filename, null, $contents );
+	if ( ! empty( $upload['error'] ) || empty( $upload['file'] ) ) {
+		return 0;
+	}
+
+	$filetype   = wp_check_filetype( $upload['file'], null );
+	$attachment = array(
+		'post_mime_type' => $filetype['type'] ?: 'image/jpeg',
+		'post_title'     => sanitize_text_field( $title ),
+		'post_content'   => '',
+		'post_status'    => 'inherit',
+	);
+	$attach_id = wp_insert_attachment( $attachment, $upload['file'] );
+	if ( is_wp_error( $attach_id ) || ! $attach_id ) {
+		return 0;
+	}
+	$metadata = wp_generate_attachment_metadata( (int) $attach_id, $upload['file'] );
+	wp_update_attachment_metadata( (int) $attach_id, $metadata );
+
+	return (int) $attach_id;
+}
+
+/**
+ * Import B2B demo images into Media Library and bind to hop-tac-b2b metabox.
+ */
+function kjs_import_b2b_stock_images_to_uploads(): void {
+	if ( (string) get_option( 'kjs_b2b_stock_media_ver', '' ) === KJS_B2B_STOCK_MEDIA_VER ) {
+		return;
+	}
+
+	$ids = get_option( KJS_B2B_STOCK_MEDIA_OPTION, array() );
+	if ( ! is_array( $ids ) ) {
+		$ids = array();
+	}
+
+	foreach ( kjs_b2b_stock_file_map() as $section => $info ) {
+		$existing = isset( $ids[ $section ] ) ? absint( $ids[ $section ] ) : 0;
+		if ( $existing > 0 && wp_attachment_is_image( $existing ) ) {
+			continue;
+		}
+		if ( ! defined( 'KJS_THEME_DIR' ) ) {
+			continue;
+		}
+		$path = KJS_THEME_DIR . '/assets/images/b2b/' . $info['file'];
+		$new  = kjs_media_import_from_path( $path, $info['title'] );
+		if ( $new > 0 ) {
+			$ids[ $section ] = $new;
+		}
+	}
+
+	if ( $ids ) {
+		update_option( KJS_B2B_STOCK_MEDIA_OPTION, $ids, false );
+	}
+
+	$page = get_page_by_path( 'hop-tac-b2b', OBJECT, 'page' );
+	if ( $page instanceof WP_Post ) {
+		$stored = get_post_meta( (int) $page->ID, KJS_B2B_META_KEY, true );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+		$meta = array_merge( kjs_b2b_meta_defaults(), $stored );
+		for ( $i = 1; $i <= 3; $i++ ) {
+			if ( empty( $meta[ "sec_{$i}_image_id" ] ) && ! empty( $ids[ $i ] ) ) {
+				$meta[ "sec_{$i}_image_id" ] = absint( $ids[ $i ] );
+			}
+		}
+		update_post_meta( (int) $page->ID, KJS_B2B_META_KEY, $meta );
+	}
+
+	update_option( 'kjs_b2b_stock_media_ver', KJS_B2B_STOCK_MEDIA_VER, false );
 }
 
 /**
@@ -103,10 +197,7 @@ function kjs_b2b_section_visible( array $m, int $section ): bool {
 	$text  = trim( (string) ( $m[ "sec_{$section}_text" ] ?? '' ) );
 	$img   = absint( $m[ "sec_{$section}_image_id" ] ?? 0 );
 	$cta   = trim( (string) ( $m[ "sec_{$section}_cta" ] ?? '' ) );
-	if ( '' !== $title || '' !== $text || $img > 0 || '' !== $cta ) {
-		return true;
-	}
-	return (bool) kjs_b2b_stock_image_url( $section );
+	return '' !== $title || '' !== $text || $img > 0 || '' !== $cta;
 }
 
 /**
@@ -238,9 +329,6 @@ function kjs_render_b2b_section( array $m, int $section ): void {
 	$modal   = $title ?: __( 'Liên hệ hợp tác B2B', 'korean-jujube-story' );
 	$flip    = ( 2 === $section );
 	$img_url = $img_id > 0 ? wp_get_attachment_image_url( $img_id, 'large' ) : '';
-	if ( ! $img_url ) {
-		$img_url = kjs_b2b_stock_image_url( $section );
-	}
 	$cta_js  = esc_attr( wp_json_encode( $modal ) );
 	$cta_lbl = $cta ?: __( 'Liên hệ', 'korean-jujube-story' );
 	?>

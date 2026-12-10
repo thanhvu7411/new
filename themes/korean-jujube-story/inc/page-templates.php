@@ -248,6 +248,9 @@ function kjs_maybe_run_theme_upgrades(): void {
 		kjs_ensure_b2b_form();
 	}
 	kjs_ensure_marketing_pages();
+	if ( function_exists( 'kjs_import_b2b_stock_images_to_uploads' ) ) {
+		kjs_import_b2b_stock_images_to_uploads();
+	}
 	update_option( 'kjs_theme_upgrade_version', KJS_THEME_VERSION, false );
 }
 add_action( 'init', 'kjs_maybe_run_theme_upgrades', 20 );
