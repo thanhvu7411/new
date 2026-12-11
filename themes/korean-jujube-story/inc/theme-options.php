@@ -459,23 +459,28 @@ function kjs_register_options_settings(): void {
  */
 function kjs_sanitize_options( $input ): array {
 	$defaults = kjs_default_options();
+	$stored   = get_option( KJS_OPTIONS_KEY, array() );
+	if ( ! is_array( $stored ) ) {
+		$stored = array();
+	}
+	$stored   = array_merge( $defaults, $stored );
 	$input    = is_array( $input ) ? $input : array();
-	$out      = array();
+	$out      = $stored;
 
-	$out['site_name']      = isset( $input['site_name'] ) ? sanitize_text_field( (string) $input['site_name'] ) : $defaults['site_name'];
-	$out['logo_id']         = isset( $input['logo_id'] ) ? (string) absint( $input['logo_id'] ) : '';
-	$out['logo_mobile_id']  = isset( $input['logo_mobile_id'] ) ? (string) absint( $input['logo_mobile_id'] ) : '';
-	$out['logo_footer_id']  = isset( $input['logo_footer_id'] ) ? (string) absint( $input['logo_footer_id'] ) : '';
-	$out['intro']          = isset( $input['intro'] ) ? sanitize_textarea_field( (string) $input['intro'] ) : $defaults['intro'];
-	$out['company_name']   = isset( $input['company_name'] ) ? sanitize_text_field( (string) $input['company_name'] ) : $defaults['company_name'];
-	$out['tax_id']         = isset( $input['tax_id'] ) ? sanitize_text_field( (string) $input['tax_id'] ) : $defaults['tax_id'];
-	$out['address']        = isset( $input['address'] ) ? sanitize_text_field( (string) $input['address'] ) : $defaults['address'];
-	$out['email']          = isset( $input['email'] ) ? sanitize_email( (string) $input['email'] ) : $defaults['email'];
-	$out['hotline']        = isset( $input['hotline'] ) ? sanitize_text_field( (string) $input['hotline'] ) : $defaults['hotline'];
-	$out['website']        = isset( $input['website'] ) ? esc_url_raw( (string) $input['website'] ) : $defaults['website'];
-	$out['tagline']        = isset( $input['tagline'] ) ? sanitize_text_field( (string) $input['tagline'] ) : $defaults['tagline'];
+	$out['site_name']      = isset( $input['site_name'] ) ? sanitize_text_field( (string) $input['site_name'] ) : $stored['site_name'];
+	$out['logo_id']         = isset( $input['logo_id'] ) ? (string) absint( $input['logo_id'] ) : $stored['logo_id'];
+	$out['logo_mobile_id']  = isset( $input['logo_mobile_id'] ) ? (string) absint( $input['logo_mobile_id'] ) : $stored['logo_mobile_id'];
+	$out['logo_footer_id']  = isset( $input['logo_footer_id'] ) ? (string) absint( $input['logo_footer_id'] ) : $stored['logo_footer_id'];
+	$out['intro']          = isset( $input['intro'] ) ? sanitize_textarea_field( (string) $input['intro'] ) : $stored['intro'];
+	$out['company_name']   = isset( $input['company_name'] ) ? sanitize_text_field( (string) $input['company_name'] ) : $stored['company_name'];
+	$out['tax_id']         = isset( $input['tax_id'] ) ? sanitize_text_field( (string) $input['tax_id'] ) : $stored['tax_id'];
+	$out['address']        = isset( $input['address'] ) ? sanitize_text_field( (string) $input['address'] ) : $stored['address'];
+	$out['email']          = isset( $input['email'] ) ? sanitize_email( (string) $input['email'] ) : $stored['email'];
+	$out['hotline']        = isset( $input['hotline'] ) ? sanitize_text_field( (string) $input['hotline'] ) : $stored['hotline'];
+	$out['website']        = isset( $input['website'] ) ? esc_url_raw( (string) $input['website'] ) : $stored['website'];
+	$out['tagline']        = isset( $input['tagline'] ) ? sanitize_text_field( (string) $input['tagline'] ) : $stored['tagline'];
 	$out['moit_registered'] = ( isset( $input['moit_registered'] ) && '1' === (string) $input['moit_registered'] ) ? '1' : '0';
-	$out['moit_logo_id']    = isset( $input['moit_logo_id'] ) ? (string) absint( $input['moit_logo_id'] ) : '';
+	$out['moit_logo_id']    = isset( $input['moit_logo_id'] ) ? (string) absint( $input['moit_logo_id'] ) : $stored['moit_logo_id'];
 	$out['social_youtube']  = isset( $input['social_youtube'] ) ? esc_url_raw( (string) $input['social_youtube'] ) : '';
 	$out['social_facebook'] = isset( $input['social_facebook'] ) ? esc_url_raw( (string) $input['social_facebook'] ) : '';
 	$out['social_instagram']= isset( $input['social_instagram'] ) ? esc_url_raw( (string) $input['social_instagram'] ) : '';
@@ -486,10 +491,10 @@ function kjs_sanitize_options( $input ): array {
 		: esc_url_raw( $zalo_raw );
 
 	for ( $i = 1; $i <= 4; $i++ ) {
-		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : '';
-		$raw_icon                  = isset( $input[ "float_{$i}_icon" ] ) ? (string) $input[ "float_{$i}_icon" ] : '';
+		$out[ "float_{$i}_label" ] = isset( $input[ "float_{$i}_label" ] ) ? sanitize_text_field( (string) $input[ "float_{$i}_label" ] ) : $stored[ "float_{$i}_label" ];
+		$raw_icon                  = isset( $input[ "float_{$i}_icon" ] ) ? (string) $input[ "float_{$i}_icon" ] : (string) ( $stored[ "float_{$i}_icon" ] ?? '' );
 		$out[ "float_{$i}_icon" ]  = '' !== trim( $raw_icon ) ? kjs_normalize_fa_icon( $raw_icon, 'circle' ) : '';
-		$out[ "float_{$i}_url" ]   = isset( $input[ "float_{$i}_url" ] ) ? esc_url_raw( (string) $input[ "float_{$i}_url" ] ) : '';
+		$out[ "float_{$i}_url" ]   = isset( $input[ "float_{$i}_url" ] ) ? esc_url_raw( (string) $input[ "float_{$i}_url" ] ) : $stored[ "float_{$i}_url" ];
 	}
 
 	return $out;
@@ -899,9 +904,8 @@ function kjs_render_options_page(): void {
 							);
 							?>
 
-							<?php // Preserve mobile fields when saving general tab. ?>
+							<?php // Preserve mobile-tab fields when saving general tab (no duplicate logo_* — pickers above own the POST keys). ?>
 							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_mobile_id]" value="<?php echo esc_attr( $opts['logo_mobile_id'] ); ?>">
-							<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[logo_footer_id]" value="<?php echo esc_attr( $opts['logo_footer_id'] ); ?>">
 							<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 								<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_label]" value="<?php echo esc_attr( $opts[ "float_{$i}_label" ] ); ?>">
 								<input type="hidden" name="<?php echo esc_attr( KJS_OPTIONS_KEY ); ?>[float_<?php echo (int) $i; ?>_icon]" value="<?php echo esc_attr( $opts[ "float_{$i}_icon" ] ); ?>">
