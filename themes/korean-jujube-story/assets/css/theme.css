@@ -31,8 +31,10 @@ html,body{overflow-x:hidden}
 .kjs-footer-social__icon .fa-brands{font-size:1.05em}
 .kjs-footer-social__zalo-svg{width:1.15rem;height:auto;display:block}
 .kjs-brand-logo-wrap{height:6rem;width:auto;max-width:min(100%,20rem);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-.kjs-brand-logo-wrap--footer{background:#f9f5ef;border:3px solid #dfa348;border-radius:15px;padding:0;box-sizing:border-box}
+.kjs-brand-logo-wrap--footer{height:7rem;width:7rem;max-width:7rem;background:#f9f5ef;border:3px solid #dfa348;border-radius:15px;padding:10px;box-sizing:border-box;margin-inline:auto}
+.kjs-footer-logo-link{display:flex;justify-content:center;width:100%}
 .kjs-brand-logo-wrap .kjs-brand-logo-img,.kjs-brand-logo-wrap .kjs-footer-logo-img{height:6rem;width:auto;max-width:100%;object-fit:contain;padding:0;border:0;display:block}
+.kjs-brand-logo-wrap--footer .kjs-brand-logo-img,.kjs-brand-logo-wrap--footer .kjs-footer-logo-img{height:100%;width:100%;max-width:100%;object-fit:contain}
 .kjs-brand-logo-img{width:100%;height:100%;object-fit:contain;padding:0;border:0;display:block}
 .kjs-footer-logo-img{height:100%;width:auto;max-width:100%}
 .kjs-logo--desktop{display:block}

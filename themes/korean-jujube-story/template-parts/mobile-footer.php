@@ -13,7 +13,7 @@ $show_contact = kjs_get_option( 'hotline' ) || kjs_get_option( 'email' ) || kjs_
 ?>
             <footer id="sec-footer" class="mt-6 bg-burgundy-dark text-cream-light border-t-4 border-champagne px-5 pt-8 pb-10 space-y-5">
                 <?php if ( $footer_logo ) : ?>
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex">
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="kjs-footer-logo-link">
                     <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'footer' ) ); ?>
                 </a>
                 <?php endif; ?>

@@ -29,9 +29,9 @@ $has_grid         = $show_brand_col || $show_legal_col || $show_contact_col || $
             <?php if ( $has_grid ) : ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
                 <?php if ( $show_brand_col ) : ?>
-                <div class="space-y-4">
+                <div class="space-y-4 kjs-footer-col--brand">
                     <?php if ( $footer_logo ) : ?>
-                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex items-center">
+                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="kjs-footer-logo-link">
                         <?php get_template_part( 'template-parts/brand', 'mark', array( 'variant' => 'footer' ) ); ?>
                     </a>
                     <?php endif; ?>
