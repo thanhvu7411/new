@@ -18,7 +18,6 @@ $origin  = function_exists( 'kjs_get_product_meta' ) ? kjs_get_product_meta( $id
 $region  = function_exists( 'kjs_get_product_meta' ) ? kjs_get_product_meta( $id, '_kjs_region' ) : '';
 $spec    = function_exists( 'kjs_get_product_meta' ) ? kjs_get_product_meta( $id, '_kjs_spec' ) : '';
 $feature = function_exists( 'kjs_get_product_meta' ) ? kjs_get_product_meta( $id, '_kjs_feature' ) : '';
-$badge   = function_exists( 'kjs_product_loop_badge' ) ? kjs_product_loop_badge( $product ) : '';
 $img_id  = $product->get_image_id();
 $img_url = $img_id ? wp_get_attachment_image_url( $img_id, 'large' ) : wc_placeholder_img_src( 'woocommerce_single' );
 $img_alt = $product->get_name();
@@ -39,11 +38,11 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				loading="lazy"
 				decoding="async"
 			>
-			<?php if ( $badge ) : ?>
-			<span class="absolute top-3 left-3 bg-burgundy text-white text-[11px] font-semibold px-3 py-1 rounded-full shadow">
-				<?php echo esc_html( $badge ); ?>
-			</span>
-			<?php endif; ?>
+			<?php
+			if ( function_exists( 'kjs_render_product_badge' ) ) {
+				kjs_render_product_badge( $product );
+			}
+			?>
 			<?php if ( $origin ) : ?>
 			<span class="absolute bottom-2.5 right-2.5 bg-cream-light/95 backdrop-blur-xs text-forest text-[10px] font-bold px-2.5 py-1 rounded-lg border border-forest/20 max-w-[70%] truncate">
 				<?php echo esc_html( $origin ); ?>

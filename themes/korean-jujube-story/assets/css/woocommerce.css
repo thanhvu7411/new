@@ -191,8 +191,32 @@
 	object-fit: cover;
 }
 
-.woocommerce ul.products li.product .onsale {
+.woocommerce ul.products li.product .onsale,
+.woocommerce div.product span.onsale {
 	display: none !important;
+}
+
+/* Product badge — card + single (nhãn nổi bật, else Tiết kiệm X%) */
+.kjs-single-product__gallery .woocommerce-product-gallery {
+	position: relative;
+}
+
+.kjs-product-badge,
+.woocommerce ul.products li.kjs-home-product .kjs-product-badge {
+	position: absolute;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 9;
+	display: inline-block;
+	background: #7b1e26;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.25;
+	padding: 0.25rem 0.75rem;
+	border-radius: 999px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	pointer-events: none;
 }
 
 .woocommerce ul.products li.kjs-home-product a.button,

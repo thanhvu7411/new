@@ -115,6 +115,10 @@ function kjs_woocommerce_setup(): void {
 	remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_price', 10 );
 	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
 
+	// Single product: custom badge (nhãn nổi bật / % giảm) instead of Woo "Giảm giá".
+	remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
+	add_action( 'woocommerce_before_single_product_summary', 'kjs_show_single_product_badge', 10 );
+
 	// Single product: stacked Mô tả + Đánh giá instead of tabs.
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
 	add_action( 'woocommerce_after_single_product_summary', 'kjs_output_product_detail_sections', 10 );
@@ -550,6 +554,28 @@ function kjs_product_loop_badge( WC_Product $product ): string {
 	}
 
 	return '';
+}
+
+/**
+ * Badge markup — archive cards + single product gallery (same look).
+ */
+function kjs_render_product_badge( WC_Product $product ): void {
+	$badge = kjs_product_loop_badge( $product );
+	if ( '' === $badge ) {
+		return;
+	}
+	echo '<span class="kjs-product-badge">' . esc_html( $badge ) . '</span>';
+}
+
+/**
+ * @hooked woocommerce_before_single_product_summary
+ */
+function kjs_show_single_product_badge(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	kjs_render_product_badge( $product );
 }
 
 /**
