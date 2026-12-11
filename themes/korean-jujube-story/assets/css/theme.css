@@ -814,6 +814,8 @@ html,body{overflow-x:hidden}
 }
 .kjs-doc-modal-images__item{
 	display:block;
+	max-width:70%;
+	margin:auto;
 	overflow:hidden;
 	border-radius:1rem;
 	border:1px solid rgba(200,162,82,.3);
@@ -826,7 +828,6 @@ html,body{overflow-x:hidden}
 }
 @media (min-width:640px){
 	.kjs-journey-step__thumbs{grid-template-columns:repeat(6,minmax(0,1fr))}
-	.kjs-doc-modal-images{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1024px){
 	.kjs-journey-step__grid{
