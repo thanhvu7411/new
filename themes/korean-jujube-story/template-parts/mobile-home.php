@@ -204,7 +204,11 @@ $doc_bg    = array(
                             </div>
                             <div class="min-w-0">
                                 <h3 class="font-bold text-xs text-stone-900"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_title" ) ); ?></h3>
+                                <?php if ( kjs_home( "certs_doc_{$i}_code" ) ) : ?>
+                                <p class="text-[10px] text-burgundy font-mono font-semibold truncate mt-0.5"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_code" ) ); ?></p>
+                                <?php else : ?>
                                 <p class="text-[11px] text-stone-500 truncate mt-0.5"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_badge" ) ); ?></p>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <button type="button" onclick="openDocBottomSheet('<?php echo esc_js( $doc_keys[ $i ] ); ?>')" class="shrink-0 px-3 py-2 rounded-xl bg-cream hover:bg-burgundy text-burgundy hover:text-white border border-burgundy/25 text-[11px] font-semibold transition-colors">

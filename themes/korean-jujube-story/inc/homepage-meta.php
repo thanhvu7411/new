@@ -93,25 +93,33 @@ function kjs_home_meta_defaults(): array {
 		'certs_batch_region'  => 'Boeun, Hàn Quốc',
 		'certs_batch_harvest' => '10/2026',
 		'certs_batch_import'  => '04/11/2026',
-		'certs_doc_1_title'   => 'Hồ sơ nhập khẩu chính ngạch',
-		'certs_doc_1_text'    => 'Tờ khai hải quan thông quan & Giấy chứng nhận xuất xứ (C/O Form AK) cấp bởi Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI).',
-		'certs_doc_1_meta'    => 'Số chứng từ: CO-KR-2026-88412 · Ngày cấp: 28/10/2026',
+		'certs_doc_1_title'   => 'Giấy CO',
+		'certs_doc_1_text'    => 'Giấy chứng nhận xuất xứ (C/O Form AK) và tờ khai hải quan thông quan cho lô táo đỏ sấy khô nhập khẩu chính ngạch.',
+		'certs_doc_1_issuer'  => 'Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI) & Cục Hải quan TP.HCM',
+		'certs_doc_1_code'    => 'CO-KR-2026-88412 / TK-10672948120',
+		'certs_doc_1_meta'    => 'Ngày cấp: 28/10/2026 · Thông quan: 04/11/2026',
 		'certs_doc_1_badge'   => 'Đã xác thực',
 		'certs_doc_1_ids'     => array(),
-		'certs_doc_2_title'   => 'Hồ sơ vùng trồng Boeun & Kiểm dịch thực vật',
-		'certs_doc_2_text'    => 'Giấy chứng nhận kiểm dịch thực vật (Phytosanitary Certificate) do Cơ quan Kiểm dịch Động thực vật Hàn Quốc (APQA) cấp cho vùng nguyên liệu Boeun.',
-		'certs_doc_2_meta'    => 'Đơn vị cấp: APQA Korea · Hiệu lực theo lô hàng KJS-KR26-09B',
+		'certs_doc_2_title'   => 'Giấy Phyto',
+		'certs_doc_2_text'    => 'Giấy chứng nhận kiểm dịch thực vật (Phytosanitary Certificate) cho vùng nguyên liệu Boeun, Chungcheongbuk-do.',
+		'certs_doc_2_issuer'  => 'Cơ quan Kiểm dịch Động thực vật Hàn Quốc (APQA)',
+		'certs_doc_2_code'    => 'PHYTO-KR-26-094821',
+		'certs_doc_2_meta'    => 'Ngày cấp: 26/10/2026',
 		'certs_doc_2_badge'   => 'Hợp lệ',
 		'certs_doc_2_ids'     => array(),
-		'certs_doc_3_title'   => 'Kiểm nghiệm chất lượng sản phẩm',
-		'certs_doc_3_text'    => 'Phiếu kết quả thử nghiệm chỉ tiêu vi sinh, kim loại nặng, độc tố vi nấm (Aflatoxin) và dư lượng thuốc bảo vệ thực vật tại trung tâm kiểm nghiệm được chỉ định.',
-		'certs_doc_3_meta'    => 'Đơn vị kiểm nghiệm: QUATEST 3 / Eurofins · Mã phiếu: QT26-11092',
+		'certs_doc_3_title'   => 'Phiếu Kết Quả Kiểm Nghiệm Chất Lượng Sản Phẩm',
+		'certs_doc_3_text'    => 'Kết quả kiểm nghiệm vi sinh, kim loại nặng, độc tố vi nấm (Aflatoxin) và dư lượng thuốc bảo vệ thực vật đối với lô hàng đang lưu hành.',
+		'certs_doc_3_issuer'  => 'Trung tâm Kỹ thuật Tiêu chuẩn Đo lường Chất lượng (QUATEST 3)',
+		'certs_doc_3_code'    => 'QT26-11092-ATTP',
+		'certs_doc_3_meta'    => 'Ngày cấp: 06/11/2026',
 		'certs_doc_3_badge'   => 'Đạt chuẩn ATTP',
 		'certs_doc_3_ids'     => array(),
-		'certs_doc_4_title'   => 'Hồ sơ tự công bố & Truy xuất lô hàng',
-		'certs_doc_4_text'    => 'Bản tự công bố sản phẩm của Công ty TNHH TM DV 2N VINA, quy cách nhãn phụ tiếng Việt và nhật ký truy xuất từ nông trại đến kho phân phối.',
-		'certs_doc_4_meta'    => 'Số tự công bố: 01/2NVINA/2026 · Hạn sử dụng: 24 tháng',
-		'certs_doc_4_badge'   => 'Minh bạch',
+		'certs_doc_4_title'   => 'Chứng nhận GAP',
+		'certs_doc_4_text'    => 'Chứng nhận Thực hành nông nghiệp tốt (GAP) cho vùng trồng và quy trình canh tác táo đỏ Boeun.',
+		'certs_doc_4_issuer'  => 'Kumgang Certification Co., Ltd. – Công ty TNHH/Cổ phần chứng nhận Kumgang.',
+		'certs_doc_4_code'    => '1000094',
+		'certs_doc_4_meta'    => 'Số chứng nhận GAP',
+		'certs_doc_4_badge'   => 'GAP',
 		'certs_doc_4_ids'     => array(),
 
 		// B2B.
@@ -225,11 +233,32 @@ function kjs_home_certs_docs_js_payload( ?array $meta = null ): array {
 			'title'  => (string) ( $meta[ "certs_doc_{$i}_title" ] ?? '' ),
 			'badge'  => (string) ( $meta[ "certs_doc_{$i}_badge" ] ?? '' ),
 			'text'   => (string) ( $meta[ "certs_doc_{$i}_text" ] ?? '' ),
+			'issuer' => (string) ( $meta[ "certs_doc_{$i}_issuer" ] ?? '' ),
+			'code'   => (string) ( $meta[ "certs_doc_{$i}_code" ] ?? '' ),
 			'meta'   => (string) ( $meta[ "certs_doc_{$i}_meta" ] ?? '' ),
 			'images' => $images,
 		);
 	}
 	return $out;
+}
+
+/**
+ * Issuer + file code lines on cert cards (home / products page).
+ *
+ * @param string $issuer Issuing authority.
+ * @param string $code   File / dossier code.
+ * @param string $meta   Optional extra note.
+ */
+function kjs_echo_cert_doc_issuer_code( string $issuer, string $code, string $meta = '' ): void {
+	if ( $issuer ) {
+		echo '<p class="text-[11px] text-stone-600 mt-1 mb-0"><span class="text-stone-400">' . esc_html__( 'Cơ quan / Đơn vị cấp:', 'korean-jujube-story' ) . '</span> ' . esc_html( $issuer ) . '</p>';
+	}
+	if ( $code ) {
+		echo '<p class="text-[11px] text-stone-600 mt-0.5 mb-0"><span class="text-stone-400">' . esc_html__( 'Mã hồ sơ:', 'korean-jujube-story' ) . '</span> <strong class="text-burgundy font-mono">' . esc_html( $code ) . '</strong></p>';
+	}
+	if ( $meta ) {
+		echo '<p class="text-[11px] text-stone-500 mt-0.5 mb-0 font-medium">' . esc_html( $meta ) . '</p>';
+	}
 }
 
 /**
@@ -689,7 +718,9 @@ function kjs_render_homepage_metabox( $post ): void {
 							kjs_home_field_text( "certs_doc_{$i}_title", (string) $m[ "certs_doc_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 							kjs_home_field_text( "certs_doc_{$i}_badge", (string) $m[ "certs_doc_{$i}_badge" ], __( 'Badge', 'korean-jujube-story' ) );
 							kjs_home_field_textarea( "certs_doc_{$i}_text", (string) $m[ "certs_doc_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-							kjs_home_field_text( "certs_doc_{$i}_meta", (string) $m[ "certs_doc_{$i}_meta" ], __( 'Meta / số chứng từ', 'korean-jujube-story' ) );
+							kjs_home_field_text( "certs_doc_{$i}_issuer", (string) $m[ "certs_doc_{$i}_issuer" ], __( 'Cơ quan / Đơn vị cấp', 'korean-jujube-story' ) );
+							kjs_home_field_text( "certs_doc_{$i}_code", (string) $m[ "certs_doc_{$i}_code" ], __( 'Mã hồ sơ', 'korean-jujube-story' ) );
+							kjs_home_field_text( "certs_doc_{$i}_meta", (string) $m[ "certs_doc_{$i}_meta" ], __( 'Ghi chú thêm (tuỳ chọn)', 'korean-jujube-story' ) );
 							kjs_home_field_gallery( "certs_doc_{$i}_ids", $m[ "certs_doc_{$i}_ids" ], __( 'Ảnh giấy chứng nhận (hiện trong modal)', 'korean-jujube-story' ) );
 							?>
 						</div>
@@ -878,6 +909,53 @@ function kjs_update_home_meta_for_page( int $post_id, array $raw ): void {
 /**
  * Homepage page ID used for front content meta.
  */
+/**
+ * Push default cert titles, issuer, codes to homepage + products page meta (deploy upgrade).
+ */
+function kjs_upgrade_cert_document_fields(): void {
+	$field_suffixes = array( 'title', 'text', 'issuer', 'code', 'meta', 'badge' );
+
+	$home_id = kjs_homepage_content_page_id();
+	if ( $home_id > 0 ) {
+		$defaults = kjs_home_meta_defaults();
+		$stored   = get_post_meta( $home_id, KJS_HOME_META_KEY, true );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+		for ( $i = 1; $i <= 4; $i++ ) {
+			foreach ( $field_suffixes as $field ) {
+				$key = "certs_doc_{$i}_{$field}";
+				if ( array_key_exists( $key, $defaults ) ) {
+					$stored[ $key ] = $defaults[ $key ];
+				}
+			}
+		}
+		update_post_meta( $home_id, KJS_HOME_META_KEY, $stored );
+	}
+
+	$products = get_page_by_path( 'san-pham' );
+	if ( ! $products ) {
+		$products = get_page_by_path( 'hanh-trinh' );
+	}
+	if ( $products instanceof WP_Post && function_exists( 'kjs_products_page_meta_defaults' ) ) {
+		$page_id  = (int) $products->ID;
+		$defaults = kjs_products_page_meta_defaults();
+		$stored   = get_post_meta( $page_id, KJS_PRODUCTS_PAGE_META_KEY, true );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+		for ( $i = 1; $i <= 4; $i++ ) {
+			foreach ( $field_suffixes as $field ) {
+				$key = "doc_{$i}_{$field}";
+				if ( array_key_exists( $key, $defaults ) ) {
+					$stored[ $key ] = $defaults[ $key ];
+				}
+			}
+		}
+		update_post_meta( $page_id, KJS_PRODUCTS_PAGE_META_KEY, $stored );
+	}
+}
+
 function kjs_homepage_content_page_id(): int {
 	$front = (int) get_option( 'page_on_front' );
 	if ( $front > 0 ) {

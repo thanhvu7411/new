@@ -287,9 +287,13 @@ $doc_bg    = array(
                             <p class="text-xs text-stone-600 mt-1">
                                 <?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_text" ) ); ?>
                             </p>
-                            <p class="text-[11px] text-stone-500 mt-1.5 font-medium">
-                                <?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_meta" ) ); ?>
-                            </p>
+                            <?php
+							kjs_echo_cert_doc_issuer_code(
+								(string) kjs_home( "certs_doc_{$i}_issuer" ),
+								(string) kjs_home( "certs_doc_{$i}_code" ),
+								(string) kjs_home( "certs_doc_{$i}_meta" )
+							);
+							?>
                         </div>
                     </div>
                     <button type="button" onclick="openDocModal('<?php echo esc_js( $doc_keys[ $i ] ); ?>')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cream hover:bg-burgundy text-burgundy hover:text-white border border-burgundy/25 text-xs font-semibold transition-colors">

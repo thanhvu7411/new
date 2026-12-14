@@ -201,16 +201,16 @@
       ]
     },
     traceability: {
-      title: 'Hồ Sơ Tự Công Bố & Truy Xuất Nguồn Gốc Lô Hàng',
-      issuer: 'Công ty TNHH TM DV 2N VINA — Hệ thống quản lý chất lượng nội bộ',
-      code: '01/2NVINA/2026 · Batch: KJS-KR26-09B',
-      date: 'Cập nhật ngày 08/11/2026',
-      summary: 'Bản tự công bố sản phẩm theo Nghị định 15/2018/NĐ-CP kèm quy cách ghi nhãn phụ tiếng Việt rõ ràng trên từng túi/hộp sản phẩm.',
+      title: 'Chứng nhận GAP',
+      issuer: 'Kumgang Certification Co., Ltd. – Công ty TNHH/Cổ phần chứng nhận Kumgang.',
+      code: '1000094',
+      date: 'Hiệu lực theo mùa vụ thu hoạch 2026',
+      summary: 'Chứng nhận Thực hành nông nghiệp tốt (GAP) xác nhận vùng trồng táo đỏ Boeun đáp ứng quy trình canh tác, thu hoạch và bảo quản an toàn.',
       items: [
-        'Tên sản phẩm: Táo đỏ sấy khô Hàn Quốc — Korean Jujube Story',
-        'Thành phần: 100% Táo đỏ Hàn Quốc sấy khô tự nhiên',
-        'Quy cách đóng gói: 500g / 1kg tại cơ sở đạt chuẩn vệ sinh',
-        'Hạn sử dụng: 24 tháng kể từ ngày đóng gói in trên bao bì'
+        'Phạm vi: Vùng nguyên liệu Boeun-gun, Chungcheongbuk-do',
+        'Tiêu chuẩn: GAP — quản lý đất, nước, phân bón và nhật ký canh tác',
+        'Số chứng nhận: 1000094',
+        'Đối chiếu bản gốc tại hồ sơ nhập khẩu 2N VINA'
       ]
     }
   };
@@ -223,13 +223,48 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderCertDocIssuerBlock(doc) {
+    var issuer = (doc && doc.issuer) || '';
+    var code = (doc && doc.code) || '';
+    if (!issuer && !code) {
+      return '';
+    }
+    return (
+      '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-dark">' +
+      '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div>' +
+      '<div class="text-sm font-bold text-stone-800">' +
+      escapeHtml(issuer) +
+      '</div></div>' +
+      '<div class="text-right"><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div>' +
+      '<div class="text-sm font-mono font-bold text-burgundy">' +
+      escapeHtml(code) +
+      '</div></div></div>'
+    );
+  }
+
   function renderCertDocImages(doc) {
     var images = (doc && doc.images) || [];
     var html = '';
-    if (doc.text) {
+    var issuerBlock = renderCertDocIssuerBlock(doc);
+    if (issuerBlock) {
+      html +=
+        '<div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-dashed border-champagne shadow-inner space-y-4 mb-4">' +
+        issuerBlock;
+      if (doc.text) {
+        html +=
+          '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
+      }
+      if (doc.meta) {
+        html +=
+          '<p class="text-xs text-stone-500 m-0 font-medium">' + escapeHtml(doc.meta) + '</p>';
+      }
+      html +=
+        '<div class="text-forest font-bold flex items-center gap-1 text-xs"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</div></div>';
+    }
+    if (doc.text && !issuerBlock) {
       html += '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
     }
-    if (doc.meta) {
+    if (doc.meta && !issuerBlock) {
       html +=
         '<p class="text-xs text-stone-500 m-0"><span class="font-semibold text-burgundy">' +
         escapeHtml(doc.meta) +
@@ -529,28 +564,28 @@
 
   var mobileDocs = {
     import: {
-      title: 'Hồ Sơ Nhập Khẩu Chính Ngạch',
+      title: 'Giấy CO',
       code: 'CO-KR-2026-88412 / TK-10672948120',
-      issuer: 'KCCI Hàn Quốc & Cục Hải quan TP.HCM',
+      issuer: 'Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI) & Cục Hải quan TP.HCM',
       desc: 'Chứng nhận xuất xứ C/O Form AK xác nhận 100% táo đỏ trồng & chế biến tại Hàn Quốc, nhập khẩu chính ngạch bởi Công ty TNHH TM DV 2N VINA.'
     },
     orchard: {
-      title: 'Hồ Sơ Vùng Trồng Boeun',
+      title: 'Giấy Phyto',
       code: 'PHYTO-KR-26-094821',
       issuer: 'Cơ quan Kiểm dịch Động thực vật Hàn Quốc (APQA)',
       desc: 'Giấy chứng nhận kiểm dịch thực vật cho vùng nguyên liệu Boeun, Chungcheongbuk-do, đảm bảo quy chuẩn xuất khẩu quốc tế.'
     },
     quality: {
-      title: 'Kiểm Nghiệm Chất Lượng Sản Phẩm',
+      title: 'Phiếu Kết Quả Kiểm Nghiệm Chất Lượng Sản Phẩm',
       code: 'QT26-11092-ATTP',
       issuer: 'Trung tâm Kỹ thuật Tiêu chuẩn Đo lường Chất lượng (QUATEST 3)',
       desc: 'Đạt 100% chỉ tiêu vi sinh, không phát hiện độc tố vi nấm Aflatoxin, không dư lượng thuốc BVTV và không chất bảo quản.'
     },
     traceability: {
-      title: 'Truy Xuất Nguồn Gốc Lô Hàng',
-      code: 'Batch: KJS-KR26-09B · Tự công bố 01/2NVINA/2026',
-      issuer: 'Công ty TNHH TM DV 2N VINA',
-      desc: 'Nhật ký truy xuất từ nông trại Boeun (thu hoạch 10/2026) đến nhập khẩu (04/11/2026) và đóng gói nhãn phụ tiếng Việt.'
+      title: 'Chứng nhận GAP',
+      code: '1000094',
+      issuer: 'Kumgang Certification Co., Ltd. – Công ty TNHH/Cổ phần chứng nhận Kumgang.',
+      desc: 'Chứng nhận Thực hành nông nghiệp tốt (GAP) cho vùng trồng và quy trình canh tác táo đỏ Boeun.'
     }
   };
 

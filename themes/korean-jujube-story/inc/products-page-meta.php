@@ -70,42 +70,52 @@ function kjs_products_page_meta_defaults(): array {
 
 	$doc_defaults = array(
 		1 => array(
-			'key'   => 'import',
-			'title' => 'Hồ sơ nhập khẩu chính ngạch',
-			'badge' => 'Đã xác thực',
-			'text'  => 'Tờ khai hải quan thông quan & Giấy chứng nhận xuất xứ (C/O Form AK) cấp bởi Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI).',
-			'meta'  => 'CO-KR-2026-88412 · 28/10/2026',
+			'key'    => 'import',
+			'title'  => 'Giấy CO',
+			'badge'  => 'Đã xác thực',
+			'text'   => 'Giấy chứng nhận xuất xứ (C/O Form AK) và tờ khai hải quan thông quan cho lô táo đỏ sấy khô nhập khẩu chính ngạch.',
+			'issuer' => 'Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI) & Cục Hải quan TP.HCM',
+			'code'   => 'CO-KR-2026-88412 / TK-10672948120',
+			'meta'   => 'Ngày cấp: 28/10/2026 · Thông quan: 04/11/2026',
 		),
 		2 => array(
-			'key'   => 'orchard',
-			'title' => 'Hồ sơ vùng trồng Boeun & Kiểm dịch thực vật',
-			'badge' => 'Hợp lệ',
-			'text'  => 'Giấy chứng nhận kiểm dịch thực vật (Phytosanitary Certificate) do APQA Korea cấp cho vùng nguyên liệu Boeun.',
-			'meta'  => 'APQA Korea · lô KJS-KR26-09B',
+			'key'    => 'orchard',
+			'title'  => 'Giấy Phyto',
+			'badge'  => 'Hợp lệ',
+			'text'   => 'Giấy chứng nhận kiểm dịch thực vật (Phytosanitary Certificate) cho vùng nguyên liệu Boeun, Chungcheongbuk-do.',
+			'issuer' => 'Cơ quan Kiểm dịch Động thực vật Hàn Quốc (APQA)',
+			'code'   => 'PHYTO-KR-26-094821',
+			'meta'   => 'Ngày cấp: 26/10/2026',
 		),
 		3 => array(
-			'key'   => 'quality',
-			'title' => 'Kiểm nghiệm chất lượng sản phẩm',
-			'badge' => 'Đạt chuẩn ATTP',
-			'text'  => 'Phiếu kết quả thử nghiệm vi sinh, kim loại nặng, aflatoxin và dư lượng thuốc BVTV tại trung tâm kiểm nghiệm được chỉ định.',
-			'meta'  => 'QUATEST 3 / Eurofins · QT26-11092',
+			'key'    => 'quality',
+			'title'  => 'Phiếu Kết Quả Kiểm Nghiệm Chất Lượng Sản Phẩm',
+			'badge'  => 'Đạt chuẩn ATTP',
+			'text'   => 'Kết quả kiểm nghiệm vi sinh, kim loại nặng, độc tố vi nấm (Aflatoxin) và dư lượng thuốc BVTV đối với lô hàng đang lưu hành.',
+			'issuer' => 'Trung tâm Kỹ thuật Tiêu chuẩn Đo lường Chất lượng (QUATEST 3)',
+			'code'   => 'QT26-11092-ATTP',
+			'meta'   => 'Ngày cấp: 06/11/2026',
 		),
 		4 => array(
-			'key'   => 'traceability',
-			'title' => 'Hồ sơ tự công bố & Truy xuất lô hàng',
-			'badge' => 'Minh bạch',
-			'text'  => 'Bản tự công bố sản phẩm của 2N VINA, quy cách nhãn phụ tiếng Việt và nhật ký truy xuất từ nông trại đến kho phân phối.',
-			'meta'  => '01/2NVINA/2026 · HSD 24 tháng',
+			'key'    => 'traceability',
+			'title'  => 'Chứng nhận GAP',
+			'badge'  => 'GAP',
+			'text'   => 'Chứng nhận Thực hành nông nghiệp tốt (GAP) cho vùng trồng và quy trình canh tác táo đỏ Boeun.',
+			'issuer' => 'Kumgang Certification Co., Ltd. – Công ty TNHH/Cổ phần chứng nhận Kumgang.',
+			'code'   => '1000094',
+			'meta'   => 'Số chứng nhận GAP',
 		),
 	);
 
 	for ( $i = 1; $i <= 4; $i++ ) {
-		$out[ "doc_{$i}_key" ]   = $doc_defaults[ $i ]['key'];
-		$out[ "doc_{$i}_title" ] = $doc_defaults[ $i ]['title'];
-		$out[ "doc_{$i}_badge" ] = $doc_defaults[ $i ]['badge'];
-		$out[ "doc_{$i}_text" ]  = $doc_defaults[ $i ]['text'];
-		$out[ "doc_{$i}_meta" ]  = $doc_defaults[ $i ]['meta'];
-		$out[ "doc_{$i}_ids" ]   = array();
+		$out[ "doc_{$i}_key" ]    = $doc_defaults[ $i ]['key'];
+		$out[ "doc_{$i}_title" ]  = $doc_defaults[ $i ]['title'];
+		$out[ "doc_{$i}_badge" ]  = $doc_defaults[ $i ]['badge'];
+		$out[ "doc_{$i}_text" ]   = $doc_defaults[ $i ]['text'];
+		$out[ "doc_{$i}_issuer" ] = $doc_defaults[ $i ]['issuer'];
+		$out[ "doc_{$i}_code" ]   = $doc_defaults[ $i ]['code'];
+		$out[ "doc_{$i}_meta" ]   = $doc_defaults[ $i ]['meta'];
+		$out[ "doc_{$i}_ids" ]    = array();
 	}
 
 	return $out;
@@ -268,6 +278,8 @@ function kjs_products_docs_js_payload( array $meta ): array {
 			'title'  => (string) $meta[ "doc_{$i}_title" ],
 			'badge'  => (string) $meta[ "doc_{$i}_badge" ],
 			'text'   => (string) $meta[ "doc_{$i}_text" ],
+			'issuer' => (string) $meta[ "doc_{$i}_issuer" ],
+			'code'   => (string) $meta[ "doc_{$i}_code" ],
 			'meta'   => (string) $meta[ "doc_{$i}_meta" ],
 			'images' => $images,
 		);
@@ -362,7 +374,9 @@ function kjs_render_products_page_metabox( $post ): void {
 					kjs_pp_field_text( "doc_{$i}_title", (string) $m[ "doc_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
 					kjs_pp_field_text( "doc_{$i}_badge", (string) $m[ "doc_{$i}_badge" ], __( 'Badge', 'korean-jujube-story' ) );
 					kjs_pp_field_textarea( "doc_{$i}_text", (string) $m[ "doc_{$i}_text" ], __( 'Mô tả', 'korean-jujube-story' ), 3 );
-					kjs_pp_field_text( "doc_{$i}_meta", (string) $m[ "doc_{$i}_meta" ], __( 'Meta / số chứng từ', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "doc_{$i}_issuer", (string) $m[ "doc_{$i}_issuer" ], __( 'Cơ quan / Đơn vị cấp', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "doc_{$i}_code", (string) $m[ "doc_{$i}_code" ], __( 'Mã hồ sơ', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "doc_{$i}_meta", (string) $m[ "doc_{$i}_meta" ], __( 'Ghi chú thêm (tuỳ chọn)', 'korean-jujube-story' ) );
 					?>
 					<input type="hidden" name="kjs_products[<?php echo esc_attr( "doc_{$i}_key" ); ?>]" value="<?php echo esc_attr( (string) $m[ "doc_{$i}_key" ] ); ?>">
 				</div>
