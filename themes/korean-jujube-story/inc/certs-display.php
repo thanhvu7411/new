@@ -1,0 +1,156 @@
+<?php
+/**
+ * Shared certification / traceability section rendering (home + products page).
+ *
+ * @package Korean_Jujube_Story
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * @return array<int,string>
+ */
+function kjs_cert_document_keys(): array {
+	return array(
+		1 => 'import',
+		2 => 'orchard',
+		3 => 'quality',
+		4 => 'traceability',
+	);
+}
+
+/**
+ * @param int $index Doc index 1–4.
+ */
+function kjs_cert_doc_icon_name( int $index ): string {
+	$icons = array(
+		1 => 'file-check',
+		2 => 'trees',
+		3 => 'flask-conical',
+		4 => 'scan-line',
+	);
+	return $icons[ $index ] ?? 'file-check';
+}
+
+/**
+ * @param int $index Doc index 1–4.
+ */
+function kjs_cert_doc_icon_wrap_class( int $index ): string {
+	$tones = array( 1 => 'burgundy', 2 => 'forest', 3 => 'champagne', 4 => 'burgundy' );
+	$tone  = $tones[ $index ] ?? 'burgundy';
+	if ( 'burgundy' === $tone ) {
+		return 'bg-burgundy-soft text-burgundy';
+	}
+	if ( 'forest' === $tone ) {
+		return 'bg-forest-light text-forest';
+	}
+	return 'bg-amber-50 text-champagne-dark';
+}
+
+/**
+ * Section context for certs block (video, batch, headings).
+ *
+ * @param string $source `home` or `products`.
+ * @return array<string,mixed>
+ */
+function kjs_get_cert_section_context( string $source ): array {
+	$fallback_cover = 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80';
+
+	if ( 'products' === $source ) {
+		$m     = kjs_get_products_page_meta();
+		$cover = '';
+		if ( (int) ( $m['video_cover_id'] ?? 0 ) > 0 ) {
+			$cover = (string) wp_get_attachment_image_url( (int) $m['video_cover_id'], 'large' );
+		}
+		if ( '' === $cover ) {
+			$cover = $fallback_cover;
+		}
+		$yt = function_exists( 'kjs_youtube_embed_url' ) ? kjs_youtube_embed_url( (string) ( $m['video_youtube'] ?? '' ) ) : '';
+
+		return array(
+			'badge'         => (string) ( $m['certs_badge'] ?? '' ),
+			'title'         => (string) ( $m['certs_title'] ?? '' ),
+			'desc'          => (string) ( $m['certs_desc'] ?? '' ),
+			'video_title'   => (string) ( $m['video_title'] ?? '' ),
+			'video_note'    => (string) ( $m['video_note'] ?? '' ),
+			'video_cover'   => $cover,
+			'youtube_embed' => $yt,
+			'batch_code'    => (string) ( $m['batch_code'] ?? '' ),
+			'batch_region'  => (string) ( $m['batch_region'] ?? '' ),
+			'batch_harvest' => (string) ( $m['batch_harvest'] ?? '' ),
+			'batch_import'  => (string) ( $m['batch_import'] ?? '' ),
+		);
+	}
+
+	$cover_id = (int) kjs_home( 'certs_video_image_id' );
+	$cover    = $cover_id > 0 ? (string) wp_get_attachment_image_url( $cover_id, 'large' ) : '';
+	if ( '' === $cover ) {
+		$cover = $fallback_cover;
+	}
+	$yt = function_exists( 'kjs_youtube_embed_url' ) ? kjs_youtube_embed_url( (string) kjs_home( 'certs_video_youtube' ) ) : '';
+
+	return array(
+		'badge'         => (string) kjs_home( 'certs_badge' ),
+		'title'         => (string) kjs_home( 'certs_title' ),
+		'desc'          => (string) kjs_home( 'certs_desc' ),
+		'video_title'   => (string) kjs_home( 'certs_video_title' ),
+		'video_note'    => (string) kjs_home( 'certs_video_note' ),
+		'video_cover'   => $cover,
+		'youtube_embed' => $yt,
+		'batch_code'    => (string) kjs_home( 'certs_batch_code' ),
+		'batch_region'  => (string) kjs_home( 'certs_batch_region' ),
+		'batch_harvest' => (string) kjs_home( 'certs_batch_harvest' ),
+		'batch_import'  => (string) kjs_home( 'certs_batch_import' ),
+	);
+}
+
+/**
+ * Four certification documents for list + modals.
+ *
+ * @param string $source `home` or `products`.
+ * @return array<int,array<string,mixed>>
+ */
+function kjs_get_cert_documents( string $source ): array {
+	$keys = kjs_cert_document_keys();
+	$docs = array();
+
+	for ( $i = 1; $i <= 4; $i++ ) {
+		if ( 'products' === $source ) {
+			$m    = kjs_get_products_page_meta();
+			$key  = (string) ( $m[ "doc_{$i}_key" ] ?? $keys[ $i ] );
+			$docs[] = array(
+				'index' => $i,
+				'key'   => '' !== $key ? $key : $keys[ $i ],
+				'title' => (string) ( $m[ "doc_{$i}_title" ] ?? '' ),
+				'badge' => (string) ( $m[ "doc_{$i}_badge" ] ?? '' ),
+				'text'  => (string) ( $m[ "doc_{$i}_text" ] ?? '' ),
+				'meta'  => (string) ( $m[ "doc_{$i}_meta" ] ?? '' ),
+			);
+		} else {
+			$docs[] = array(
+				'index' => $i,
+				'key'   => $keys[ $i ],
+				'title' => (string) kjs_home( "certs_doc_{$i}_title" ),
+				'badge' => (string) kjs_home( "certs_doc_{$i}_badge" ),
+				'text'  => (string) kjs_home( "certs_doc_{$i}_text" ),
+				'meta'  => (string) kjs_home( "certs_doc_{$i}_meta" ),
+			);
+		}
+	}
+
+	return $docs;
+}
+
+/**
+ * @param string $key     Modal key.
+ * @param string $trigger `modal` or `sheet`.
+ */
+function kjs_cert_doc_open_onclick( string $key, string $trigger = 'modal' ): string {
+	$key = esc_js( $key );
+	if ( 'sheet' === $trigger ) {
+		return "openDocBottomSheet('{$key}')";
+	}
+	return "typeof openDocModal==='function'&&openDocModal('{$key}')";
+}

@@ -96,96 +96,19 @@ kjs_render_page_header(
 </section>
 <?php endfor; ?>
 
-<section class="kjs-page-section kjs-products-certs" id="certifications">
-	<div class="text-center max-w-3xl mx-auto mb-10 space-y-3">
-		<?php if ( $m['certs_badge'] ) : ?>
-		<span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full"><?php echo esc_html( (string) $m['certs_badge'] ); ?></span>
-		<?php endif; ?>
-		<?php if ( $m['certs_title'] ) : ?>
-		<h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy m-0"><?php echo esc_html( (string) $m['certs_title'] ); ?></h2>
-		<?php endif; ?>
-		<?php if ( $m['certs_desc'] ) : ?>
-		<p class="text-stone-600 text-base leading-relaxed m-0"><?php echo esc_html( (string) $m['certs_desc'] ); ?></p>
-		<?php endif; ?>
-	</div>
-
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-		<div class="lg:col-span-5 flex flex-col">
-			<div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-champagne/30 flex-1 flex flex-col justify-between">
-				<div
-					class="relative rounded-2xl overflow-hidden aspect-video lg:aspect-[4/3] bg-stone-900 group cursor-pointer"
-					data-kjs-youtube="<?php echo esc_url( $youtube_embed ); ?>"
-					onclick="typeof openVideoModal==='function'&&openVideoModal(this.getAttribute('data-kjs-youtube')||'')"
-				>
-					<img src="<?php echo esc_url( $video_cover ); ?>" alt="<?php echo esc_attr( (string) $m['video_title'] ); ?>" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" loading="lazy">
-					<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30"></div>
-					<div class="absolute inset-0 flex items-center justify-center">
-						<div class="w-16 h-12 rounded-2xl bg-red-600 group-hover:bg-burgundy text-white flex items-center justify-center shadow-xl">
-							<i data-lucide="play" class="w-7 h-7 fill-current ml-0.5"></i>
-						</div>
-					</div>
-					<?php if ( $m['video_note'] ) : ?>
-					<div class="absolute bottom-3.5 left-3.5 bg-black/75 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-2">
-						<i data-lucide="video" class="w-3.5 h-3.5 text-champagne-light"></i>
-						<span><?php echo esc_html( (string) $m['video_note'] ); ?></span>
-					</div>
-					<?php endif; ?>
-				</div>
-				<div class="mt-5 p-4 rounded-2xl bg-cream border border-champagne/30 space-y-2.5">
-					<div class="flex items-center justify-between">
-						<span class="text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
-							<i data-lucide="qr-code" class="w-4 h-4"></i> <?php echo esc_html__( 'Lô hàng hiện tại', 'korean-jujube-story' ); ?>
-						</span>
-						<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest text-white"><?php echo esc_html__( 'Đang lưu hành', 'korean-jujube-story' ); ?></span>
-					</div>
-					<div class="grid grid-cols-2 gap-2 text-xs text-stone-700 pt-1">
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Mã lô:', 'korean-jujube-story' ); ?></span> <strong class="text-burgundy"><?php echo esc_html( (string) $m['batch_code'] ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Vùng nguyên liệu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) $m['batch_region'] ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Thu hoạch:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) $m['batch_harvest'] ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Nhập khẩu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) $m['batch_import'] ); ?></strong></div>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<div class="lg:col-span-7 flex flex-col justify-between space-y-4">
-			<?php
-			$tones = array( 1 => 'burgundy', 2 => 'forest', 3 => 'champagne', 4 => 'burgundy' );
-			$icons = array( 1 => 'file-check', 2 => 'trees', 3 => 'flask-conical', 4 => 'scan-line' );
-			for ( $i = 1; $i <= 4; $i++ ) :
-				$tone      = $tones[ $i ];
-				$icon_wrap = 'burgundy' === $tone
-					? 'bg-burgundy-soft text-burgundy'
-					: ( 'forest' === $tone ? 'bg-forest-light text-forest' : 'bg-amber-50 text-champagne-dark' );
-				$key = (string) $m[ "doc_{$i}_key" ];
-				?>
-			<div class="bg-white rounded-2xl p-5 shadow-card border border-champagne/25 hover:border-burgundy/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-				<div class="flex items-start gap-4">
-					<div class="w-12 h-12 rounded-xl <?php echo esc_attr( $icon_wrap ); ?> flex items-center justify-center shrink-0">
-						<i data-lucide="<?php echo esc_attr( $icons[ $i ] ); ?>" class="w-6 h-6"></i>
-					</div>
-					<div>
-						<div class="flex flex-wrap items-center gap-2">
-							<h3 class="font-bold text-base text-stone-900 m-0"><?php echo esc_html( (string) $m[ "doc_{$i}_title" ] ); ?></h3>
-							<?php if ( $m[ "doc_{$i}_badge" ] ) : ?>
-							<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-forest-light text-forest"><?php echo esc_html( (string) $m[ "doc_{$i}_badge" ] ); ?></span>
-							<?php endif; ?>
-						</div>
-						<?php if ( $m[ "doc_{$i}_text" ] ) : ?>
-						<p class="text-xs text-stone-600 mt-1 mb-0"><?php echo esc_html( (string) $m[ "doc_{$i}_text" ] ); ?></p>
-						<?php endif; ?>
-						<?php kjs_echo_cert_doc_list_meta( (string) $m[ "doc_{$i}_meta" ] ); ?>
-					</div>
-				</div>
-				<button type="button" onclick="typeof openDocModal==='function'&&openDocModal('<?php echo esc_js( $key ); ?>')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cream hover:bg-burgundy text-burgundy hover:text-white border border-burgundy/25 text-xs font-semibold transition-colors">
-					<i data-lucide="eye" class="w-4 h-4"></i>
-					<span><?php echo esc_html__( 'Xem bản gốc', 'korean-jujube-story' ); ?></span>
-				</button>
-			</div>
-			<?php endfor; ?>
-		</div>
-	</div>
-</section>
+<?php
+get_template_part(
+	'template-parts/certs/section',
+	null,
+	array(
+		'source'        => 'products',
+		'layout'        => 'desktop',
+		'section_id'    => 'certifications',
+		'section_class' => 'kjs-page-section kjs-products-certs',
+		'trigger'       => 'modal',
+	)
+);
+?>
 
 <?php
 get_template_part( 'template-parts/products', 'featured' );

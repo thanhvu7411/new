@@ -11,9 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $hero_img     = kjs_home_img_url( kjs_home( 'hero_image_id' ), 'large', 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=1200&q=85' );
 $hero_cap_img = kjs_home_img_url( kjs_home( 'hero_caption_img_id' ), 'thumbnail', '' );
-$certs_vid    = kjs_home_img_url( kjs_home( 'certs_video_image_id' ), 'large', 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80' );
-$certs_yt     = function_exists( 'kjs_youtube_embed_url' ) ? kjs_youtube_embed_url( (string) kjs_home( 'certs_video_youtube' ) ) : '';
-
 $journey_fb = array(
 	1 => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',
 	2 => 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=700&q=80',
@@ -27,14 +24,6 @@ $value_bg = array(
 	3 => 'bg-amber-50 text-champagne-dark border-champagne/30',
 );
 
-$doc_keys  = array( 1 => 'import', 2 => 'orchard', 3 => 'quality', 4 => 'traceability' );
-$doc_icons = array( 1 => 'file-check', 2 => 'trees', 3 => 'flask-conical', 4 => 'scan-line' );
-$doc_bg    = array(
-	1 => 'bg-burgundy-soft text-burgundy',
-	2 => 'bg-forest-light text-forest',
-	3 => 'bg-amber-50 text-champagne-dark',
-	4 => 'bg-burgundy-soft text-burgundy',
-);
 ?>
     <section class="relative overflow-hidden bg-cream-light border-b border-champagne/20">
         <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#7B1E26 1px, transparent 1px); background-size: 24px 24px;"></div>
@@ -208,97 +197,17 @@ $doc_bg    = array(
 	include get_theme_file_path( 'template-parts/home/products.php' );
 	?>
 
-    <section id="certifications" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
-            <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-burgundy bg-burgundy-soft px-4 py-1.5 rounded-full">
-                <?php echo esc_html( (string) kjs_home( 'certs_badge' ) ); ?>
-            </span>
-            <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy">
-                <?php echo esc_html( (string) kjs_home( 'certs_title' ) ); ?>
-            </h2>
-            <p class="text-stone-600 text-base">
-                <?php echo esc_html( (string) kjs_home( 'certs_desc' ) ); ?>
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            <div class="lg:col-span-5 flex flex-col">
-                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-card border border-champagne/30 flex-1 flex flex-col justify-between">
-                    <div
-                        class="relative rounded-2xl overflow-hidden aspect-video lg:aspect-[4/3] bg-stone-900 group cursor-pointer"
-                        data-kjs-youtube="<?php echo esc_url( $certs_yt ); ?>"
-                        onclick="typeof openVideoModal==='function'&&openVideoModal(this.getAttribute('data-kjs-youtube')||'')"
-                    >
-                        <img src="<?php echo esc_url( $certs_vid ); ?>"
-                             alt="<?php echo esc_attr( (string) kjs_home( 'certs_video_title' ) ); ?>"
-                             class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30"></div>
-
-                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between text-white">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-full bg-burgundy border border-white/40 flex items-center justify-center text-[10px] font-bold">KJS</div>
-                                <span class="text-xs sm:text-sm font-medium line-clamp-1 drop-shadow">
-                                    <?php echo esc_html( (string) kjs_home( 'certs_video_title' ) ); ?>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="w-16 h-12 rounded-2xl bg-red-600 group-hover:bg-burgundy text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-all">
-                                <i data-lucide="play" class="w-7 h-7 fill-current ml-0.5"></i>
-                            </div>
-                        </div>
-
-                        <div class="absolute bottom-3.5 left-3.5 bg-black/75 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-2">
-                            <i data-lucide="video" class="w-3.5 h-3.5 text-champagne-light"></i>
-                            <span><?php echo esc_html( (string) kjs_home( 'certs_video_note' ) ); ?></span>
-                        </div>
-                    </div>
-
-                    <div class="mt-5 p-4 rounded-2xl bg-cream border border-champagne/30 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
-                                <i data-lucide="qr-code" class="w-4 h-4"></i> Thông tin lô hàng hiện tại
-                            </span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest text-white">Đang lưu hành</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-xs text-stone-700 pt-1">
-                            <div><span class="text-stone-500">Mã lô (Batch):</span> <strong class="text-burgundy"><?php echo esc_html( (string) kjs_home( 'certs_batch_code' ) ); ?></strong></div>
-                            <div><span class="text-stone-500">Vùng nguyên liệu:</span> <strong><?php echo esc_html( (string) kjs_home( 'certs_batch_region' ) ); ?></strong></div>
-                            <div><span class="text-stone-500">Ngày thu hoạch:</span> <strong><?php echo esc_html( (string) kjs_home( 'certs_batch_harvest' ) ); ?></strong></div>
-                            <div><span class="text-stone-500">Ngày nhập khẩu:</span> <strong><?php echo esc_html( (string) kjs_home( 'certs_batch_import' ) ); ?></strong></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
-                <?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-                <div class="bg-white rounded-2xl p-5 shadow-card border border-champagne/25 hover:border-burgundy/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-xl <?php echo esc_attr( $doc_bg[ $i ] ); ?> flex items-center justify-center shrink-0">
-                            <i data-lucide="<?php echo esc_attr( $doc_icons[ $i ] ); ?>" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="font-bold text-base text-stone-900"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_title" ) ); ?></h3>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-forest-light text-forest"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_badge" ) ); ?></span>
-                            </div>
-                            <p class="text-xs text-stone-600 mt-1">
-                                <?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_text" ) ); ?>
-                            </p>
-                            <?php kjs_echo_cert_doc_list_meta( (string) kjs_home( "certs_doc_{$i}_meta" ) ); ?>
-                        </div>
-                    </div>
-                    <button type="button" onclick="openDocModal('<?php echo esc_js( $doc_keys[ $i ] ); ?>')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cream hover:bg-burgundy text-burgundy hover:text-white border border-burgundy/25 text-xs font-semibold transition-colors">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
-                        <span>Xem bản gốc</span>
-                    </button>
-                </div>
-                <?php endfor; ?>
-            </div>
-        </div>
-    </section>
+    <?php
+	get_template_part(
+		'template-parts/certs/section',
+		null,
+		array(
+			'source'  => 'home',
+			'layout'  => 'desktop',
+			'trigger' => 'modal',
+		)
+	);
+	?>
 
     <section id="b2b-section" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="relative rounded-3xl bg-burgundy overflow-hidden shadow-2xl border-2 border-champagne/50 p-8 sm:p-12 lg:p-16 text-cream-light">
