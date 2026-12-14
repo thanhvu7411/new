@@ -29,12 +29,12 @@ $icon_wrap = function_exists( 'kjs_cert_doc_icon_wrap_class' ) ? kjs_cert_doc_ic
 $icon_name = function_exists( 'kjs_cert_doc_icon_name' ) ? kjs_cert_doc_icon_name( $index ) : 'file-check';
 $onclick   = function_exists( 'kjs_cert_doc_open_onclick' ) ? kjs_cert_doc_open_onclick( $key, $trigger ) : '';
 ?>
-<div class="kjs-cert-doc-card bg-white rounded-2xl p-5 shadow-card border border-champagne/25 hover:border-burgundy/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-	<div class="flex items-start gap-4 min-w-0">
+<div class="kjs-cert-doc-card kjs-cert-doc-card--list bg-white rounded-2xl p-5 shadow-card border border-champagne/25 hover:border-burgundy/40 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+	<div class="kjs-cert-doc-card__body flex flex-1 min-w-0 items-start gap-4">
 		<div class="w-12 h-12 rounded-xl <?php echo esc_attr( $icon_wrap ); ?> flex items-center justify-center shrink-0">
 			<i data-lucide="<?php echo esc_attr( $icon_name ); ?>" class="w-6 h-6"></i>
 		</div>
-		<div class="min-w-0">
+		<div class="kjs-cert-doc-card__copy min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-2">
 				<?php if ( $title ) : ?>
 				<h3 class="font-bold text-base text-stone-900 m-0"><?php echo esc_html( $title ); ?></h3>
@@ -44,7 +44,7 @@ $onclick   = function_exists( 'kjs_cert_doc_open_onclick' ) ? kjs_cert_doc_open_
 				<?php endif; ?>
 			</div>
 			<?php if ( $text ) : ?>
-			<p class="text-xs text-stone-600 mt-1 mb-0"><?php echo esc_html( $text ); ?></p>
+			<p class="text-xs text-stone-600 mt-1 mb-0 break-words"><?php echo esc_html( $text ); ?></p>
 			<?php endif; ?>
 			<?php
 			if ( function_exists( 'kjs_echo_cert_doc_list_meta' ) ) {
