@@ -279,6 +279,22 @@
     return html;
   }
 
+  function renderCertDocMetaFooter(doc) {
+    var meta = doc && doc.meta ? String(doc.meta) : '';
+    var verified =
+      '<span class="inline-flex items-center gap-1 text-forest font-bold text-xs shrink-0">' +
+      '<i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</span>';
+    var metaHtml = meta
+      ? '<span class="text-xs text-stone-500 font-medium min-w-0">' + escapeHtml(meta) + '</span>'
+      : '<span></span>';
+    return (
+      '<div class="kjs-cert-doc-footer flex flex-wrap items-center justify-between gap-x-4 gap-y-2">' +
+      metaHtml +
+      verified +
+      '</div>'
+    );
+  }
+
   function renderCertDocImages(doc) {
     var images = (doc && doc.images) || [];
     var issuerBlock = renderCertDocIssuerBlock(doc);
@@ -292,14 +308,7 @@
         html +=
           '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
       }
-      if (doc.meta) {
-        html +=
-          '<p class="text-xs text-stone-500 m-0 font-medium">' + escapeHtml(doc.meta) + '</p>';
-      }
-      html +=
-        '<div class="text-forest font-bold flex items-center gap-1 text-xs"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</div>' +
-        gallery +
-        '</div>';
+      html += renderCertDocMetaFooter(doc) + gallery + '</div>';
       return html;
     }
 
