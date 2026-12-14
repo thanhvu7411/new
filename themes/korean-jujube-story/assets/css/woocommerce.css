@@ -264,17 +264,17 @@
 	background: transparent !important;
 }
 
-.kjs-price del {
+.kjs-price del,
+.kjs-price del .amount {
 	text-decoration: line-through !important;
 	text-decoration-thickness: 1px;
 	font-weight: 600;
-	font-size: 0.72em;
+	font-size: 1em;
 	opacity: 0.5;
 	color: #78716c;
 	background: transparent !important;
 }
 
-.kjs-price del .amount,
 .kjs-price ins .amount {
 	background: transparent !important;
 }
