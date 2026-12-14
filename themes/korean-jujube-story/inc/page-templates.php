@@ -251,6 +251,9 @@ function kjs_maybe_run_theme_upgrades(): void {
 	if ( function_exists( 'kjs_import_b2b_stock_images_to_uploads' ) ) {
 		kjs_import_b2b_stock_images_to_uploads();
 	}
+	if ( function_exists( 'kjs_upgrade_cert_document_fields' ) ) {
+		kjs_upgrade_cert_document_fields();
+	}
 	update_option( 'kjs_theme_upgrade_version', KJS_THEME_VERSION, false );
 }
 add_action( 'init', 'kjs_maybe_run_theme_upgrades', 20 );
