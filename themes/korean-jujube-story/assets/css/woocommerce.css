@@ -295,10 +295,6 @@
 	font-size: 0.875rem;
 }
 
-.woocommerce ul.products li.kjs-home-product .kjs-price del {
-	font-size: 0.72em;
-}
-
 .woocommerce ul.products li.kjs-home-product ul li {
 	width: auto !important;
 	float: none !important;
