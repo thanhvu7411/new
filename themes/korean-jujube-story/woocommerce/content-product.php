@@ -90,9 +90,13 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 		<div class="kjs-home-product__footer px-5 pb-5 pt-1 flex items-center justify-between gap-3 shrink-0">
 			<div class="min-w-0 flex-1">
 				<span class="text-[11px] text-stone-400 block"><?php echo esc_html__( 'Giá niêm yết', 'korean-jujube-story' ); ?></span>
-				<span class="font-serif font-extrabold text-xl text-burgundy kjs-home-product__price">
-					<?php echo wp_kses_post( $product->get_price_html() ); ?>
-				</span>
+				<?php
+				if ( function_exists( 'kjs_render_product_price' ) ) {
+					kjs_render_product_price( $product, 'md' );
+				} else {
+					echo wp_kses_post( $product->get_price_html() );
+				}
+				?>
 			</div>
 			<?php
 			printf(

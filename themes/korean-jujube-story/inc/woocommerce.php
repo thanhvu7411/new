@@ -568,6 +568,63 @@ function kjs_render_product_badge( WC_Product $product ): void {
 }
 
 /**
+ * Wrap WooCommerce price HTML in shared .kjs-price markup for consistent sale/regular styling.
+ *
+ * @param string $html Raw price HTML.
+ * @param string $size Optional size modifier: sm|md|lg.
+ */
+function kjs_wrap_product_price_html( string $html, string $size = '' ): string {
+	$html = trim( $html );
+	if ( '' === $html ) {
+		return '';
+	}
+	if ( false !== strpos( $html, 'kjs-price' ) ) {
+		return $html;
+	}
+	$size_class = in_array( $size, array( 'sm', 'md', 'lg' ), true ) ? ' kjs-price--' . $size : '';
+	return '<span class="kjs-price' . esc_attr( $size_class ) . '">' . $html . '</span>';
+}
+
+/**
+ * @param WC_Product $product Product.
+ * @param string     $size    sm|md|lg.
+ */
+function kjs_get_product_price_html( WC_Product $product, string $size = 'md' ): string {
+	$html = $product->get_price_html();
+	if ( false !== strpos( $html, 'kjs-price' ) && '' !== $size ) {
+		$html = preg_replace(
+			'/class="kjs-price(\s[^"]*)?"/',
+			'class="kjs-price kjs-price--' . esc_attr( $size ) . '$1"',
+			$html,
+			1
+		);
+		return $html ? $html : kjs_wrap_product_price_html( $product->get_price_html(), $size );
+	}
+	if ( false !== strpos( $html, 'kjs-price' ) ) {
+		return $html;
+	}
+	return kjs_wrap_product_price_html( $html, $size );
+}
+
+/**
+ * @param WC_Product $product Product.
+ * @param string     $size    sm|md|lg.
+ */
+function kjs_render_product_price( WC_Product $product, string $size = 'md' ): void {
+	echo wp_kses_post( kjs_get_product_price_html( $product, $size ) );
+}
+
+/**
+ * @param string     $price   Price HTML.
+ * @param WC_Product $product Product.
+ */
+function kjs_filter_product_price_html( string $price, WC_Product $product ): string {
+	unset( $product );
+	return kjs_wrap_product_price_html( $price, 'md' );
+}
+add_filter( 'woocommerce_get_price_html', 'kjs_filter_product_price_html', 20, 2 );
+
+/**
  * @hooked woocommerce_before_single_product_summary
  */
 function kjs_show_single_product_badge(): void {
@@ -607,7 +664,10 @@ function kjs_wc_cart_lines(): array {
 			'image'         => $image ? (string) $image : '',
 			'meta'          => implode( ' · ', $meta_bits ),
 			'qty'           => (int) $cart_item['quantity'],
-			'subtotal_html' => WC()->cart->get_product_subtotal( $product, (int) $cart_item['quantity'] ),
+			'subtotal_html' => kjs_wrap_product_price_html(
+				WC()->cart->get_product_subtotal( $product, (int) $cart_item['quantity'] ),
+				'sm'
+			),
 		);
 	}
 	return $lines;

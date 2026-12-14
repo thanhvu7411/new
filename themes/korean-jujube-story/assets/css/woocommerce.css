@@ -245,23 +245,58 @@
 	color: #fff !important;
 }
 
-.woocommerce ul.products li.kjs-home-product .kjs-home-product__price,
-.woocommerce ul.products li.kjs-home-product .kjs-home-product__price .amount,
-.woocommerce ul.products li.kjs-home-product .kjs-home-product__price del,
-.woocommerce ul.products li.kjs-home-product .kjs-home-product__price ins {
-	background: transparent !important;
-	text-decoration: none;
+/* Shared product price — sale prominent, regular smaller + muted strike */
+.kjs-price {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.2rem 0.45rem;
 	font-family: "Playfair Display", Georgia, serif;
-	font-weight: 800;
-	font-size: 1.25rem;
-	color: #7b1e26;
 	line-height: 1.2;
+	background: transparent !important;
 }
 
-.woocommerce ul.products li.kjs-home-product .kjs-home-product__price del {
-	opacity: 0.55;
-	font-size: 0.85rem;
-	margin-right: 0.35rem;
+.kjs-price ins,
+.kjs-price > .woocommerce-Price-amount {
+	text-decoration: none !important;
+	font-weight: 800;
+	color: #7b1e26;
+	background: transparent !important;
+}
+
+.kjs-price del {
+	text-decoration: line-through !important;
+	text-decoration-thickness: 1px;
+	font-weight: 600;
+	font-size: 0.72em;
+	opacity: 0.5;
+	color: #78716c;
+	background: transparent !important;
+}
+
+.kjs-price del .amount,
+.kjs-price ins .amount {
+	background: transparent !important;
+}
+
+.kjs-price--md ins,
+.kjs-price--md > .woocommerce-Price-amount,
+.kjs-price--md ins .amount {
+	font-size: 1.25rem;
+}
+
+.kjs-price--lg ins,
+.kjs-price--lg ins .amount {
+	font-size: 1.45rem;
+}
+
+.kjs-price--sm ins,
+.kjs-price--sm ins .amount {
+	font-size: 0.875rem;
+}
+
+.woocommerce ul.products li.kjs-home-product .kjs-price del {
+	font-size: 0.72em;
 }
 
 .woocommerce ul.products li.kjs-home-product ul li {
@@ -875,9 +910,17 @@
 
 .woocommerce div.product p.price,
 .woocommerce div.product span.price {
-	color: #7b1e26;
+	margin: 0;
+}
+
+.woocommerce div.product p.price .kjs-price,
+.woocommerce div.product span.price .kjs-price {
+	font-size: inherit;
+}
+
+.woocommerce div.product p.price .kjs-price:not(.kjs-price--sm):not(.kjs-price--md) ins,
+.woocommerce div.product p.price .kjs-price:not(.kjs-price--sm):not(.kjs-price--md) ins .amount {
 	font-size: 1.45rem;
-	font-weight: 800;
 }
 
 .woocommerce div.product form.cart {
