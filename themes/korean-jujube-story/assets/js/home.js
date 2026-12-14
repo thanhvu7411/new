@@ -229,47 +229,30 @@
     if (!issuer && !code) {
       return '';
     }
+  var parts = '';
+    if (issuer) {
+      parts +=
+        '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div>' +
+        '<div class="text-sm font-bold text-stone-800">' +
+        escapeHtml(issuer) +
+        '</div></div>';
+    }
+    if (code) {
+      parts +=
+        '<div><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div>' +
+        '<div class="text-sm font-mono font-bold text-burgundy">' +
+        escapeHtml(code) +
+        '</div></div>';
+    }
     return (
-      '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-dark">' +
-      '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div>' +
-      '<div class="text-sm font-bold text-stone-800">' +
-      escapeHtml(issuer) +
-      '</div></div>' +
-      '<div class="text-right"><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div>' +
-      '<div class="text-sm font-mono font-bold text-burgundy">' +
-      escapeHtml(code) +
-      '</div></div></div>'
+      '<div class="kjs-cert-doc-head grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-cream-dark text-left">' +
+      parts +
+      '</div>'
     );
   }
 
-  function renderCertDocImages(doc) {
-    var images = (doc && doc.images) || [];
+  function renderCertDocImageGallery(doc, images) {
     var html = '';
-    var issuerBlock = renderCertDocIssuerBlock(doc);
-    if (issuerBlock) {
-      html +=
-        '<div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-dashed border-champagne shadow-inner space-y-4 mb-4">' +
-        issuerBlock;
-      if (doc.text) {
-        html +=
-          '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
-      }
-      if (doc.meta) {
-        html +=
-          '<p class="text-xs text-stone-500 m-0 font-medium">' + escapeHtml(doc.meta) + '</p>';
-      }
-      html +=
-        '<div class="text-forest font-bold flex items-center gap-1 text-xs"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</div></div>';
-    }
-    if (doc.text && !issuerBlock) {
-      html += '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
-    }
-    if (doc.meta && !issuerBlock) {
-      html +=
-        '<p class="text-xs text-stone-500 m-0"><span class="font-semibold text-burgundy">' +
-        escapeHtml(doc.meta) +
-        '</span></p>';
-    }
     if (images.length) {
       html += '<div class="kjs-doc-modal-images">';
       images.forEach(function (img) {
@@ -296,14 +279,52 @@
     return html;
   }
 
+  function renderCertDocImages(doc) {
+    var images = (doc && doc.images) || [];
+    var issuerBlock = renderCertDocIssuerBlock(doc);
+    var gallery = renderCertDocImageGallery(doc, images);
+
+    if (issuerBlock) {
+      var html =
+        '<div class="kjs-cert-doc-card bg-white rounded-2xl p-4 sm:p-5 border-2 border-dashed border-champagne shadow-inner space-y-4">' +
+        issuerBlock;
+      if (doc.text) {
+        html +=
+          '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
+      }
+      if (doc.meta) {
+        html +=
+          '<p class="text-xs text-stone-500 m-0 font-medium">' + escapeHtml(doc.meta) + '</p>';
+      }
+      html +=
+        '<div class="text-forest font-bold flex items-center gap-1 text-xs"><i data-lucide="badge-check" class="w-4 h-4"></i> Đã đối chiếu bản gốc tại 2N VINA</div>' +
+        gallery +
+        '</div>';
+      return html;
+    }
+
+    var html = '';
+    if (doc.text) {
+      html += '<p class="text-sm text-stone-700 leading-relaxed m-0">' + escapeHtml(doc.text) + '</p>';
+    }
+    if (doc.meta) {
+      html +=
+        '<p class="text-xs text-stone-500 m-0"><span class="font-semibold text-burgundy">' +
+        escapeHtml(doc.meta) +
+        '</span></p>';
+    }
+    html += gallery;
+    return html;
+  }
+
   function renderLegacyDoc(doc) {
     return (
       '<div class="bg-white rounded-2xl p-5 border-2 border-dashed border-champagne space-y-4 shadow-inner">' +
-      '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cream-dark">' +
+      '<div class="kjs-cert-doc-head grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-cream-dark text-left">' +
       '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div><div class="text-sm font-bold text-stone-800">' +
       escapeHtml(doc.issuer) +
       '</div></div>' +
-      '<div class="text-right"><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div><div class="text-sm font-mono font-bold text-burgundy">' +
+      '<div><div class="text-[11px] uppercase font-bold text-stone-400">Mã hồ sơ</div><div class="text-sm font-mono font-bold text-burgundy">' +
       escapeHtml(doc.code) +
       '</div></div></div>' +
       '<p class="text-sm text-stone-700 leading-relaxed">' +

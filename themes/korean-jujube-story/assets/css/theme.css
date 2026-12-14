@@ -808,6 +808,8 @@ html,body{overflow-x:hidden}
 	font-size:1rem;
 	line-height:1.7;
 }
+.kjs-cert-doc-card .kjs-doc-modal-images{margin-top:.15rem;padding-top:.5rem;border-top:1px solid rgba(200,162,82,.22)}
+.kjs-cert-doc-head,.kjs-cert-doc-head *{text-align:left}
 .kjs-doc-modal-images{
 	display:grid;
 	grid-template-columns:minmax(0,1fr);
