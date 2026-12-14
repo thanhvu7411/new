@@ -174,13 +174,7 @@ kjs_render_page_header(
 						<?php if ( $m[ "doc_{$i}_text" ] ) : ?>
 						<p class="text-xs text-stone-600 mt-1 mb-0"><?php echo esc_html( (string) $m[ "doc_{$i}_text" ] ); ?></p>
 						<?php endif; ?>
-						<?php
-						kjs_echo_cert_doc_issuer_code(
-							(string) $m[ "doc_{$i}_issuer" ],
-							(string) $m[ "doc_{$i}_code" ],
-							(string) $m[ "doc_{$i}_meta" ]
-						);
-						?>
+						<?php kjs_echo_cert_doc_list_meta( (string) $m[ "doc_{$i}_meta" ] ); ?>
 					</div>
 				</div>
 				<button type="button" onclick="typeof openDocModal==='function'&&openDocModal('<?php echo esc_js( $key ); ?>')" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-cream hover:bg-burgundy text-burgundy hover:text-white border border-burgundy/25 text-xs font-semibold transition-colors">

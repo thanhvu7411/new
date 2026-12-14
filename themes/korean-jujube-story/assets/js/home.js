@@ -229,7 +229,7 @@
     if (!issuer && !code) {
       return '';
     }
-  var parts = '';
+    var parts = '';
     if (issuer) {
       parts +=
         '<div><div class="text-[11px] uppercase font-bold text-stone-400">Cơ quan / Đơn vị cấp</div>' +

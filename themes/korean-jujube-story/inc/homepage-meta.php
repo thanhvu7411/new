@@ -243,22 +243,16 @@ function kjs_home_certs_docs_js_payload( ?array $meta = null ): array {
 }
 
 /**
- * Issuer + file code lines on cert cards (home / products page).
+ * Optional note on cert list cards (e.g. Ngày cấp) — not issuer/code.
  *
- * @param string $issuer Issuing authority.
- * @param string $code   File / dossier code.
- * @param string $meta   Optional extra note.
+ * @param string $meta Note line.
  */
-function kjs_echo_cert_doc_issuer_code( string $issuer, string $code, string $meta = '' ): void {
-	if ( $issuer ) {
-		echo '<p class="text-[11px] text-stone-600 mt-1 mb-0"><span class="text-stone-400">' . esc_html__( 'Cơ quan / Đơn vị cấp:', 'korean-jujube-story' ) . '</span> ' . esc_html( $issuer ) . '</p>';
+function kjs_echo_cert_doc_list_meta( string $meta ): void {
+	$meta = trim( $meta );
+	if ( '' === $meta ) {
+		return;
 	}
-	if ( $code ) {
-		echo '<p class="text-[11px] text-stone-600 mt-0.5 mb-0"><span class="text-stone-400">' . esc_html__( 'Mã hồ sơ:', 'korean-jujube-story' ) . '</span> <strong class="text-burgundy font-mono">' . esc_html( $code ) . '</strong></p>';
-	}
-	if ( $meta ) {
-		echo '<p class="text-[11px] text-stone-500 mt-0.5 mb-0 font-medium">' . esc_html( $meta ) . '</p>';
-	}
+	echo '<p class="text-[11px] text-stone-500 mt-1.5 mb-0 font-medium">' . esc_html( $meta ) . '</p>';
 }
 
 /**

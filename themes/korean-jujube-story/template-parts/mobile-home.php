@@ -204,10 +204,9 @@ $doc_bg    = array(
                             </div>
                             <div class="min-w-0">
                                 <h3 class="font-bold text-xs text-stone-900"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_title" ) ); ?></h3>
-                                <?php if ( kjs_home( "certs_doc_{$i}_code" ) ) : ?>
-                                <p class="text-[10px] text-burgundy font-mono font-semibold truncate mt-0.5"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_code" ) ); ?></p>
-                                <?php else : ?>
                                 <p class="text-[11px] text-stone-500 truncate mt-0.5"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_badge" ) ); ?></p>
+                                <?php if ( kjs_home( "certs_doc_{$i}_meta" ) ) : ?>
+                                <p class="text-[10px] text-stone-500 truncate mt-0.5"><?php echo esc_html( (string) kjs_home( "certs_doc_{$i}_meta" ) ); ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
