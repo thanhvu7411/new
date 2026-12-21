@@ -24,7 +24,7 @@ function kjs_home_meta_defaults(): array {
 		'hero_title'          => "ĐẾN THƯƠNG HIỆU\nTẠI VIỆT NAM",
 		'hero_text'           => 'Korean Jujube Story là thương hiệu kết nối trực tiếp với vùng trồng Hàn Quốc và đưa nông sản về Việt Nam bằng quy trình nhập khẩu chính ngạch.',
 		'hero_cta_label'      => 'Khám phá hành trình sản phẩm',
-		'hero_cta_anchor'     => '#journey',
+		'hero_cta_anchor'     => 'https://taohanquoc.exproweb.com/chung-nhan-va-truy-xuat/',
 		'hero_image_id'       => 0,
 		'hero_seal_title'     => 'KOREAN JUJUBE STORY',
 		'hero_seal_sub'       => '100% Direct Orchard Sourcing',
@@ -253,6 +253,56 @@ function kjs_echo_cert_doc_list_meta( string $meta ): void {
 		return;
 	}
 	echo '<p class="text-[11px] text-stone-500 mt-1.5 mb-0 font-medium">' . esc_html( $meta ) . '</p>';
+}
+
+/**
+ * Chứng nhận & truy xuất marketing URL (hero CTA, journey step links).
+ */
+function kjs_cert_traceability_page_url(): string {
+	return 'https://taohanquoc.exproweb.com/chung-nhan-va-truy-xuat/';
+}
+
+/**
+ * Resolved hero CTA href (fallback when meta still uses #journey).
+ */
+function kjs_home_hero_cta_url(): string {
+	$raw = trim( (string) kjs_home( 'hero_cta_anchor', '' ) );
+	if ( '' === $raw || '#journey' === $raw ) {
+		return kjs_cert_traceability_page_url();
+	}
+	if ( str_starts_with( $raw, '#' ) ) {
+		return $raw;
+	}
+	return $raw;
+}
+
+/**
+ * Point stored hero CTA at chứng nhận page after deploy.
+ */
+function kjs_upgrade_homepage_hero_cta(): void {
+	$target = kjs_cert_traceability_page_url();
+	$pages  = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => array( 'publish', 'draft', 'private' ),
+			'posts_per_page' => -1,
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'page-templates/homepage.php',
+			'fields'         => 'ids',
+		)
+	);
+	foreach ( $pages as $page_id ) {
+		$page_id = (int) $page_id;
+		$meta    = get_post_meta( $page_id, KJS_HOME_META_KEY, true );
+		if ( ! is_array( $meta ) ) {
+			continue;
+		}
+		$anchor = trim( (string) ( $meta['hero_cta_anchor'] ?? '' ) );
+		if ( '#journey' === $anchor || '' === $anchor ) {
+			$meta['hero_cta_anchor'] = $target;
+			update_post_meta( $page_id, KJS_HOME_META_KEY, $meta );
+		}
+	}
 }
 
 /**

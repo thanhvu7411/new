@@ -29,18 +29,23 @@ $shop    = function_exists( 'kjs_shop_url' ) ? kjs_shop_url() : home_url( '/cua-
  *
  * @param WP_Query $query Query.
  */
-$kjs_render_product_cards = static function ( WP_Query $query ): void {
+$kjs_render_product_cards = static function ( WP_Query $query, int $max_cards = 0 ): void {
 	if ( ! $query->have_posts() ) {
 		echo '<li class="kjs-product-slider__empty text-sm text-stone-500">' . esc_html__( 'Chưa có sản phẩm.', 'korean-jujube-story' ) . '</li>';
 		return;
 	}
+	$shown = 0;
 	while ( $query->have_posts() ) {
+		if ( $max_cards > 0 && $shown >= $max_cards ) {
+			break;
+		}
 		$query->the_post();
 		$product = wc_get_product( get_the_ID() );
 		if ( ! $product ) {
 			continue;
 		}
 		wc_get_template_part( 'content', 'product' );
+		++$shown;
 	}
 	wp_reset_postdata();
 };
@@ -58,11 +63,9 @@ if ( 'mobile' === $context ) :
 			<button type="button" data-cat="<?php echo esc_attr( $term->slug ); ?>" class="kjs-home-cat-btn mcat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cream text-stone-700 border border-champagne/30"><?php echo esc_html( $term->name ); ?></button>
 			<?php endforeach; ?>
 		</div>
-		<div class="kjs-product-slider kjs-product-slider--mobile" data-kjs-product-slider>
-			<ul id="mobile-product-list" class="kjs-product-slider__track products columns-1 list-none p-0 m-0" data-kjs-home-products>
-				<?php $kjs_render_product_cards( $query ); ?>
-			</ul>
-		</div>
+		<ul id="mobile-product-list" class="kjs-home-products-mobile-list products columns-1 list-none p-0 m-0 space-y-3" data-kjs-home-products>
+			<?php $kjs_render_product_cards( $query, 4 ); ?>
+		</ul>
 		<div class="kjs-home-products-cta flex justify-center">
 			<a href="<?php echo esc_url( $shop ); ?>" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-burgundy text-white text-xs font-semibold shadow-sm">
 				<span><?php echo esc_html__( 'Xem tất cả', 'korean-jujube-story' ); ?></span>

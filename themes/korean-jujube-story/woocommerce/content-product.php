@@ -72,13 +72,13 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				</li>
 				<?php endif; ?>
 				<?php if ( $spec ) : ?>
-				<li class="flex items-start gap-2">
+				<li class="kjs-home-product__meta-row kjs-home-product__meta-row--spec flex items-start gap-2">
 					<span class="kjs-home-product__meta-label text-stone-500"><?php echo esc_html__( 'Quy cách:', 'korean-jujube-story' ); ?></span>
 					<strong class="kjs-home-product__meta-value text-stone-800 text-right"><?php echo esc_html( $spec ); ?></strong>
 				</li>
 				<?php endif; ?>
 				<?php if ( $feature ) : ?>
-				<li class="pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
+				<li class="kjs-home-product__meta-row kjs-home-product__meta-row--feature pt-1 border-t border-champagne/20 text-[11px] text-stone-700 leading-relaxed">
 					<span class="font-semibold text-burgundy"><?php echo esc_html__( 'Đặc điểm:', 'korean-jujube-story' ); ?></span>
 					<?php echo esc_html( $feature ); ?>
 				</li>

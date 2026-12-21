@@ -71,10 +71,10 @@ $journey_fb = array(
                     </p>
 
                     <div class="pt-2">
-                        <button type="button" onclick="scrollToSection('sec-journey')" class="w-full py-3.5 px-5 rounded-full bg-burgundy hover:bg-burgundy-dark active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-burgundy/25 flex items-center justify-center gap-2 transition-all">
+                        <a href="<?php echo esc_url( function_exists( 'kjs_home_hero_cta_url' ) ? kjs_home_hero_cta_url() : (string) kjs_home( 'hero_cta_anchor' ) ); ?>" class="w-full py-3.5 px-5 rounded-full bg-burgundy hover:bg-burgundy-dark active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-burgundy/25 flex items-center justify-center gap-2 transition-all no-underline">
                             <span><?php echo esc_html( (string) kjs_home( 'hero_cta_label' ) ); ?></span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </button>
+                        </a>
                     </div>
                 </div>
             </section>

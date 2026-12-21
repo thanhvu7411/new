@@ -254,6 +254,9 @@ function kjs_maybe_run_theme_upgrades(): void {
 	if ( function_exists( 'kjs_upgrade_cert_document_fields' ) ) {
 		kjs_upgrade_cert_document_fields();
 	}
+	if ( function_exists( 'kjs_upgrade_homepage_hero_cta' ) ) {
+		kjs_upgrade_homepage_hero_cta();
+	}
 	update_option( 'kjs_theme_upgrade_version', KJS_THEME_VERSION, false );
 }
 add_action( 'init', 'kjs_maybe_run_theme_upgrades', 20 );

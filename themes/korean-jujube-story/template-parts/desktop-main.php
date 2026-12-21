@@ -52,7 +52,7 @@ $value_bg = array(
                     </p>
 
                     <div class="pt-3">
-                        <a href="<?php echo esc_url( (string) kjs_home( 'hero_cta_anchor' ) ); ?>" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-base shadow-lg shadow-burgundy/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 group">
+                        <a href="<?php echo esc_url( function_exists( 'kjs_home_hero_cta_url' ) ? kjs_home_hero_cta_url() : (string) kjs_home( 'hero_cta_anchor' ) ); ?>" class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-base shadow-lg shadow-burgundy/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 group">
                             <span><?php echo esc_html( (string) kjs_home( 'hero_cta_label' ) ); ?></span>
                             <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
                         </a>
@@ -137,60 +137,7 @@ $value_bg = array(
         </div>
     </section>
 
-    <section id="journey" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="kjs-journey-head text-center max-w-6xl mx-auto mb-14 space-y-3">
-            <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full">
-                <?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?>
-            </span>
-            <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy">
-                <?php echo esc_html( (string) kjs_home( 'journey_title' ) ); ?>
-            </h2>
-            <p class="text-stone-600 text-base leading-relaxed">
-                <?php echo esc_html( (string) kjs_home( 'journey_desc' ) ); ?>
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 relative">
-            <?php for ( $i = 1; $i <= 4; $i++ ) :
-				$jimg = kjs_home_img_url( kjs_home( "journey_{$i}_image_id" ), 'large', $journey_fb[ $i ] );
-				?>
-            <div class="group bg-white rounded-3xl overflow-hidden shadow-card hover:shadow-xl border border-champagne/25 transition-all duration-300 flex flex-col">
-                <div class="relative h-52 overflow-hidden">
-                    <img src="<?php echo esc_url( $jimg ); ?>"
-                         alt="<?php echo esc_attr( (string) kjs_home( "journey_{$i}_title" ) ); ?>"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                    <div class="absolute top-3.5 left-3.5 bg-burgundy text-white font-serif font-bold text-sm px-3.5 py-1 rounded-full shadow-md">
-                        <?php echo esc_html( sprintf( '%02d', $i ) ); ?>
-                    </div>
-                    <span class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-lg">
-                        <?php echo esc_html( (string) kjs_home( "journey_{$i}_place" ) ); ?>
-                    </span>
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div>
-                        <h3 class="font-serif font-bold text-xl text-burgundy mb-2"><?php echo esc_html( (string) kjs_home( "journey_{$i}_title" ) ); ?></h3>
-                        <p class="text-sm text-stone-600 leading-relaxed">
-                            <?php echo esc_html( (string) kjs_home( "journey_{$i}_text" ) ); ?>
-                        </p>
-                    </div>
-                    <?php if ( 3 === $i ) : ?>
-                    <div class="pt-3 border-t border-cream-dark flex items-center justify-between text-xs font-semibold">
-                        <span class="text-forest flex items-center gap-1.5">
-                            <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
-                        </span>
-                        <a href="#certifications" class="text-burgundy underline hover:text-burgundy-dark">Xem hồ sơ →</a>
-                    </div>
-                    <?php else : ?>
-                    <div class="pt-3 border-t border-cream-dark flex items-center gap-2 text-xs font-semibold text-forest">
-                        <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                        <span><?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?></span>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <?php endfor; ?>
-        </div>
-    </section>
+    <?php include get_theme_file_path( 'template-parts/home/journey-desktop.php' ); ?>
 
     <?php
 	$kjs_home_products_context = 'desktop';
