@@ -36,10 +36,12 @@ $journey_show_text  = ! isset( $journey_show_text ) || (bool) $journey_show_text
 		</div>
 		<div class="p-6 flex-1 flex flex-col justify-between space-y-4">
 			<div>
-				<h3 class="font-serif font-bold text-xl text-burgundy mb-2"><?php echo esc_html( (string) kjs_home( "journey_{$i}_title" ) ); ?></h3>
+				<h3 class="font-serif font-bold text-xl text-burgundy <?php echo $journey_show_text ? 'mb-2' : 'mb-0'; ?>"><?php echo esc_html( (string) kjs_home( "journey_{$i}_title" ) ); ?></h3>
+				<?php if ( $journey_show_text ) : ?>
 				<p class="text-sm text-stone-600 leading-relaxed m-0">
 					<?php echo esc_html( (string) kjs_home( "journey_{$i}_text" ) ); ?>
 				</p>
+				<?php endif; ?>
 			</div>
 			<?php if ( 3 === $i ) : ?>
 			<div class="pt-3 border-t border-cream-dark flex items-center justify-between text-xs font-semibold gap-2">
