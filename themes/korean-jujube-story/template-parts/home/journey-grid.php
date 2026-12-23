@@ -11,8 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$journey_fb        = isset( $journey_fb ) && is_array( $journey_fb ) ? $journey_fb : array();
-$journey_cert_href = isset( $journey_cert_href ) ? (string) $journey_cert_href : '#certifications';
+$journey_fb         = isset( $journey_fb ) && is_array( $journey_fb ) ? $journey_fb : array();
+$journey_cert_href  = isset( $journey_cert_href ) ? (string) $journey_cert_href : '#certifications';
+$journey_show_text  = ! isset( $journey_show_text ) || (bool) $journey_show_text;
 ?>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 relative">
 	<?php for ( $i = 1; $i <= 4; $i++ ) :

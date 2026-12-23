@@ -110,6 +110,7 @@ $journey_fb = array(
 
                 <?php
 				$journey_cert_href = '#sec-certs';
+				$journey_show_text = false;
 				include get_theme_file_path( 'template-parts/home/journey-grid.php' );
 				?>
             </section>
