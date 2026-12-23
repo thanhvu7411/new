@@ -339,14 +339,30 @@ function sp_render_home_metabox( WP_Post $post ): void {
 	sp_home_admin_section( 'Thương hiệu', function () use ( $meta ) {
 		sp_home_admin_text( 'brand_watermark', 'Chữ nền', $meta );
 		sp_home_admin_image( 'brand_center_image', 'Logo giữa', $meta );
+		echo '<p class="sp-brand-help">Mỗi vị trí có tên và logo. Có logo thì trang chủ hiện logo; bỏ logo thì hiện tên.</p>';
 		$brands = is_array( $meta['brands'] ) ? $meta['brands'] : array();
 		foreach ( $brands as $i => $brand ) {
-			echo '<div class="sp-brand-row">';
+			$image_id = absint( $brand['image_id'] ?? 0 );
+			$slug     = (string) ( $brand['image'] ?? '' );
+			if ( $image_id < 1 && '' !== $slug ) {
+				$image_id = sp_media_id_by_slug( $slug );
+			}
+			$logo_url = $image_id > 0 ? sp_image_url( $image_id ) : '';
+			echo '<div class="sp-brand-row" data-sp-image-field data-sp-image-optional>';
 			echo '<strong>Vị trí ' . esc_html( (string) ( $i + 1 ) ) . '</strong>';
 			printf( '<input type="text" name="sp_home[brands][%1$d][label]" value="%2$s" placeholder="Tên">', (int) $i, esc_attr( (string) ( $brand['label'] ?? '' ) ) );
 			printf( '<input type="text" name="sp_home[brands][%1$d][color]" value="%2$s" placeholder="green / blue / red">', (int) $i, esc_attr( (string) ( $brand['color'] ?? '' ) ) );
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][image]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['image'] ?? '' ) ) );
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][image_id]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['image_id'] ?? '' ) ) );
+			echo '<div class="sp-brand-logo">';
+			printf( '<input type="hidden" name="sp_home[brands][%1$d][image]" value="%2$s" data-sp-image-slug>', (int) $i, esc_attr( $slug ) );
+			printf( '<input type="hidden" name="sp_home[brands][%1$d][image_id]" value="%2$s" data-sp-image-id>', (int) $i, esc_attr( (string) $image_id ) );
+			echo '<div class="sp-image-preview" data-sp-image-preview>';
+			if ( $logo_url ) {
+				printf( '<img src="%1$s" alt="">', esc_url( $logo_url ) );
+			}
+			echo '</div>';
+			echo '<button type="button" class="button" data-sp-image-pick>Chọn logo</button>';
+			echo '<button type="button" class="button-link" data-sp-image-clear>Bỏ logo</button>';
+			echo '</div>';
 			printf( '<input type="hidden" name="sp_home[brands][%1$d][x]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['x'] ?? '' ) ) );
 			printf( '<input type="hidden" name="sp_home[brands][%1$d][y]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['y'] ?? '' ) ) );
 			echo '</div>';

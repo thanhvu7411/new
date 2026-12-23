@@ -31,6 +31,7 @@ function sp_activate_theme(): void {
 	}
 
 	sp_ensure_menus();
+	sp_ensure_quote_form();
 	flush_rewrite_rules();
 }
 add_action( 'after_switch_theme', 'sp_activate_theme' );

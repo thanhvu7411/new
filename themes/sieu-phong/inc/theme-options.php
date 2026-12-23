@@ -201,8 +201,17 @@ function sp_render_options_page(): void {
 				sp_admin_text( 'privacy_url', 'Link chính sách', $opts['privacy_url'] );
 				sp_admin_text( 'terms_label', 'Nhãn điều khoản', $opts['terms_label'] );
 				sp_admin_text( 'terms_url', 'Link điều khoản', $opts['terms_url'] );
-				sp_admin_text( 'quote_form_id', 'ID form lamda-extra (để trống thì dùng form của theme)', $opts['quote_form_id'] );
 				?>
+				<label class="sp-field">
+					<span class="sp-label"><?php echo esc_html__( 'Form báo giá (Forms liên hệ)', 'sieu-phong' ); ?></span>
+					<select name="<?php echo esc_attr( SP_OPTIONS_KEY ); ?>[quote_form_id]" class="large-text">
+						<option value="0"><?php echo esc_html__( 'Tự tạo form Yêu cầu báo giá', 'sieu-phong' ); ?></option>
+						<?php foreach ( sp_list_lamda_forms() as $form ) : ?>
+							<option value="<?php echo esc_attr( (string) $form->ID ); ?>" <?php selected( (string) $form->ID, (string) $opts['quote_form_id'] ); ?>><?php echo esc_html( $form->post_title . ' (ID ' . $form->ID . ')' ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<p><?php echo esc_html__( 'Form trang chủ lấy từ Forms liên hệ của lamda-extra. Sửa trường, email nhận và tin nhắn thành công trong menu Forms liên hệ.', 'sieu-phong' ); ?></p>
 			</div>
 			<?php submit_button( __( 'Lưu thay đổi', 'sieu-phong' ) ); ?>
 		</form>

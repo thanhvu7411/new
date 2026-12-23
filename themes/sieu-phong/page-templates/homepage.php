@@ -22,9 +22,6 @@ $why_icons = array(
 	5 => 'bullseye',
 );
 
-$quote_status = isset( $_GET['bao-gia'] ) ? sanitize_key( wp_unslash( $_GET['bao-gia'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$form_id      = absint( sp_get_option( 'quote_form_id' ) );
-$use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 ?>
 <main>
 <section class="hero">
@@ -207,26 +204,11 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 			<h2><?php echo nl2br( esc_html( (string) sp_home( 'quote_title' ) ) ); ?></h2>
 			<p><?php echo esc_html( sp_home( 'quote_text' ) ); ?></p>
 		</div>
-		<?php if ( $use_lamda ) : ?>
-			<div class="form-card"><?php echo do_shortcode( '[lamda_form id="' . $form_id . '"]' ); ?></div>
-		<?php else : ?>
-			<form class="form-card" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
-				<h3><?php echo esc_html( sp_home( 'quote_form_title' ) ); ?></h3>
-				<?php if ( 'ok' === $quote_status ) : ?>
-					<p class="sp-quote-status">Đã gửi yêu cầu. Chúng tôi sẽ liên hệ sớm.</p>
-				<?php elseif ( in_array( $quote_status, array( 'loi', 'thieu' ), true ) ) : ?>
-					<p class="sp-quote-status">Chưa gửi được. Kiểm tra họ tên và số điện thoại rồi gửi lại.</p>
-				<?php endif; ?>
-				<input type="hidden" name="action" value="sp_quote">
-				<?php wp_nonce_field( 'sp_quote', 'sp_quote_nonce' ); ?>
-				<div class="form-row"><div class="field"><input type="text" name="ho-ten" placeholder="Họ &amp; tên" required></div><div class="field"><input type="text" name="cong-ty" placeholder="Tên công ty"></div></div>
-				<div class="field"><input type="email" name="email" placeholder="Email"></div>
-				<div class="field"><input type="tel" name="dien-thoai" placeholder="Số điện thoại" required></div>
-				<div class="field"><textarea name="nhu-cau" rows="3" placeholder="Bạn đang có nhu cầu ..."></textarea></div>
-				<button class="btn btn-white" type="submit">GỬI YÊU CẦU</button>
-				<p class="form-note"><?php echo esc_html( sp_home( 'quote_form_note' ) ); ?></p>
-			</form>
-		<?php endif; ?>
+		<div class="form-card">
+			<h3><?php echo esc_html( sp_home( 'quote_form_title' ) ); ?></h3>
+			<?php echo sp_render_quote_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<p class="form-note"><?php echo esc_html( sp_home( 'quote_form_note' ) ); ?></p>
+		</div>
 	</div>
 </section>
 </main>
