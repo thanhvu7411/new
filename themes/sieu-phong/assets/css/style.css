@@ -15,6 +15,7 @@ h2{font-size:clamp(28px,3.4vw,44px);line-height:1.15}
 h2 .accent,h1 .accent{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:10px;font-weight:700;border:1px solid transparent;cursor:pointer;font-size:15px}
 .btn-blue{background:linear-gradient(90deg,#1c8dc8 0%,#4aaee2 52%,#7bd2ff 100%);color:#fff}
+.btn-blue:hover,.btn-blue:focus-visible{background:linear-gradient(90deg,#7bd2ff 0%,#4aaee2 48%,#1c8dc8 100%)}
 .btn-white{background:#fff;color:var(--blue2)}
 .btn-outline{background:#fff;border-color:#bcd9ea;color:var(--blue2)}
 .btn-orange{background:var(--orange);color:#fff}
@@ -129,6 +130,10 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .form-card .lamda-form__control::placeholder{color:rgba(255,255,255,.85)}
 .form-card .lamda-form__submit,
 .form-card form.lamda-form.lamda-form--themed .lamda-form__submit{width:100%;justify-content:center;padding:13px 26px;border:0!important;border-radius:10px!important;background:linear-gradient(90deg,#1c8dc8 0%,#4aaee2 52%,#7bd2ff 100%)!important;color:#fff!important;font-weight:700;cursor:pointer}
+.form-card .lamda-form__submit:hover,
+.form-card .lamda-form__submit:focus-visible,
+.form-card form.lamda-form.lamda-form--themed .lamda-form__submit:hover,
+.form-card form.lamda-form.lamda-form--themed .lamda-form__submit:focus-visible{background:linear-gradient(90deg,#7bd2ff 0%,#4aaee2 48%,#1c8dc8 100%)!important}
 .form-card .lamda-form__response{margin-top:12px;color:#fff}
 .sp-form-missing{margin:0;color:#fff}
 /* Footer intro */
