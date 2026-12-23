@@ -710,6 +710,20 @@ html,body{overflow-x:hidden}
 		flex-basis:17.5rem;
 		width:17.5rem;
 	}
+	.kjs-product-slider--cols-4 .kjs-product-slider__track > li.product,
+	.kjs-product-slider--cols-4 .kjs-product-slider__track > li.kjs-home-product{
+		flex:0 0 calc((100% - 3.75rem) / 4);
+		width:calc((100% - 3.75rem) / 4);
+		max-width:none;
+	}
+}
+@media (min-width:640px) and (max-width:1023px){
+	.kjs-product-slider--cols-4 .kjs-product-slider__track > li.product,
+	.kjs-product-slider--cols-4 .kjs-product-slider__track > li.kjs-home-product{
+		flex:0 0 calc((100% - 1.25rem) / 2);
+		width:calc((100% - 1.25rem) / 2);
+		max-width:none;
+	}
 }
 
 .kjs-products-featured{

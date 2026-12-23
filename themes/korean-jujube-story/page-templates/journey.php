@@ -41,6 +41,20 @@ kjs_render_page_header(
 );
 ?>
 
+<?php
+get_template_part(
+	'template-parts/certs/section',
+	null,
+	array(
+		'source'        => 'products',
+		'layout'        => 'desktop',
+		'section_id'    => 'certifications',
+		'section_class' => 'kjs-page-section kjs-products-certs',
+		'trigger'       => 'modal',
+	)
+);
+?>
+
 <section class="kjs-page-section kjs-products-intro kjs-journey-head text-center max-w-6xl mx-auto mb-10 space-y-3">
 	<?php if ( $m['steps_badge'] ) : ?>
 	<span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full"><?php echo esc_html( (string) $m['steps_badge'] ); ?></span>
@@ -95,20 +109,6 @@ kjs_render_page_header(
 	</div>
 </section>
 <?php endfor; ?>
-
-<?php
-get_template_part(
-	'template-parts/certs/section',
-	null,
-	array(
-		'source'        => 'products',
-		'layout'        => 'desktop',
-		'section_id'    => 'certifications',
-		'section_class' => 'kjs-page-section kjs-products-certs',
-		'trigger'       => 'modal',
-	)
-);
-?>
 
 <?php
 get_template_part( 'template-parts/products', 'featured' );

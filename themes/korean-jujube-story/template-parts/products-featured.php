@@ -49,19 +49,23 @@ if ( ! $query instanceof WP_Query ) {
 	</div>
 
 	<?php if ( $query->have_posts() ) : ?>
-	<ul class="products columns-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 list-none p-0 m-0" data-kjs-products-featured>
-		<?php
-		while ( $query->have_posts() ) {
-			$query->the_post();
-			$product = wc_get_product( get_the_ID() );
-			if ( ! $product ) {
-				continue;
+	<div class="kjs-product-slider kjs-product-slider--cols-4" data-kjs-product-slider>
+		<button type="button" class="kjs-product-slider__nav kjs-product-slider__nav--prev" data-kjs-slider-prev aria-label="<?php echo esc_attr__( 'Sản phẩm trước', 'korean-jujube-story' ); ?>">&#10094;</button>
+		<ul class="kjs-product-slider__track products list-none p-0 m-0" data-kjs-products-featured>
+			<?php
+			while ( $query->have_posts() ) {
+				$query->the_post();
+				$product = wc_get_product( get_the_ID() );
+				if ( ! $product ) {
+					continue;
+				}
+				wc_get_template_part( 'content', 'product' );
 			}
-			wc_get_template_part( 'content', 'product' );
-		}
-		wp_reset_postdata();
-		?>
-	</ul>
+			wp_reset_postdata();
+			?>
+		</ul>
+		<button type="button" class="kjs-product-slider__nav kjs-product-slider__nav--next" data-kjs-slider-next aria-label="<?php echo esc_attr__( 'Sản phẩm sau', 'korean-jujube-story' ); ?>">&#10095;</button>
+	</div>
 	<?php else : ?>
 	<p class="text-stone-500 m-0"><?php echo esc_html__( 'Chưa có sản phẩm để hiển thị.', 'korean-jujube-story' ); ?></p>
 	<?php endif; ?>
