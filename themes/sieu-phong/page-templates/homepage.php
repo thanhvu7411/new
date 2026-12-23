@@ -15,10 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $why_icons = array(
-	1 => 'building',
-	2 => 'location-dot',
-	3 => 'shield-halved',
-	4 => 'sun',
+	1 => 'filter',
+	2 => 'hand-holding-heart',
+	3 => 'shield',
+	4 => 'gear',
 	5 => 'bullseye',
 );
 
@@ -40,10 +40,18 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 </section>
 
 <section class="section" id="gioi-thieu"><div class="container about-grid">
-	<div class="about-media">
-		<img class="tall" src="<?php echo esc_url( sp_home_image( 'about_image_tall' ) ); ?>" alt="">
-		<img class="small" src="<?php echo esc_url( sp_home_image( 'about_image_small' ) ); ?>" alt="">
-		<div class="year-badge"><b><?php echo esc_html( sp_home( 'about_year' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_year_label' ) ); ?></span></div>
+	<div class="about-left">
+		<div class="about-media">
+			<img class="tall" src="<?php echo esc_url( sp_home_image( 'about_image_tall' ) ); ?>" alt="">
+			<div class="year-badge"><span><?php echo esc_html( sp_home( 'about_year_label' ) ); ?></span><b><?php echo esc_html( sp_home( 'about_year' ) ); ?></b></div>
+		</div>
+		<div class="about-quote">
+			<blockquote class="quote"><?php echo esc_html( sp_home( 'about_quote' ) ); ?></blockquote>
+			<div class="actions" style="display:flex;gap:14px;flex-wrap:wrap">
+				<a class="btn btn-blue" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'about_btn1_url' ) ) ); ?>"><?php echo esc_html( sp_home( 'about_btn1_label' ) ); ?></a>
+				<a class="btn btn-outline" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'about_btn2_url' ) ) ); ?>"><?php echo esc_html( sp_home( 'about_btn2_label' ) ); ?></a>
+			</div>
+		</div>
 	</div>
 	<div class="about-text">
 		<p class="eyebrow" style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:20px"><?php echo esc_html( sp_home( 'about_eyebrow' ) ); ?></p>
@@ -53,15 +61,8 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 			<div><b><?php echo esc_html( sp_home( 'about_stat1_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat1_label' ) ); ?></span></div>
 			<div><b><?php echo esc_html( sp_home( 'about_stat2_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat2_label' ) ); ?></span></div>
 		</div>
+		<img class="about-red" src="<?php echo esc_url( sp_home_image( 'about_image_red' ) ); ?>" alt="">
 	</div>
-	<div class="about-quote">
-		<blockquote class="quote"><?php echo esc_html( sp_home( 'about_quote' ) ); ?></blockquote>
-		<div class="actions" style="display:flex;gap:14px;flex-wrap:wrap">
-			<a class="btn btn-blue" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'about_btn1_url' ) ) ); ?>"><?php echo esc_html( sp_home( 'about_btn1_label' ) ); ?></a>
-			<a class="btn btn-outline" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'about_btn2_url' ) ) ); ?>"><?php echo esc_html( sp_home( 'about_btn2_label' ) ); ?></a>
-		</div>
-	</div>
-	<img class="about-red" src="<?php echo esc_url( sp_home_image( 'about_image_red' ) ); ?>" alt="">
 </div></section>
 
 <section class="section" id="san-pham" style="padding-top:0"><div class="container">
@@ -72,7 +73,6 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 				<img src="<?php echo esc_url( sp_home_image( "sol_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( (string) sp_home( "sol_{$i}_title" ) ) ); ?>">
 				<figcaption>
 					<h3><?php echo nl2br( esc_html( (string) sp_home( "sol_{$i}_title" ) ) ); ?></h3>
-					<p><?php echo esc_html( sp_home( "sol_{$i}_text" ) ); ?></p>
 				</figcaption>
 			</figure>
 		<?php endfor; ?>

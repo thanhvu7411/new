@@ -493,4 +493,36 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .quote-link .fa-solid{margin-left:6px;font-size:.85em}
 .sp-icon-ne{transform:rotate(45deg)}
 .project .more .fa-solid,.news-card a .fa-solid{margin-left:4px;font-size:.9em}
-.nav .caret{font-size:11px}
+.nav .caret{font-size:11px;margin-left:4px}
+.nav .caret .fa-solid{font-size:11px}
+
+/* Figma homepage alignment */
+.quote-link{color:#ffe14a}
+.hero p.sub{max-width:520px}
+.about-grid{grid-template-columns:1.02fr .98fr;gap:78px;align-items:start}
+.about-left,.about-text{min-width:0}
+.about-media{display:block;position:relative}
+.about-media .tall{display:block;width:100%;height:540px;object-fit:cover;border-radius:18px}
+.year-badge{right:22px;bottom:22px;top:auto;left:auto;padding:16px 28px 14px;border-radius:16px;text-align:center}
+.year-badge span{display:block;font-size:14px;color:#5d7384;margin-bottom:4px}
+.year-badge b{font-size:46px;color:#16324a}
+.about-quote{margin-top:28px}
+.about-quote .quote{border:0;padding:0;margin:0 0 22px;font-style:normal;font-weight:700;color:#1b3348;font-size:18px;line-height:1.55}
+.about-quote .quote::before{content:"❝ ";color:#9eb6c6;font-weight:700}
+.about-text .stats{margin:28px 0 26px}
+.about-text .stats b{color:#7ec4ea;font-size:68px;font-weight:700}
+.about-red{display:block;width:100%;height:340px;object-fit:cover;border-radius:18px;margin-top:8px}
+.sol-card h3{font-size:20px}
+.why-card{min-height:280px}
+.why-card .fa-solid{font-size:46px}
+.footer-grid{grid-template-columns:.9fr .95fr 1.7fr 1.15fr;gap:36px}
+.footer-grid p{white-space:nowrap}
+@media(max-width:1100px){
+ .footer-grid p{white-space:normal}
+}
+@media(max-width:820px){
+ .about-media .tall{height:380px}
+ .about-red{height:240px}
+ .hero p.sub{max-width:100%}
+ .year-badge{right:12px;bottom:12px}
+}
