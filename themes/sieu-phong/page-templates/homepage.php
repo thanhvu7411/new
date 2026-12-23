@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $why_icons = array(
-	1 => '<path d="M12 3v3M6 21h12M8 21v-6h8v6M5 10h14l-7-4z"/>',
-	2 => '<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6C19 16.4 12 21 12 21z"/>',
-	3 => '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4"/>',
-	4 => '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
-	5 => '<path d="M12 12h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>',
+	1 => 'building',
+	2 => 'location-dot',
+	3 => 'shield-halved',
+	4 => 'sun',
+	5 => 'bullseye',
 );
 
 $quote_status = isset( $_GET['bao-gia'] ) ? sanitize_key( wp_unslash( $_GET['bao-gia'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -87,7 +87,7 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 		<div class="why-grid">
 			<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
 				<article class="why-card">
-					<svg viewBox="0 0 24 24" aria-hidden="true"><?php echo $why_icons[ $i ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></svg>
+					<?php echo sp_icon( $why_icons[ $i ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<h3><?php echo esc_html( sp_home( "why_{$i}_title" ) ); ?></h3>
 				</article>
 			<?php endfor; ?>
@@ -102,7 +102,7 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 			<figcaption>
 				<small><?php echo esc_html( sp_home( 'project_1_place' ) ); ?></small>
 				<h3><?php echo esc_html( sp_home( 'project_1_title' ) ); ?></h3>
-				<a class="more" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'project_1_url' ) ) ); ?>">Xem chi tiết &#8594;</a>
+				<a class="more" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'project_1_url' ) ) ); ?>">Xem chi tiết <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			</figcaption>
 		</figure>
 		<div class="project-side">
@@ -145,7 +145,7 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 						<?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>"><?php endif; ?>
 						<h3><?php the_title(); ?></h3>
 						<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
-						<a href="<?php the_permalink(); ?>">Xem Thêm &#8594;</a>
+						<a href="<?php the_permalink(); ?>">Xem Thêm <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 					</article>
 					<?php
 				}
@@ -159,7 +159,7 @@ $use_lamda    = $form_id > 0 && shortcode_exists( 'lamda_form' );
 					<img src="<?php echo esc_url( sp_home_image( "news_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( sp_home( "news_{$i}_title" ) ); ?>">
 					<h3><?php echo esc_html( sp_home( "news_{$i}_title" ) ); ?></h3>
 					<p><?php echo esc_html( sp_home( "news_{$i}_text" ) ); ?></p>
-					<a href="<?php echo esc_url( sp_home_link( (string) sp_home( "news_{$i}_url" ) ) ); ?>">Xem Thêm &#8594;</a>
+					<a href="<?php echo esc_url( sp_home_link( (string) sp_home( "news_{$i}_url" ) ) ); ?>">Xem Thêm <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</article>
 				<?php
 			}

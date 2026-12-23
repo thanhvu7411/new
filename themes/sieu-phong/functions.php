@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SP_THEME_VERSION', '1.0.0' );
+define( 'SP_THEME_VERSION', '1.0.1' );
 define( 'SP_THEME_DIR', get_template_directory() );
 define( 'SP_THEME_URI', get_template_directory_uri() );
 
@@ -47,7 +47,9 @@ function sp_enqueue_assets(): void {
 		array(),
 		null
 	);
-	wp_enqueue_style( 'sp-style', SP_THEME_URI . '/assets/css/style.css', array( 'sp-fonts' ), SP_THEME_VERSION );
+	wp_enqueue_style( 'sp-fontawesome', SP_THEME_URI . '/assets/vendor/fontawesome/css/fontawesome.min.css', array(), '6.7.2' );
+	wp_enqueue_style( 'sp-fontawesome-solid', SP_THEME_URI . '/assets/vendor/fontawesome/css/solid.min.css', array( 'sp-fontawesome' ), '6.7.2' );
+	wp_enqueue_style( 'sp-style', SP_THEME_URI . '/assets/css/style.css', array( 'sp-fonts', 'sp-fontawesome-solid' ), SP_THEME_VERSION );
 	wp_enqueue_script( 'sp-theme', SP_THEME_URI . '/assets/js/theme.js', array(), SP_THEME_VERSION, true );
 }
 add_action( 'wp_enqueue_scripts', 'sp_enqueue_assets' );

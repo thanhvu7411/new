@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="header-right">
 		<div class="topbar-row"><span class="slogan"><?php echo esc_html( sp_get_option( 'slogan' ) ); ?></span></div>
 		<div class="nav-row">
-			<button class="menu-toggle" type="button" aria-label="<?php echo esc_attr__( 'Mở menu', 'sieu-phong' ); ?>" aria-expanded="false">&#9776;</button>
+			<button class="menu-toggle" type="button" aria-label="<?php echo esc_attr__( 'Mở menu', 'sieu-phong' ); ?>" aria-expanded="false"><?php echo sp_icon( 'bars' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			<nav class="nav" aria-label="<?php echo esc_attr__( 'Menu chính', 'sieu-phong' ); ?>">
 				<?php
 				if ( has_nav_menu( 'primary' ) ) {
@@ -49,11 +49,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				}
 				?>
 			</nav>
-			<a class="quote-link" href="<?php echo esc_url( sp_home_link( sp_get_option( 'quote_url' ) ) ); ?>"><?php echo esc_html( sp_get_option( 'quote_label' ) ); ?> &#8599;</a>
+			<a class="quote-link" href="<?php echo esc_url( sp_home_link( sp_get_option( 'quote_url' ) ) ); ?>"><?php echo esc_html( sp_get_option( 'quote_label' ) ); ?> <?php echo sp_icon( 'arrow-up', 'sp-icon-ne' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 		</div>
 	</div>
 	<div class="hotline-box">
-		<span class="ph">&#9742;</span>
+		<span class="ph"><?php echo sp_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 		<span>
 			<small><?php echo esc_html( sp_get_option( 'hotline_label' ) ); ?></small>
 			<strong><?php echo esc_html( sp_get_option( 'hotline_1' ) ); ?></strong>
