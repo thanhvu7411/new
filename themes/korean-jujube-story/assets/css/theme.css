@@ -673,30 +673,6 @@ html,body{overflow-x:hidden}
 .kjs-mobile .kjs-home-products-mobile-list .kjs-home-product__footer a{font-size:0.65rem;padding:0.45rem 0.65rem}
 .kjs-mobile .kjs-home-products-mobile-list .kjs-home-product__footer a span:last-child{display:none}
 
-/* Desktop journey — cert-style rows */
-.kjs-journey-step-card__inner{
-	display:grid;
-	grid-template-columns:minmax(0,1fr);
-	gap:1rem;
-	align-items:start;
-}
-@media (min-width:640px){
-	.kjs-journey-step-card__inner{
-		grid-template-columns:7.5rem minmax(0,1fr);
-		align-items:center;
-	}
-}
-.kjs-journey-step-card__media{
-	width:100%;
-	aspect-ratio:4/3;
-}
-@media (min-width:640px){
-	.kjs-journey-step-card__media{
-		width:7.5rem;
-		height:5.5rem;
-		aspect-ratio:auto;
-	}
-}
 .kjs-product-slider__nav{
 	display:none;
 	position:absolute;

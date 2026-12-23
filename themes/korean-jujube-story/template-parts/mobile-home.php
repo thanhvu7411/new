@@ -93,50 +93,25 @@ $journey_fb = array(
                 </div>
             </section>
 
-            <section id="sec-journey" class="pt-7 pb-4">
-                <div class="px-4 mb-3.5 flex items-end justify-between">
-                    <div>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-forest block"><?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?></span>
-                        <h2 class="font-serif text-xl font-extrabold text-burgundy mt-0.5"><?php echo esc_html( (string) kjs_home( 'journey_title' ) ); ?></h2>
-                    </div>
-                    <span class="text-[11px] text-stone-500 flex items-center gap-1 font-medium">
-                        <span>Vuốt xem</span>
-                        <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-champagne-dark"></i>
+            <section id="sec-journey" class="px-4 py-7">
+                <div class="kjs-journey-head text-center max-w-6xl mx-auto mb-8 space-y-2">
+                    <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full">
+                        <?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?>
                     </span>
+                    <h2 class="font-serif text-2xl font-extrabold text-burgundy m-0">
+                        <?php echo esc_html( (string) kjs_home( 'journey_title' ) ); ?>
+                    </h2>
+                    <?php if ( kjs_home( 'journey_desc' ) ) : ?>
+                    <p class="text-sm text-stone-600 leading-relaxed m-0">
+                        <?php echo esc_html( (string) kjs_home( 'journey_desc' ) ); ?>
+                    </p>
+                    <?php endif; ?>
                 </div>
 
-                <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory px-4 pb-3 no-scrollbar">
-                    <?php for ( $i = 1; $i <= 4; $i++ ) :
-						$jimg = kjs_home_img_url( kjs_home( "journey_{$i}_image_id" ), 'medium', $journey_fb[ $i ] );
-						?>
-                    <div class="snap-center shrink-0 w-[285px] bg-white rounded-3xl overflow-hidden shadow-sm border border-champagne/30 flex flex-col">
-                        <div class="relative h-36">
-                            <img src="<?php echo esc_url( $jimg ); ?>"
-                                 alt="<?php echo esc_attr( (string) kjs_home( "journey_{$i}_title" ) ); ?>" class="w-full h-full object-cover">
-                            <span class="absolute top-2.5 left-2.5 bg-burgundy text-white font-serif font-bold text-xs px-3 py-1 rounded-full shadow"><?php echo esc_html( sprintf( '%02d', $i ) ); ?></span>
-                            <span class="absolute bottom-2 left-2.5 bg-black/65 text-white text-[10px] px-2 py-0.5 rounded-md"><?php echo esc_html( (string) kjs_home( "journey_{$i}_place" ) ); ?></span>
-                        </div>
-                        <div class="p-4 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="font-serif font-bold text-base text-burgundy"><?php echo esc_html( (string) kjs_home( "journey_{$i}_title" ) ); ?></h3>
-                                <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
-                                    <?php echo esc_html( (string) kjs_home( "journey_{$i}_text" ) ); ?>
-                                </p>
-                            </div>
-                            <?php if ( 3 === $i ) : ?>
-                            <div class="mt-3 pt-2.5 border-t border-cream-dark text-[11px] font-semibold text-burgundy flex items-center justify-between">
-                                <span><?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?></span>
-                                <button type="button" onclick="scrollToSection('sec-certs')" class="underline">Xem hồ sơ →</button>
-                            </div>
-                            <?php else : ?>
-                            <div class="mt-3 pt-2.5 border-t border-cream-dark text-[11px] font-semibold text-forest flex items-center gap-1.5">
-                                <?php echo kjs_fa_icon_html( (string) kjs_home( "journey_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> <?php echo esc_html( (string) kjs_home( "journey_{$i}_foot" ) ); ?>
-                            </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    <?php endfor; ?>
-                </div>
+                <?php
+				$journey_cert_href = '#sec-certs';
+				include get_theme_file_path( 'template-parts/home/journey-grid.php' );
+				?>
             </section>
 
             <?php

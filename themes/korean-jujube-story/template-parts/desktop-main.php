@@ -137,7 +137,24 @@ $value_bg = array(
         </div>
     </section>
 
-    <?php include get_theme_file_path( 'template-parts/home/journey-desktop.php' ); ?>
+    <section id="journey" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="kjs-journey-head text-center max-w-6xl mx-auto mb-14 space-y-3">
+            <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full">
+                <?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?>
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-burgundy">
+                <?php echo esc_html( (string) kjs_home( 'journey_title' ) ); ?>
+            </h2>
+            <p class="text-stone-600 text-base leading-relaxed">
+                <?php echo esc_html( (string) kjs_home( 'journey_desc' ) ); ?>
+            </p>
+        </div>
+
+        <?php
+		$journey_cert_href = '#certifications';
+		include get_theme_file_path( 'template-parts/home/journey-grid.php' );
+		?>
+    </section>
 
     <?php
 	$kjs_home_products_context = 'desktop';
