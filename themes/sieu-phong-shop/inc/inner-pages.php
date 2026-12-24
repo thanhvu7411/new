@@ -471,10 +471,11 @@ function sps_save_inner_meta( int $post_id ): void {
 	if ( ! current_user_can( 'edit_page', $post_id ) ) {
 		return;
 	}
-	if ( isset( $_POST['sps_about_nonce'], $_POST['sps_about'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sps_about_nonce'] ) ), 'sps_save_about' ) && is_array( $_POST['sps_about'] ) ) {
+	$template = (string) get_page_template_slug( $post_id );
+	if ( SPS_ABOUT_TEMPLATE === $template && isset( $_POST['sps_about_nonce'], $_POST['sps_about'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sps_about_nonce'] ) ), 'sps_save_about' ) && is_array( $_POST['sps_about'] ) ) {
 		update_post_meta( $post_id, SPS_ABOUT_META_KEY, sps_sanitize_inner_meta( sps_about_defaults(), wp_unslash( $_POST['sps_about'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
-	if ( isset( $_POST['sps_contact_nonce'], $_POST['sps_contact'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sps_contact_nonce'] ) ), 'sps_save_contact' ) && is_array( $_POST['sps_contact'] ) ) {
+	if ( SPS_CONTACT_TEMPLATE === $template && isset( $_POST['sps_contact_nonce'], $_POST['sps_contact'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sps_contact_nonce'] ) ), 'sps_save_contact' ) && is_array( $_POST['sps_contact'] ) ) {
 		update_post_meta( $post_id, SPS_CONTACT_META_KEY, sps_sanitize_inner_meta( sps_contact_defaults(), wp_unslash( $_POST['sps_contact'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	}
 }

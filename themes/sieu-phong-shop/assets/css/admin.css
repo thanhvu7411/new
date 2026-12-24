@@ -14,3 +14,11 @@
 	.sp-brand-row{grid-template-columns:1fr}
 }
 .sp-home-meta>p{margin-top:0}
+body.post-type-page:not(.sps-edit-home) #sps-homepage,
+body.post-type-page:not(.sps-edit-home):not(.sps-edit-reviews) #sps-reviews,
+body.post-type-page:not(.sps-edit-about) #sps-about,
+body.post-type-page:not(.sps-edit-contact) #sps-contact,
+#sps-homepage.sps-box-off,
+#sps-reviews.sps-box-off,
+#sps-about.sps-box-off,
+#sps-contact.sps-box-off{display:none!important}

@@ -76,7 +76,7 @@ function sps_home_defaults(): array {
 		'brand_3_alt'      => 'Máy bơm Pentax nhập khẩu Ý',
 		'news_title'       => 'Cập Nhật Tin Tức, Ưu Đãi Và Nhiều Thông Tin Khác',
 		'testimonial'      => 'Đơn hàng đầu tiên của tôi đã được giao đến hôm nay trong tình trạng hoàn hảo. Từ lúc tôi gửi câu hỏi về sản phẩm, thực hiện mua hàng, cho đến khâu vận chuyển và cuối cùng là giao hàng, công ty các bạn luôn giữ liên lạc với tôi. Dịch vụ thật tuyệt vời. Tôi rất mong sẽ tiếp tục mua sắm trên trang web của các bạn trong tương lai và chắc chắn sẽ giới thiệu nơi này cho người khác.',
-		'testimonial_cite' => '- KH Nguyễn Văn A',
+		'testimonial_cite' => '- KH.Nguyễn Văn A',
 		'reviews_label'    => 'Xem tất cả đánh giá',
 		'reviews_url'      => '#',
 		'commit_1_title'   => 'Sản Phẩm Nhập Khẩu',
@@ -475,6 +475,9 @@ function sps_save_homepage_meta( int $post_id ): void {
 		return;
 	}
 	if ( ! current_user_can( 'edit_page', $post_id ) ) {
+		return;
+	}
+	if ( ! sps_is_home_template( $post_id ) ) {
 		return;
 	}
 	if ( ! isset( $_POST['sps_home'] ) || ! is_array( $_POST['sps_home'] ) ) {

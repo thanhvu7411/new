@@ -149,7 +149,7 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 <?php $slides = sps_home_review_slides(); ?>
 <section class="review-band" id="y-kien"><div class="container">
 	<div class="testimonial review-slider" data-sps-review-slider>
-		<span class="review-quote-mark" aria-hidden="true">“</span>
+		<span class="review-quote-mark" aria-hidden="true"><svg viewBox="0 0 36 22" width="36" height="22"><path fill="currentColor" d="M8 0h9.2L10.4 22H1.2L8 0zm17.2 0H34.4L27.6 22h-9.2L25.2 0z"/></svg></span>
 		<div class="review-slider-track">
 			<?php foreach ( $slides as $index => $slide ) : ?>
 				<div class="review-slide<?php echo 0 === $index ? ' is-active' : ''; ?>">

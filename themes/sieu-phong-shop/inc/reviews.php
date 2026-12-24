@@ -20,7 +20,7 @@ function sps_default_review_rows(): array {
 	return array(
 		array(
 			'text' => $quote,
-			'cite' => '- KH Nguyễn Văn A',
+			'cite' => '- KH.Nguyễn Văn A',
 		),
 		array(
 			'text' => 'Máy bơm chạy êm, đúng công suất như được tư vấn. Nhân viên hướng dẫn lắp đặt rõ ràng và giao hàng đúng hẹn.',

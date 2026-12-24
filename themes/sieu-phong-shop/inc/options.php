@@ -34,6 +34,11 @@ function sps_default_options(): array {
 		'license'        => 'Số giấy phép ĐKKD: 0310968407-001 · Ngày cấp 24/07/2009 · Nơi cấp Sở Kế Hoạch và Đầu Tư TP.HCM',
 		'facebook'       => '#',
 		'instagram'      => '#',
+		'pinterest'      => '#',
+		'x'              => '#',
+		'threads'        => '#',
+		'youtube'        => '#',
+		'linkedin'       => '#',
 		'privacy_label'  => 'Chính sách bảo mật',
 		'privacy_url'    => '#',
 		'terms_label'    => 'Điều khoản sử dụng',
@@ -119,7 +124,7 @@ function sps_sanitize_options( $input ): array {
 			$out[ $key ] = (string) absint( $raw );
 		} elseif ( 'email' === $key ) {
 			$out[ $key ] = sanitize_email( $raw );
-		} elseif ( in_array( $key, array( 'quote_url', 'privacy_url', 'terms_url', 'facebook', 'instagram' ), true ) ) {
+		} elseif ( in_array( $key, array( 'quote_url', 'privacy_url', 'terms_url', 'facebook', 'instagram', 'pinterest', 'x', 'threads', 'youtube', 'linkedin' ), true ) ) {
 			$out[ $key ] = sps_sanitize_link( $raw );
 		} else {
 			$out[ $key ] = ( 'zalo_list' === $key ) ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
@@ -179,6 +184,11 @@ function sps_render_options_page(): void {
 					'license'        => 'Giấy phép',
 					'facebook'       => 'Facebook',
 					'instagram'      => 'Instagram',
+					'pinterest'      => 'Pinterest',
+					'x'              => 'X',
+					'threads'        => 'Threads',
+					'youtube'        => 'YouTube',
+					'linkedin'       => 'LinkedIn',
 					'privacy_label'  => 'Nhãn bảo mật',
 					'privacy_url'    => 'Link bảo mật',
 					'terms_label'    => 'Nhãn điều khoản',
