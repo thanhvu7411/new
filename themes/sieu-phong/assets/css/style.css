@@ -89,6 +89,25 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .project small{letter-spacing:.12em;text-transform:uppercase;font-size:11px;opacity:.9}
 .project h3{font-size:21px;margin-top:4px}
 .project .more{color:#9fdcff;font-size:14px;font-weight:600}
+.project-link{display:block;position:absolute;inset:0;color:#fff}
+.project-list-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.project-list-grid .project{min-height:280px}
+.list-page h1{font-size:clamp(28px,3.4vw,44px)}
+.list-empty{text-align:center;color:var(--muted)}
+.news-list{margin-bottom:28px}
+.news-card h3 a{color:inherit}
+.pagination,.nav-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pagination .page-numbers,.nav-links .page-numbers{display:inline-flex;min-width:40px;height:40px;align-items:center;justify-content:center;border:1px solid #c9dce8;border-radius:10px;padding:0 12px;font-weight:700;color:var(--blue2);background:#fff}
+.pagination .page-numbers.current,.nav-links .page-numbers.current{background:linear-gradient(90deg,#1c8dc8,#7bd2ff);color:#fff;border-color:transparent}
+.news-slider{position:relative;padding:0 52px}
+.news-slider-viewport{overflow:hidden}
+.news-slider-track{display:flex;gap:26px;transition:transform .35s ease}
+.news-slider .news-card{flex:0 0 calc((100% - 52px) / 3);min-width:0}
+.news-slider-btn{position:absolute;top:38%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(90deg,#1c8dc8,#7bd2ff);color:#fff;cursor:pointer;display:grid;place-items:center}
+.news-slider-prev{left:0}
+.news-slider-next{right:0}
+.news-slider-btn:disabled{opacity:.35;cursor:default}
+.bo-center .brand-text,.bo .brand-text{font-style:normal}
 .project-main{min-height:600px}
 .project-side{display:grid;gap:18px}
 .project-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -239,6 +258,12 @@ h2 .accent,h1 .accent{color:var(--blue)}
  .project-grid{grid-template-columns:1fr}
  .project-main{min-height:380px}
  .news3{grid-template-columns:1fr}
+ .news-slider{padding:0 0 58px}
+ .news-slider .news-card{flex-basis:100%}
+ .news-slider-btn{top:auto;bottom:0;transform:none}
+ .news-slider-prev{left:calc(50% - 52px)}
+ .news-slider-next{right:calc(50% - 52px);left:auto}
+ .project-list-grid{grid-template-columns:1fr}
  .footer-grid{grid-template-columns:1fr 1fr}
  .stats-band .container{grid-template-columns:1fr 1fr}
  .commit{grid-template-columns:1fr 1fr}
@@ -553,4 +578,65 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 }
 @media(max-width:560px){
  .footer-grid{grid-template-columns:1fr}
+}
+
+/* Inner pages: Giới thiệu, Liên hệ */
+.inner-hero{position:relative;color:#fff;overflow:hidden;min-height:340px;display:flex;align-items:flex-end}
+.inner-hero>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.inner-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,70,105,.78),rgba(4,70,105,.28) 70%)}
+.inner-hero .container{position:relative;z-index:2;padding:78px 0 64px}
+.inner-hero .eyebrow{color:#cfeeff}
+.inner-hero h1{margin:10px 0 14px;text-transform:uppercase}
+.inner-lead{max-width:640px;font-size:18px;line-height:1.6;margin:0 0 26px}
+.inner-hero .actions{display:flex;gap:14px;flex-wrap:wrap}
+.about-story{display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:start}
+.about-story .about-text h2{margin:8px 0 6px}
+.inner-pillars{background:var(--bg);padding-top:8px}
+.pillar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pillar-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:var(--shadow)}
+.pillar-card .fa-solid{font-size:28px;color:var(--blue);margin-bottom:14px}
+.pillar-card h3{font-size:22px;margin-bottom:10px}
+.pillar-card p{color:#3c5263}
+.inner-cta{background:linear-gradient(90deg,#0b7cb8,#0b9ddf);color:#fff;padding:48px 0}
+.inner-cta-row{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.inner-cta h2{margin-bottom:8px}
+.inner-cta p{max-width:640px;color:#e7f6ff}
+.contact-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.contact-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:var(--shadow)}
+.contact-card .fa-solid{color:var(--blue);font-size:22px;margin-bottom:12px}
+.contact-card h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.contact-card p{color:var(--ink);font-weight:600}
+.contact-card a:hover{color:var(--blue2)}
+.contact-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.contact-layout h2{margin-bottom:18px}
+.zalo-list{display:grid;gap:10px}
+.zalo-list li{display:flex;align-items:center;gap:10px;background:#f4f9fc;border-radius:12px;padding:12px 14px;font-weight:700}
+.zalo-list .fa-solid{color:var(--blue)}
+.contact-hotline-note{margin-top:18px;color:var(--muted)}
+.contact-hotline-note a{color:var(--blue2);font-weight:700}
+.contact-form-card{background:#fff;border:1px solid #d5e6f0;border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.contact-form-card h3{font-size:24px;margin-bottom:16px}
+.contact-form-card .form-note{margin-top:12px;color:var(--muted);font-size:14px}
+.contact-form-card .lamda-form,
+.contact-form-card form.lamda-form.lamda-form--themed{max-width:none;margin:0;padding:0;background:transparent!important;border:0!important;box-shadow:none;backdrop-filter:none}
+.contact-form-card .lamda-form__label{color:var(--ink)!important;font-weight:700}
+.contact-form-card .lamda-form__control,
+.contact-form-card form.lamda-form.lamda-form--themed .lamda-form__control,
+.contact-form-card form.lamda-form.lamda-form--themed textarea.lamda-form__control{width:100%;padding:12px 14px;border:1px solid #c9dce8!important;border-radius:9px!important;background:#fff!important;color:var(--ink)!important;font:inherit}
+.contact-form-card .lamda-form__control::placeholder{color:#7b90a0}
+.contact-form-card .lamda-form__submit,
+.contact-form-card form.lamda-form.lamda-form--themed .lamda-form__submit{width:100%;border:0!important;border-radius:10px!important;padding:13px 18px;background:linear-gradient(90deg,#1c8dc8 0%,#4aaee2 52%,#7bd2ff 100%)!important;color:#fff!important;font-weight:700;cursor:pointer}
+.contact-form-card .lamda-form__submit:hover,
+.contact-form-card form.lamda-form.lamda-form--themed .lamda-form__submit:hover{background:linear-gradient(90deg,#7bd2ff 0%,#4aaee2 48%,#1c8dc8 100%)!important}
+.contact-map{padding:0 0 72px}
+.contact-map h2{margin-bottom:18px}
+.contact-map iframe{width:100%;height:420px;border:0;border-radius:18px;display:block;box-shadow:var(--shadow)}
+@media(max-width:980px){
+ .about-story,.contact-layout,.pillar-grid,.contact-cards{grid-template-columns:1fr}
+ .inner-cta-row{flex-direction:column;align-items:flex-start}
+ .contact-map iframe{height:320px}
+}
+@media(max-width:560px){
+ .inner-hero .container{padding:56px 0 44px}
+ .inner-lead{font-size:16px}
 }

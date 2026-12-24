@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SP_THEME_VERSION', '1.1.5' );
+define( 'SP_THEME_VERSION', '1.1.7' );
 define( 'SP_THEME_DIR', get_template_directory() );
 define( 'SP_THEME_URI', get_template_directory_uri() );
 
@@ -18,6 +18,8 @@ require_once SP_THEME_DIR . '/inc/theme-options.php';
 require_once SP_THEME_DIR . '/inc/homepage-meta.php';
 require_once SP_THEME_DIR . '/inc/forms.php';
 require_once SP_THEME_DIR . '/inc/brand.php';
+require_once SP_THEME_DIR . '/inc/content.php';
+require_once SP_THEME_DIR . '/inc/inner-pages.php';
 require_once SP_THEME_DIR . '/inc/setup.php';
 
 /**

@@ -24,7 +24,7 @@ $zalo_lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
 					)
 				);
 			} else {
-				echo '<ul><li><a href="' . esc_url( sp_home_link( '#gioi-thieu' ) ) . '">Giới thiệu</a></li><li><a href="' . esc_url( sp_home_link( '#san-pham' ) ) . '">Sản phẩm</a></li><li><a href="' . esc_url( sp_home_link( '#du-an' ) ) . '">Dự án</a></li><li><a href="' . esc_url( sp_home_link( '#tin-tuc' ) ) . '">Tin tức</a></li></ul>';
+				echo '<ul><li><a href="' . esc_url( sp_page_url( 'gioi-thieu' ) ) . '">Giới thiệu</a></li><li><a href="' . esc_url( sp_page_url( 'san-pham' ) ) . '">Sản phẩm</a></li><li><a href="' . esc_url( sp_page_url( 'du-an' ) ) . '">Dự án</a></li><li><a href="' . esc_url( sp_page_url( 'tin-tuc' ) ) . '">Tin tức</a></li></ul>';
 			}
 			?>
 		</div>

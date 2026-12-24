@@ -92,107 +92,67 @@ $why_icons = array(
 	</div>
 </section>
 
+<?php $home_projects = sp_latest_posts( 'portfolio', 4 ); ?>
+<?php if ( $home_projects ) : ?>
 <section class="section" id="du-an"><div class="container">
-	<div class="project-grid">
-		<figure class="project project-main">
-			<img src="<?php echo esc_url( sp_home_image( 'project_1_image' ) ); ?>" alt="<?php echo esc_attr( sp_home( 'project_1_title' ) ); ?>">
-			<figcaption>
-				<small><?php echo esc_html( sp_home( 'project_1_place' ) ); ?></small>
-				<h3><?php echo esc_html( sp_home( 'project_1_title' ) ); ?></h3>
-				<a class="more" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'project_1_url' ) ) ); ?>">Xem chi tiết <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
-			</figcaption>
-		</figure>
-		<div class="project-side">
-			<figure class="project">
-				<img src="<?php echo esc_url( sp_home_image( 'project_2_image' ) ); ?>" alt="<?php echo esc_attr( sp_home( 'project_2_title' ) ); ?>">
-				<figcaption><small><?php echo esc_html( sp_home( 'project_2_place' ) ); ?></small><h3><?php echo esc_html( sp_home( 'project_2_title' ) ); ?></h3></figcaption>
-			</figure>
-			<div class="project-row">
-				<?php for ( $i = 3; $i <= 4; $i++ ) : ?>
-					<figure class="project">
-						<img src="<?php echo esc_url( sp_home_image( "project_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( sp_home( "project_{$i}_title" ) ); ?>">
-						<figcaption><small><?php echo esc_html( sp_home( "project_{$i}_place" ) ); ?></small><h3><?php echo esc_html( sp_home( "project_{$i}_title" ) ); ?></h3></figcaption>
-					</figure>
-				<?php endfor; ?>
-			</div>
-		</div>
-	</div>
+	<?php sp_render_project_mosaic( $home_projects ); ?>
+	<div class="center"><a class="btn btn-blue" href="<?php echo esc_url( sp_page_url( 'du-an' ) ); ?>">Xem tất cả dự án</a></div>
 </div></section>
+<?php endif; ?>
 
+<?php $home_news = sp_latest_posts( 'post', 6 ); ?>
+<?php if ( $home_news ) : ?>
 <section class="section" id="tin-tuc" style="padding-top:0"><div class="container">
 	<div class="section-head"><h2><span class="accent"><?php echo esc_html( sp_home( 'news_accent' ) ); ?></span> <?php echo esc_html( sp_home( 'news_rest' ) ); ?></h2></div>
-	<div class="news3">
-		<?php
-		$rendered_posts = false;
-		if ( '1' === (string) sp_home( 'news_use_posts' ) ) {
-			$news_query = new WP_Query(
-				array(
-					'post_type'           => 'post',
-					'posts_per_page'      => 3,
-					'ignore_sticky_posts' => true,
-				)
-			);
-			if ( $news_query->have_posts() ) {
-				$rendered_posts = true;
-				while ( $news_query->have_posts() ) {
-					$news_query->the_post();
-					$thumb = get_the_post_thumbnail_url( get_the_ID(), 'large' );
-					?>
-					<article class="news-card">
-						<?php if ( $thumb ) : ?><img src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>"><?php endif; ?>
-						<h3><?php the_title(); ?></h3>
-						<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
-						<a href="<?php the_permalink(); ?>">Xem Thêm <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
-					</article>
-					<?php
-				}
-				wp_reset_postdata();
-			}
-		}
-		if ( ! $rendered_posts ) {
-			for ( $i = 1; $i <= 3; $i++ ) {
-				?>
-				<article class="news-card">
-					<img src="<?php echo esc_url( sp_home_image( "news_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( sp_home( "news_{$i}_title" ) ); ?>">
-					<h3><?php echo esc_html( sp_home( "news_{$i}_title" ) ); ?></h3>
-					<p><?php echo esc_html( sp_home( "news_{$i}_text" ) ); ?></p>
-					<a href="<?php echo esc_url( sp_home_link( (string) sp_home( "news_{$i}_url" ) ) ); ?>">Xem Thêm <?php echo sp_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
-				</article>
-				<?php
-			}
-		}
-		?>
+	<div class="news-slider" data-news-slider>
+		<button class="news-slider-btn news-slider-prev" type="button" aria-label="Tin trước"><?php echo sp_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+		<div class="news-slider-viewport">
+			<div class="news-slider-track">
+				<?php foreach ( $home_news as $news_post ) : ?>
+					<?php sp_render_news_card( $news_post ); ?>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<button class="news-slider-btn news-slider-next" type="button" aria-label="Tin tiếp"><?php echo sp_icon( 'chevron-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 	</div>
-	<div class="center"><a class="btn btn-blue" href="<?php echo esc_url( sp_home_link( (string) sp_home( 'news_all_url' ) ) ); ?>"><?php echo esc_html( sp_home( 'news_all_label' ) ); ?></a></div>
+	<div class="center"><a class="btn btn-blue" href="<?php echo esc_url( sp_page_url( 'tin-tuc' ) ); ?>"><?php echo esc_html( sp_home( 'news_all_label' ) ); ?></a></div>
 </div></section>
+<?php endif; ?>
 
 <section class="brands" id="thuong-hieu"><div class="watermark"><?php echo esc_html( sp_home( 'brand_watermark' ) ); ?></div><div class="container">
 	<div class="brand-orbit">
 		<?php
-		$brands = sp_home( 'brands', array() );
-		if ( is_array( $brands ) ) {
-			foreach ( $brands as $brand ) {
-				$label = isset( $brand['label'] ) ? (string) $brand['label'] : '';
-				$color = isset( $brand['color'] ) ? (string) $brand['color'] : '';
-				$x     = isset( $brand['x'] ) ? (string) $brand['x'] : '50';
-				$y     = isset( $brand['y'] ) ? (string) $brand['y'] : '50';
-				$img   = '';
-				if ( ! empty( $brand['image_id'] ) ) {
-					$img = sp_image_url( $brand['image_id'], '' );
-				} elseif ( ! empty( $brand['image'] ) ) {
-					$img = sp_image_url( 0, (string) $brand['image'] );
+		$slots  = sp_brand_orbit_slots();
+		$center = sp_home_center_brand_id();
+		$childs = array_values(
+			array_filter(
+				sp_home_child_brand_ids(),
+				static function ( $brand_id ) use ( $center ) {
+					return (int) $brand_id !== $center;
 				}
-				echo '<span class="bo" style="--x:' . esc_attr( $x ) . '%;--y:' . esc_attr( $y ) . '%">';
-				if ( $img ) {
-					printf( '<img src="%1$s" alt="%2$s">', esc_url( $img ), esc_attr( $label ) );
-				} else {
-					printf( '<i class="brand-text %1$s">%2$s</i>', esc_attr( $color ), esc_html( $label ) );
-				}
-				echo '</span>';
+			)
+		);
+		foreach ( $childs as $index => $brand_id ) {
+			if ( ! isset( $slots[ $index ] ) ) {
+				continue;
 			}
+			sp_render_orbit_brand( (int) $brand_id, $slots[ $index ]['x'], $slots[ $index ]['y'] );
 		}
+		$center_logo  = $center ? sp_brand_logo_url( $center ) : '';
+		$center_title = $center ? get_the_title( $center ) : 'Wilo';
+		$center_link  = $center ? get_permalink( $center ) : '';
 		?>
-		<span class="bo-center"><img src="<?php echo esc_url( sp_home_image( 'brand_center_image' ) ); ?>" alt="Wilo"></span>
+		<?php if ( $center_link ) : ?>
+			<a class="bo-center" href="<?php echo esc_url( $center_link ); ?>">
+				<?php if ( $center_logo ) : ?>
+					<img src="<?php echo esc_url( $center_logo ); ?>" alt="<?php echo esc_attr( $center_title ); ?>">
+				<?php else : ?>
+					<i class="brand-text"><?php echo esc_html( $center_title ); ?></i>
+				<?php endif; ?>
+			</a>
+		<?php else : ?>
+			<span class="bo-center"><img src="<?php echo esc_url( sp_home_image( 'brand_center_image' ) ); ?>" alt="Wilo"></span>
+		<?php endif; ?>
 	</div>
 </div></section>
 

@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function sp_activate_theme(): void {
 	$page_id = sp_ensure_page( 'Trang chủ', 'trang-chu', SP_HOME_TEMPLATE );
-	sp_ensure_page( 'Giới thiệu', 'gioi-thieu', '' );
+	sp_ensure_page( 'Giới thiệu', 'gioi-thieu', SP_ABOUT_TEMPLATE );
 	sp_ensure_page( 'Sản phẩm', 'san-pham', '' );
-	sp_ensure_page( 'Dự án', 'du-an', '' );
+	sp_ensure_page( 'Dự án', 'du-an', 'page-templates/projects.php' );
 	sp_ensure_page( 'Tin tức', 'tin-tuc', '' );
-	sp_ensure_page( 'Liên hệ', 'lien-he', '' );
+	sp_ensure_page( 'Liên hệ', 'lien-he', SP_CONTACT_TEMPLATE );
 
 	if ( $page_id > 0 ) {
 		update_option( 'show_on_front', 'page' );

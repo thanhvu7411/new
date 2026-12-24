@@ -67,9 +67,9 @@ function sp_home_defaults(): array {
 		'about_stat2_label'   => 'Dự án đã hoàn thành',
 		'about_quote'         => '“Trở thành biểu tượng niềm tin số 1 tại Việt Nam trong ngành phân phối thiết bị máy bơm nước và giải pháp xử lý môi trường. Mở rộng mạng lưới đại lý phủ sóng toàn quốc.”',
 		'about_btn1_label'    => 'Về Chúng Tôi',
-		'about_btn1_url'      => '#gioi-thieu',
+		'about_btn1_url'      => '/gioi-thieu/',
 		'about_btn2_label'    => 'Hồ Sơ Năng Lực',
-		'about_btn2_url'      => '#du-an',
+		'about_btn2_url'      => '/du-an/',
 		'solutions_accent'    => 'Giải Pháp',
 		'solutions_rest'      => 'Cho Từng Dịch Vụ',
 		'sol_1_image'         => 0,
@@ -121,9 +121,11 @@ function sp_home_defaults(): array {
 		'news_3_text'         => 'Kiến thức chọn bơm, lắp đặt và vận hành hiệu quả từ đội ngũ kỹ thuật Siêu Phong.',
 		'news_3_url'          => '#',
 		'news_all_label'      => 'XEM TẤT CẢ',
-		'news_all_url'        => '#',
+		'news_all_url'        => '/tin-tuc/',
 		'brand_watermark'     => 'SIÊU PHONG',
 		'brand_center_image'  => 0,
+		'brand_center_id'     => '0',
+		'brand_child_ids'     => array(),
 		'brands'              => $brands,
 		'quote_image'         => 0,
 		'quote_eyebrow'       => 'Chuyên phân phối máy bơm chính hãng',
@@ -311,62 +313,55 @@ function sp_render_home_metabox( WP_Post $post ): void {
 		}
 	} );
 
-	sp_home_admin_section( 'Dự án', function () use ( $meta ) {
-		for ( $i = 1; $i <= 4; $i++ ) {
-			echo '<h4>Dự án ' . esc_html( (string) $i ) . '</h4>';
-			sp_home_admin_image( "project_{$i}_image", 'Ảnh', $meta );
-			sp_home_admin_text( "project_{$i}_place", 'Địa điểm', $meta );
-			sp_home_admin_text( "project_{$i}_title", 'Tên công trình', $meta );
-		}
-		sp_home_admin_text( 'project_1_url', 'Link xem chi tiết dự án 1', $meta );
+	sp_home_admin_section( 'Dự án', function () {
+		echo '<p>Trang chủ tự lấy 4 dự án mới nhất từ mục <strong>Dự án</strong>. Ảnh đại diện và địa điểm lấy từ từng dự án.</p>';
 	} );
 
 	sp_home_admin_section( 'Tin tức', function () use ( $meta ) {
 		sp_home_admin_text( 'news_accent', 'Tiêu đề nhấn', $meta );
 		sp_home_admin_text( 'news_rest', 'Tiêu đề còn lại', $meta );
-		echo '<label class="sp-field"><input type="checkbox" name="sp_home[news_use_posts]" value="1" ' . checked( (string) $meta['news_use_posts'], '1', false ) . '> Lấy 3 bài viết mới nhất thay cho 3 thẻ bên dưới</label>';
-		for ( $i = 1; $i <= 3; $i++ ) {
-			echo '<h4>Tin ' . esc_html( (string) $i ) . '</h4>';
-			sp_home_admin_image( "news_{$i}_image", 'Ảnh', $meta );
-			sp_home_admin_text( "news_{$i}_title", 'Tiêu đề', $meta );
-			sp_home_admin_area( "news_{$i}_text", 'Mô tả', $meta );
-			sp_home_admin_text( "news_{$i}_url", 'Link', $meta );
-		}
 		sp_home_admin_text( 'news_all_label', 'Nút xem tất cả', $meta );
-		sp_home_admin_text( 'news_all_url', 'Link xem tất cả', $meta );
+		echo '<p>Trang chủ tự lấy 6 bài viết mới nhất và hiện dạng slider, mỗi lần 3 bài.</p>';
 	} );
 
 	sp_home_admin_section( 'Thương hiệu', function () use ( $meta ) {
 		sp_home_admin_text( 'brand_watermark', 'Chữ nền', $meta );
-		sp_home_admin_image( 'brand_center_image', 'Logo giữa', $meta );
-		echo '<p class="sp-brand-help">Mỗi vị trí có tên và logo. Có logo thì trang chủ hiện logo; bỏ logo thì hiện tên.</p>';
-		$brands = is_array( $meta['brands'] ) ? $meta['brands'] : array();
-		foreach ( $brands as $i => $brand ) {
-			$image_id = absint( $brand['image_id'] ?? 0 );
-			$slug     = (string) ( $brand['image'] ?? '' );
-			if ( $image_id < 1 && '' !== $slug ) {
-				$image_id = sp_media_id_by_slug( $slug );
-			}
-			$logo_url = $image_id > 0 ? sp_image_url( $image_id ) : '';
-			echo '<div class="sp-brand-row" data-sp-image-field data-sp-image-optional>';
-			echo '<strong>Vị trí ' . esc_html( (string) ( $i + 1 ) ) . '</strong>';
-			printf( '<input type="text" name="sp_home[brands][%1$d][label]" value="%2$s" placeholder="Tên">', (int) $i, esc_attr( (string) ( $brand['label'] ?? '' ) ) );
-			printf( '<input type="text" name="sp_home[brands][%1$d][color]" value="%2$s" placeholder="green / blue / red">', (int) $i, esc_attr( (string) ( $brand['color'] ?? '' ) ) );
-			echo '<div class="sp-brand-logo">';
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][image]" value="%2$s" data-sp-image-slug>', (int) $i, esc_attr( $slug ) );
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][image_id]" value="%2$s" data-sp-image-id>', (int) $i, esc_attr( (string) $image_id ) );
-			echo '<div class="sp-image-preview" data-sp-image-preview>';
-			if ( $logo_url ) {
-				printf( '<img src="%1$s" alt="">', esc_url( $logo_url ) );
-			}
-			echo '</div>';
-			echo '<button type="button" class="button" data-sp-image-pick>Chọn logo</button>';
-			echo '<button type="button" class="button-link" data-sp-image-clear>Bỏ logo</button>';
-			echo '</div>';
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][x]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['x'] ?? '' ) ) );
-			printf( '<input type="hidden" name="sp_home[brands][%1$d][y]" value="%2$s">', (int) $i, esc_attr( (string) ( $brand['y'] ?? '' ) ) );
-			echo '</div>';
+		$brands    = function_exists( 'sp_published_brands' ) ? sp_published_brands() : array();
+		$center_id = absint( $meta['brand_center_id'] ?? 0 );
+		if ( $center_id < 1 && function_exists( 'sp_home_center_brand_id' ) ) {
+			$center_id = sp_home_center_brand_id();
 		}
+		$child_ids = array();
+		if ( ! empty( $meta['brand_child_ids'] ) && is_array( $meta['brand_child_ids'] ) ) {
+			$child_ids = array_map( 'absint', $meta['brand_child_ids'] );
+		} elseif ( function_exists( 'sp_home_child_brand_ids' ) ) {
+			$child_ids = sp_home_child_brand_ids();
+		}
+		echo '<p class="sp-brand-help">Chọn thương hiệu từ mục Thương hiệu. Logo lấy từ ảnh đại diện của thương hiệu; chưa có ảnh thì hiện tên.</p>';
+		echo '<label class="sp-field"><span class="sp-label">Thương hiệu trung tâm</span><select name="sp_home[brand_center_id]">';
+		echo '<option value="0">— Chọn —</option>';
+		foreach ( $brands as $brand ) {
+			printf(
+				'<option value="%1$d" %2$s>%3$s</option>',
+				(int) $brand->ID,
+				selected( $center_id, (int) $brand->ID, false ),
+				esc_html( get_the_title( $brand ) )
+			);
+		}
+		echo '</select></label>';
+		echo '<div class="sp-field"><span class="sp-label">Thương hiệu con</span><div class="sp-brand-picks">';
+		foreach ( $brands as $brand ) {
+			printf(
+				'<label><input type="checkbox" name="sp_home[brand_child_ids][]" value="%1$d" %2$s> %3$s</label>',
+				(int) $brand->ID,
+				checked( in_array( (int) $brand->ID, $child_ids, true ), true, false ),
+				esc_html( get_the_title( $brand ) )
+			);
+		}
+		if ( ! $brands ) {
+			echo '<p>Chưa có thương hiệu. Thêm trong mục Thương hiệu.</p>';
+		}
+		echo '</div></div>';
 	} );
 
 	sp_home_admin_section( 'Báo giá', function () use ( $meta ) {
@@ -456,7 +451,11 @@ function sp_save_homepage_meta( int $post_id ): void {
 	$links    = array( 'hero_btn1_url', 'hero_btn2_url', 'about_btn1_url', 'about_btn2_url', 'project_1_url', 'news_1_url', 'news_2_url', 'news_3_url', 'news_all_url' );
 
 	foreach ( $defaults as $key => $default ) {
-		if ( 'brands' === $key ) {
+		if ( 'brands' === $key || 'brand_child_ids' === $key ) {
+			continue;
+		}
+		if ( 'brand_center_id' === $key ) {
+			$out[ $key ] = (string) absint( isset( $raw[ $key ] ) ? $raw[ $key ] : 0 );
 			continue;
 		}
 		if ( 'news_use_posts' === $key ) {
@@ -475,20 +474,17 @@ function sp_save_homepage_meta( int $post_id ): void {
 		}
 	}
 
-	$brands_in = isset( $raw['brands'] ) && is_array( $raw['brands'] ) ? $raw['brands'] : array();
-	$brands    = array();
-	foreach ( $defaults['brands'] as $i => $fallback ) {
-		$row = isset( $brands_in[ $i ] ) && is_array( $brands_in[ $i ] ) ? $brands_in[ $i ] : array();
-		$brands[] = array(
-			'label'    => isset( $row['label'] ) ? sanitize_text_field( (string) $row['label'] ) : $fallback['label'],
-			'color'    => isset( $row['color'] ) ? sanitize_key( (string) $row['color'] ) : $fallback['color'],
-			'image'    => isset( $row['image'] ) ? sanitize_file_name( (string) $row['image'] ) : $fallback['image'],
-			'image_id' => isset( $row['image_id'] ) ? (string) absint( $row['image_id'] ) : '',
-			'x'        => isset( $row['x'] ) ? sanitize_text_field( (string) $row['x'] ) : $fallback['x'],
-			'y'        => isset( $row['y'] ) ? sanitize_text_field( (string) $row['y'] ) : $fallback['y'],
-		);
+	$child_in = isset( $raw['brand_child_ids'] ) && is_array( $raw['brand_child_ids'] ) ? $raw['brand_child_ids'] : array();
+	$child_ids = array();
+	foreach ( $child_in as $child_id ) {
+		$child_id = absint( $child_id );
+		if ( $child_id > 0 ) {
+			$child_ids[] = $child_id;
+		}
 	}
-	$out['brands'] = $brands;
+	$out['brand_child_ids'] = array_values( array_unique( $child_ids ) );
+	$stored_brands          = get_post_meta( $post_id, SP_HOME_META_KEY, true );
+	$out['brands']          = ( is_array( $stored_brands ) && ! empty( $stored_brands['brands'] ) && is_array( $stored_brands['brands'] ) ) ? $stored_brands['brands'] : $defaults['brands'];
 
 	update_post_meta( $post_id, SP_HOME_META_KEY, $out );
 }

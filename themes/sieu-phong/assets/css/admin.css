@@ -8,6 +8,8 @@
 .sp-brand-logo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp-brand-logo .sp-image-preview img{max-width:72px;max-height:36px;width:auto;height:auto;margin:0;object-fit:contain;background:#f6f7f7;border-radius:4px}
 .sp-brand-help{margin:0 0 12px;color:#50575e}
+.sp-brand-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:6px}
+.sp-brand-picks label{display:flex;align-items:center;gap:6px}
 @media (max-width:782px){
 	.sp-brand-row{grid-template-columns:1fr}
 }

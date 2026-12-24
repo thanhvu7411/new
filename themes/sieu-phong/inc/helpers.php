@@ -78,6 +78,9 @@ function sp_home_link( string $url ): string {
 	if ( '#' === $url[0] ) {
 		return home_url( '/' ) . $url;
 	}
+	if ( '/' === $url[0] && ( ! isset( $url[1] ) || '/' !== $url[1] ) ) {
+		return home_url( $url );
+	}
 	return $url;
 }
 
