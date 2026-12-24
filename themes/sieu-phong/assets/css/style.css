@@ -783,11 +783,14 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 }
 .brand-orbit::before{width:700px;height:700px}
 .brand-orbit::after{width:450px;height:450px}
+.brand-orbit::before,.brand-orbit::after{pointer-events:none}
 .brand-ring{
 	position:absolute;
 	inset:0;
+	pointer-events:none;
 	animation:sp-brand-orbit 78s linear infinite;
 }
+.brand-ring .bo{pointer-events:auto}
 .brand-ring-inner{animation-duration:56s}
 .brand-ring .bo{
 	left:50%;
