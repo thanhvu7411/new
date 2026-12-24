@@ -92,6 +92,21 @@ function sp_home_defaults(): array {
 		'why_3_title'         => 'Đội ngũ kỹ thuật giàu kinh nghiệm',
 		'why_4_title'         => 'Bảo Hành Toàn Diện',
 		'why_5_title'         => 'Tư Vấn Chuyên Sâu',
+		'why_1_media'         => 'icon',
+		'why_1_icon'          => 'filter',
+		'why_1_image'         => 0,
+		'why_2_media'         => 'icon',
+		'why_2_icon'          => 'hand-holding-heart',
+		'why_2_image'         => 0,
+		'why_3_media'         => 'icon',
+		'why_3_icon'          => 'shield',
+		'why_3_image'         => 0,
+		'why_4_media'         => 'icon',
+		'why_4_icon'          => 'gear',
+		'why_4_image'         => 0,
+		'why_5_media'         => 'icon',
+		'why_5_icon'          => 'bullseye',
+		'why_5_image'         => 0,
 		'project_1_image'     => 0,
 		'project_1_place'     => 'Bình Thạnh, TP.HCM',
 		'project_1_title'     => 'Công Trình PCCC Vinhome Central Park - Toà Landmark 81',
@@ -309,7 +324,9 @@ function sp_render_home_metabox( WP_Post $post ): void {
 		sp_home_admin_text( 'why_eyebrow', 'Nhãn nhỏ', $meta );
 		sp_home_admin_area( 'why_title', 'Tiêu đề', $meta );
 		for ( $i = 1; $i <= 5; $i++ ) {
-			sp_home_admin_text( "why_{$i}_title", 'Mục ' . $i, $meta );
+			echo '<h4>Mục ' . esc_html( (string) $i ) . '</h4>';
+			sp_home_admin_text( "why_{$i}_title", 'Tiêu đề', $meta );
+			sp_home_admin_why_media( $i, $meta );
 		}
 	} );
 
@@ -410,8 +427,71 @@ function sp_home_admin_area( string $key, string $label, array $meta ): void {
 }
 
 /**
+ * @return array<string,string>
+ */
+function sp_home_why_icons(): array {
+	return array(
+		'filter'             => 'Lọc',
+		'hand-holding-heart' => 'Hỗ trợ',
+		'shield'             => 'Khiên',
+		'gear'               => 'Bánh răng',
+		'bullseye'           => 'Mục tiêu',
+		'certificate'        => 'Chứng nhận',
+		'screwdriver-wrench' => 'Kỹ thuật',
+		'comments'           => 'Tư vấn',
+		'award'              => 'Giải thưởng',
+		'check'              => 'Đạt chuẩn',
+		'truck'              => 'Giao hàng',
+		'headset'            => 'Hotline',
+		'industry'           => 'Công nghiệp',
+		'droplet'            => 'Nước',
+		'gauge-high'         => 'Áp lực',
+	);
+}
+
+/**
  * @param array<string,mixed> $meta Meta.
  */
+function sp_home_admin_why_media( int $index, array $meta ): void {
+	$media_key = 'why_' . $index . '_media';
+	$icon_key  = 'why_' . $index . '_icon';
+	$image_key = 'why_' . $index . '_image';
+	$media     = 'image' === (string) ( $meta[ $media_key ] ?? 'icon' ) ? 'image' : 'icon';
+	$icon      = (string) ( $meta[ $icon_key ] ?? '' );
+	$icons     = sp_home_why_icons();
+	if ( '' !== $icon && ! isset( $icons[ $icon ] ) ) {
+		$icons[ $icon ] = $icon;
+	}
+	$image_id = absint( $meta[ $image_key ] ?? 0 );
+	$url      = $image_id ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '';
+	?>
+	<div class="sp-field">
+		<span class="sp-label">Hiển thị</span>
+		<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="icon" <?php checked( $media, 'icon' ); ?>> Icon</label>
+		<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="image" <?php checked( $media, 'image' ); ?>> Ảnh</label>
+	</div>
+	<label class="sp-field">
+		<span class="sp-label">Icon</span>
+		<select name="sp_home[<?php echo esc_attr( $icon_key ); ?>]">
+			<?php foreach ( $icons as $name => $label ) : ?>
+				<option value="<?php echo esc_attr( $name ); ?>" <?php selected( $icon, $name ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</label>
+	<div class="sp-field" data-sp-image-field data-sp-image-optional>
+		<span class="sp-label">Ảnh</span>
+		<input type="hidden" name="sp_home[<?php echo esc_attr( $image_key ); ?>]" value="<?php echo esc_attr( (string) $image_id ); ?>" data-sp-image-id>
+		<div class="sp-image-preview" data-sp-image-preview>
+			<?php if ( $url ) : ?>
+				<img src="<?php echo esc_url( $url ); ?>" alt="">
+			<?php endif; ?>
+		</div>
+		<button type="button" class="button" data-sp-image-pick><?php echo esc_html__( 'Chọn ảnh', 'sieu-phong' ); ?></button>
+		<button type="button" class="button-link" data-sp-image-clear><?php echo esc_html__( 'Bỏ ảnh', 'sieu-phong' ); ?></button>
+	</div>
+	<?php
+}
+
 function sp_home_admin_image( string $key, string $label, array $meta ): void {
 	$url = sp_image_url( $meta[ $key ] ?? 0, sp_home_image_fallbacks()[ $key ] ?? '' );
 	?>
@@ -449,7 +529,7 @@ function sp_save_homepage_meta( int $post_id ): void {
 	$defaults = sp_home_defaults();
 	$raw      = wp_unslash( $_POST['sp_home'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$out      = array();
-	$images   = array_keys( sp_home_image_fallbacks() );
+	$images   = array_merge( array_keys( sp_home_image_fallbacks() ), array( 'why_1_image', 'why_2_image', 'why_3_image', 'why_4_image', 'why_5_image' ) );
 	$areas    = array( 'about_text', 'about_quote', 'why_title', 'quote_title', 'quote_text', 'sol_1_title', 'sol_1_text', 'sol_2_title', 'sol_2_text', 'sol_3_title', 'sol_3_text', 'sol_4_title', 'sol_4_text', 'news_1_text', 'news_2_text', 'news_3_text' );
 	$links    = array( 'hero_btn1_url', 'hero_btn2_url', 'about_btn1_url', 'about_btn2_url', 'project_1_url', 'news_1_url', 'news_2_url', 'news_3_url', 'news_all_url' );
 
@@ -466,6 +546,15 @@ function sp_save_homepage_meta( int $post_id ): void {
 			continue;
 		}
 		$value = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : (string) $default;
+		if ( preg_match( '/^why_[1-5]_media$/', $key ) ) {
+			$out[ $key ] = 'image' === $value ? 'image' : 'icon';
+			continue;
+		}
+		if ( preg_match( '/^why_[1-5]_icon$/', $key ) ) {
+			$icon = strtolower( preg_replace( '/[^a-z0-9-]/', '', $value ) );
+			$out[ $key ] = '' !== $icon ? $icon : (string) $default;
+			continue;
+		}
 		if ( in_array( $key, $images, true ) ) {
 			$out[ $key ] = absint( $value );
 		} elseif ( in_array( $key, $areas, true ) ) {

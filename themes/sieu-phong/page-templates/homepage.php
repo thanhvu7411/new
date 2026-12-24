@@ -14,14 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$why_icons = array(
-	1 => 'filter',
-	2 => 'hand-holding-heart',
-	3 => 'shield',
-	4 => 'gear',
-	5 => 'bullseye',
-);
-
 ?>
 <main>
 <section class="hero">
@@ -94,7 +86,15 @@ $why_icons = array(
 		<div class="why-grid">
 			<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
 				<article class="why-card">
-					<?php echo sp_icon( $why_icons[ $i ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php
+					$why_media = 'image' === (string) sp_home( "why_{$i}_media" ) ? 'image' : 'icon';
+					$why_image = 'image' === $why_media ? sp_home_image( "why_{$i}_image" ) : '';
+					if ( $why_image ) :
+						?>
+						<img src="<?php echo esc_url( $why_image ); ?>" alt="">
+					<?php else : ?>
+						<?php echo sp_icon( (string) sp_home( "why_{$i}_icon", 'circle-check' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php endif; ?>
 					<h3><?php echo esc_html( sp_home( "why_{$i}_title" ) ); ?></h3>
 				</article>
 			<?php endfor; ?>
