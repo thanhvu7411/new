@@ -38,6 +38,7 @@ function sp_brand_defaults(): array {
 		'intro_eyebrow'    => 'Giới thiệu',
 		'intro_title'      => '',
 		'intro_text'       => '',
+		'intro_image_id'   => '',
 		'price_eyebrow'    => 'Danh mục sản phẩm & giá bán',
 		'price_title'      => '',
 		'price_text'       => 'Dùng ô tìm kiếm để lọc nhanh theo model, công suất hoặc điện áp.',
@@ -436,7 +437,20 @@ function sp_render_brand_metabox( WP_Post $post ): void {
 			sp_brand_admin_text( 'intro_eyebrow', 'Nhãn nhỏ', $meta );
 			sp_brand_admin_text( 'intro_title', 'Tiêu đề', $meta );
 			sp_brand_admin_area( 'intro_text', 'Nội dung', $meta );
+			$intro_image = absint( $meta['intro_image_id'] );
+			$intro_url   = $intro_image ? wp_get_attachment_image_url( $intro_image, 'medium' ) : '';
 			?>
+			<div class="sp-field" data-sp-image-field>
+				<span class="sp-label">Ảnh bên phải</span>
+				<input type="hidden" name="sp_brand[intro_image_id]" value="<?php echo esc_attr( (string) $intro_image ); ?>" data-sp-image-id>
+				<div class="sp-image-preview" data-sp-image-preview>
+					<?php if ( $intro_url ) : ?>
+						<img src="<?php echo esc_url( $intro_url ); ?>" alt="">
+					<?php endif; ?>
+				</div>
+				<button type="button" class="button" data-sp-image-pick>Chọn ảnh</button>
+				<button type="button" class="button-link" data-sp-image-clear>Bỏ ảnh</button>
+			</div>
 		</section>
 		<section class="sp-home-sec">
 			<h3>Bảng giá</h3>
@@ -517,7 +531,7 @@ function sp_save_brand_meta( int $post_id ): void {
 	$links = array( 'hero_btn1_url', 'hero_btn2_url' );
 	foreach ( sp_brand_defaults() as $key => $default ) {
 		$value = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
-		if ( 'hero_image_id' === $key ) {
+		if ( 'hero_image_id' === $key || 'intro_image_id' === $key ) {
 			$out[ $key ] = (string) absint( $value );
 		} elseif ( in_array( $key, $areas, true ) ) {
 			$out[ $key ] = sanitize_textarea_field( $value );

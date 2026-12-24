@@ -21,6 +21,11 @@ while ( have_posts() ) :
 	if ( ! $hero_url && has_post_thumbnail( $post_id ) ) {
 		$hero_url = get_the_post_thumbnail_url( $post_id, 'large' );
 	}
+	$intro_image = absint( $meta['intro_image_id'] );
+	$intro_url   = $intro_image ? wp_get_attachment_image_url( $intro_image, 'large' ) : '';
+	if ( ! $intro_url ) {
+		$intro_url = $hero_url;
+	}
 	$industries = sp_brand_industry_list( $meta['industries'] );
 	$labels     = sp_brand_price_labels();
 	$voltages   = array();
@@ -71,11 +76,18 @@ while ( have_posts() ) :
 	</section>
 
 	<section class="brand-intro section" id="gioi-thieu-thuong-hieu">
-		<div class="container">
-			<p class="eyebrow"><?php echo esc_html( $meta['intro_eyebrow'] ); ?></p>
-			<h2><?php echo esc_html( $meta['intro_title'] ); ?></h2>
-			<?php if ( $meta['intro_text'] ) : ?>
-				<p class="brand-lead"><?php echo nl2br( esc_html( $meta['intro_text'] ) ); ?></p>
+		<div class="container brand-intro-grid<?php echo $intro_url ? '' : ' brand-intro-grid--text'; ?>">
+			<div class="brand-intro-copy">
+				<p class="eyebrow"><?php echo esc_html( $meta['intro_eyebrow'] ); ?></p>
+				<h2><?php echo esc_html( $meta['intro_title'] ); ?></h2>
+				<?php if ( $meta['intro_text'] ) : ?>
+					<p class="brand-lead"><?php echo nl2br( esc_html( $meta['intro_text'] ) ); ?></p>
+				<?php endif; ?>
+			</div>
+			<?php if ( $intro_url ) : ?>
+				<div class="brand-intro-media">
+					<img src="<?php echo esc_url( $intro_url ); ?>" alt="<?php echo esc_attr( $meta['intro_title'] ); ?>">
+				</div>
 			<?php endif; ?>
 		</div>
 	</section>
