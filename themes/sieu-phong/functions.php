@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SP_THEME_VERSION', '1.1.29' );
+define( 'SP_THEME_VERSION', '1.1.30' );
 define( 'SP_THEME_DIR', get_template_directory() );
 define( 'SP_THEME_URI', get_template_directory_uri() );
 
@@ -60,7 +60,7 @@ function sp_enqueue_assets(): void {
 add_action( 'wp_enqueue_scripts', 'sp_enqueue_assets' );
 
 /**
- * Figma header shows a caret on Giới Thiệu and Sản Phẩm.
+ * Show the header caret only on primary items that have a submenu.
  *
  * @param string   $title Menu title.
  * @param WP_Post  $item  Menu item.
@@ -71,8 +71,8 @@ function sp_primary_menu_caret( string $title, $item, $args, int $depth ): strin
 	if ( empty( $args->theme_location ) || 'primary' !== $args->theme_location || $depth > 0 ) {
 		return $title;
 	}
-	$label = isset( $item->title ) ? (string) $item->title : '';
-	if ( in_array( $label, array( 'Giới Thiệu', 'Sản Phẩm' ), true ) ) {
+	$classes = isset( $item->classes ) && is_array( $item->classes ) ? $item->classes : array();
+	if ( in_array( 'menu-item-has-children', $classes, true ) ) {
 		$title .= ' <span class="caret">' . sp_icon( 'chevron-down' ) . '</span>';
 	}
 	return $title;
