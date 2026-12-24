@@ -50,9 +50,12 @@ function sp_project_image( int $post_id ): string {
  * Introduction HTML from the project metabox field «Giới thiệu».
  */
 function sp_project_intro_html( int $post_id ): string {
-	$intro = get_post_meta( $post_id, '_lamda_wysiwyg_uz5q', true );
+	$intro = get_post_meta( $post_id, '_lamda_gioi_thieu_duan', true );
+	if ( ! is_string( $intro ) || '' === trim( wp_strip_all_tags( $intro ) ) ) {
+		$intro = get_post_meta( $post_id, '_lamda_wysiwyg_uz5q', true );
+	}
 	if ( ! is_string( $intro ) || '' === trim( $intro ) ) {
-		$post = get_post( $post_id );
+		$post  = get_post( $post_id );
 		$intro = $post ? (string) $post->post_content : '';
 	}
 	return $intro;
@@ -64,7 +67,10 @@ function sp_project_intro_html( int $post_id ): string {
  * @return array<int,int>
  */
 function sp_project_gallery_ids( int $post_id ): array {
-	$raw = get_post_meta( $post_id, '_lamda_gallery_a9y7', true );
+	$raw = get_post_meta( $post_id, '_lamda_gallery_duan', true );
+	if ( '' === $raw || false === $raw || array() === $raw ) {
+		$raw = get_post_meta( $post_id, '_lamda_gallery_a9y7', true );
+	}
 	$ids = array();
 	if ( is_array( $raw ) ) {
 		foreach ( $raw as $id ) {
