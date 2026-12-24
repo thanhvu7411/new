@@ -90,6 +90,23 @@ function sps_render_product_row( array $products ): void {
 	echo '</div>';
 }
 
+/**
+ * @param array<int,WC_Product> $products Products.
+ */
+function sps_render_product_slider( array $products ): void {
+	echo '<div class="sps-product-slider" data-sps-product-slider>';
+	echo '<button type="button" class="sps-slider-btn sps-slider-prev" data-sps-slide="-1" aria-label="Sản phẩm trước">' . sps_icon( 'chevron-left' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<div class="sps-product-slider-viewport"><div class="sps-product-slider-track">';
+	foreach ( $products as $product ) {
+		if ( $product instanceof WC_Product ) {
+			sps_render_product_card( $product );
+		}
+	}
+	echo '</div></div>';
+	echo '<button type="button" class="sps-slider-btn sps-slider-next" data-sps-slide="1" aria-label="Sản phẩm sau">' . sps_icon( 'chevron-right' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '</div>';
+}
+
 add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
 
 /**

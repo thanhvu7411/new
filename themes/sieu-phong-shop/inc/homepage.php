@@ -64,6 +64,7 @@ function sps_home_defaults(): array {
 		'tab_3_slug'       => 'may-bom-cong-nghiep',
 		'tab_4'            => 'Máy Bơm PCCC',
 		'tab_4_slug'       => 'may-bom-pccc',
+		'tab_count'        => '10',
 		'brand_1_image'    => 0,
 		'brand_1_slug'     => 'wilo',
 		'brand_1_alt'      => 'Máy bơm nước Wilo công nghệ Đức',
@@ -221,7 +222,7 @@ function sps_is_home_template( int $post_id ): bool {
  *
  * @return array<int,WC_Product>
  */
-function sps_home_products( string $taxonomy = '', string $slug = '', int $limit = 5 ): array {
+function sps_home_products( string $taxonomy = '', string $slug = '', int $limit = 5, bool $fallback = true ): array {
 	$args = array( 'limit' => $limit );
 	if ( '' !== $taxonomy && '' !== $slug ) {
 		$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
@@ -233,10 +234,45 @@ function sps_home_products( string $taxonomy = '', string $slug = '', int $limit
 		);
 	}
 	$products = sps_query_products( $args );
-	if ( count( $products ) < 1 && '' !== $slug ) {
+	if ( $fallback && count( $products ) < 1 && '' !== $slug ) {
 		$products = sps_query_products( array( 'limit' => $limit ) );
 	}
 	return $products;
+}
+
+function sps_home_tab_count(): int {
+	return sps_home_tab_count_from_meta( sps_get_home_meta() );
+}
+
+/**
+ * @param array<string,mixed> $meta Meta.
+ */
+function sps_home_tab_count_from_meta( array $meta ): int {
+	$count = isset( $meta['tab_count'] ) ? absint( $meta['tab_count'] ) : 10;
+	return max( 1, min( 24, $count ? $count : 10 ) );
+}
+
+/**
+ * @return array<int,array{label:string,slug:string}>
+ */
+function sps_home_tabs(): array {
+	$tabs = array();
+	for ( $i = 1; $i <= 4; $i++ ) {
+		$slug  = sanitize_title( (string) sps_home( 'tab_' . $i . '_slug' ) );
+		$label = trim( (string) sps_home( 'tab_' . $i ) );
+		if ( '' === $slug && '' === $label ) {
+			continue;
+		}
+		if ( '' === $label && '' !== $slug ) {
+			$term = get_term_by( 'slug', $slug, 'product_cat' );
+			$label = $term instanceof WP_Term ? $term->name : $slug;
+		}
+		$tabs[] = array(
+			'label' => $label,
+			'slug'  => $slug,
+		);
+	}
+	return $tabs;
 }
 
 function sps_register_home_metabox(): void {
@@ -295,10 +331,39 @@ function sps_render_home_metabox( WP_Post $post ): void {
 			sps_home_admin_text( 'new_all', 'Link xem tất cả', $meta );
 			sps_home_admin_image( 'promo_image', 'Banner khuyến mãi', $meta );
 			sps_home_admin_text( 'promo_alt', 'Mô tả banner', $meta );
-			for ( $i = 1; $i <= 4; $i++ ) {
-				sps_home_admin_text( 'tab_' . $i, 'Tab ' . $i, $meta );
-				sps_home_admin_text( 'tab_' . $i . '_slug', 'Slug tab ' . $i, $meta );
+			echo '<p>Chọn tối đa 4 danh mục cho tab sản phẩm. Để trống danh mục nếu không hiện tab đó.</p>';
+			$product_cats = get_terms(
+				array(
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => false,
+				)
+			);
+			if ( ! is_array( $product_cats ) ) {
+				$product_cats = array();
 			}
+			for ( $i = 1; $i <= 4; $i++ ) {
+				sps_home_admin_text( 'tab_' . $i, 'Tên tab ' . $i, $meta );
+				$current = (string) ( isset( $meta[ 'tab_' . $i . '_slug' ] ) ? $meta[ 'tab_' . $i . '_slug' ] : '' );
+				echo '<label class="sp-field"><span class="sp-label">Danh mục tab ' . esc_html( (string) $i ) . '</span>';
+				echo '<select class="widefat" name="sps_home[tab_' . esc_attr( (string) $i ) . '_slug]">';
+				echo '<option value="">Không hiện tab</option>';
+				foreach ( $product_cats as $term ) {
+					if ( ! $term instanceof WP_Term || 'chua-phan-loai' === $term->slug ) {
+						continue;
+					}
+					printf(
+						'<option value="%1$s"%2$s>%3$s</option>',
+						esc_attr( $term->slug ),
+						selected( $current, $term->slug, false ),
+						esc_html( $term->name )
+					);
+				}
+				echo '</select></label>';
+			}
+			printf(
+				'<label class="sp-field"><span class="sp-label">Số sản phẩm mỗi tab</span><input type="number" min="1" max="24" name="sps_home[tab_count]" value="%s"></label>',
+				esc_attr( (string) sps_home_tab_count_from_meta( $meta ) )
+			);
 			for ( $i = 1; $i <= 3; $i++ ) {
 				sps_home_admin_image( 'brand_' . $i . '_image', 'Banner thương hiệu ' . $i, $meta );
 				sps_home_admin_text( 'brand_' . $i . '_slug', 'Slug thương hiệu ' . $i, $meta );
@@ -434,6 +499,10 @@ function sps_save_homepage_meta( int $post_id ): void {
 			$out[ $key ] = sanitize_textarea_field( $value );
 		} elseif ( in_array( $key, $links, true ) ) {
 			$out[ $key ] = sps_sanitize_link( $value );
+		} elseif ( 'tab_count' === $key ) {
+			$out[ $key ] = (string) max( 1, min( 24, absint( $value ) ) );
+		} elseif ( preg_match( '/^tab_[1-4]_slug$/', $key ) ) {
+			$out[ $key ] = sanitize_title( $value );
 		} else {
 			$out[ $key ] = sanitize_text_field( $value );
 		}

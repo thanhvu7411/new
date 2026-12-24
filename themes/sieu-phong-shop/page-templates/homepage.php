@@ -72,25 +72,31 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 	</div>
 </div></section>
 
+<?php $home_tabs = sps_home_tabs(); ?>
+<?php if ( $home_tabs ) : ?>
 <section class="section shop-band"><div class="container">
-	<div class="prod-head">
+	<div class="prod-head sps-tab-head">
 		<div class="tabs" role="tablist" data-sps-tabs>
-			<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-				<?php if ( 1 === $i ) : ?>
-					<h2><button type="button" class="is-active" data-tab="<?php echo esc_attr( (string) $i ); ?>"><?php echo esc_html( sps_home( 'tab_' . $i ) ); ?></button></h2>
-				<?php else : ?>
-					<button type="button" data-tab="<?php echo esc_attr( (string) $i ); ?>"><?php echo esc_html( sps_home( 'tab_' . $i ) ); ?></button>
-				<?php endif; ?>
-			<?php endfor; ?>
+			<?php foreach ( $home_tabs as $index => $tab ) : ?>
+				<button type="button" class="<?php echo 0 === $index ? 'is-active' : ''; ?>" data-tab="<?php echo esc_attr( (string) $index ); ?>" role="tab" aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"><?php echo esc_html( $tab['label'] ); ?></button>
+			<?php endforeach; ?>
 		</div>
-		<a href="<?php echo esc_url( sps_shop_url() ); ?>"><?php echo esc_html( sps_home( 'new_all' ) ); ?></a>
+		<a class="sps-tab-all" href="<?php echo esc_url( sps_shop_url() ); ?>"><?php echo esc_html( sps_home( 'new_all' ) ); ?></a>
 	</div>
-	<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-		<div class="sps-tab-panel" data-panel="<?php echo esc_attr( (string) $i ); ?>" <?php echo 1 === $i ? '' : 'hidden'; ?>>
-			<?php sps_render_product_row( sps_home_products( 'product_cat', (string) sps_home( 'tab_' . $i . '_slug' ), 5 ) ); ?>
+	<?php foreach ( $home_tabs as $index => $tab ) : ?>
+		<div class="sps-tab-panel" data-panel="<?php echo esc_attr( (string) $index ); ?>" <?php echo 0 === $index ? '' : 'hidden'; ?>>
+			<?php
+			$tab_products = sps_home_products( 'product_cat', $tab['slug'], sps_home_tab_count(), false );
+			if ( $tab_products ) {
+				sps_render_product_slider( $tab_products );
+			} else {
+				echo '<p class="sps-empty">Chưa có sản phẩm trong danh mục này.</p>';
+			}
+			?>
 		</div>
-	<?php endfor; ?>
+	<?php endforeach; ?>
 </div></section>
+<?php endif; ?>
 
 <?php for ( $i = 1; $i <= 3; $i++ ) : ?>
 <section class="section" style="padding-top:0"><div class="container">

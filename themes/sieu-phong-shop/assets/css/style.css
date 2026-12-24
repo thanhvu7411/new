@@ -794,3 +794,32 @@ body.sps-lightbox-open{overflow:hidden}
  .prod-row.sps-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sps-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.shop-band{background:#f4f9fc}
+.sps-tab-head{align-items:flex-end;margin-bottom:22px;border-bottom:1px solid #e3eef5}
+.sps-tab-head .tabs{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:28px;overflow-x:auto;overflow-y:hidden;padding-top:14px;scrollbar-width:none}
+.sps-tab-head .tabs::-webkit-scrollbar{display:none}
+.sps-tab-head .tabs button{position:relative;background:none;border:0;padding:0 0 12px;font-size:18px;line-height:1.2;font-weight:600;color:#9aadb8;white-space:nowrap;cursor:pointer}
+.sps-tab-head .tabs button.is-active{color:#1c1c1c;font-weight:800}
+.sps-tab-head .tabs button.is-active::before{content:"";position:absolute;left:0;top:-14px;width:46px;height:2px;background:#1c8dc8}
+.sps-tab-head .tabs button.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#1c8dc8}
+.sps-tab-all{flex:none;color:#1c8dc8;font-size:14px;font-weight:600;text-decoration:underline;padding-bottom:12px;white-space:nowrap}
+.sps-product-slider{position:relative}
+.sps-product-slider-viewport{overflow:hidden;container-type:inline-size}
+.sps-product-slider-track{display:flex;gap:16px;transition:transform .35s ease;width:max-content}
+.sps-product-slider-track .product{flex:0 0 calc((100cqw - 64px) / 5);width:calc((100cqw - 64px) / 5);max-width:none}
+.sps-slider-btn{position:absolute;top:42%;z-index:3;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#8aa0ad;box-shadow:0 6px 18px rgba(7,90,134,.16);cursor:pointer;display:grid;place-items:center}
+.sps-slider-prev{left:-18px}
+.sps-slider-next{right:-18px}
+.sps-slider-btn[hidden]{display:none}
+.sps-slider-btn:disabled{opacity:.35;cursor:default}
+@media(max-width:1100px){
+ .sps-product-slider-track .product{flex-basis:calc((100cqw - 32px) / 3);width:calc((100cqw - 32px) / 3)}
+}
+@media(max-width:820px){
+ .sps-tab-head{align-items:flex-start;flex-direction:column}
+ .sps-tab-head .tabs{width:100%;gap:18px}
+ .sps-tab-head .tabs button{font-size:15px}
+ .sps-product-slider-track .product{flex-basis:calc((100cqw - 16px) / 2);width:calc((100cqw - 16px) / 2)}
+ .sps-slider-prev{left:0}
+ .sps-slider-next{right:0}
+}
