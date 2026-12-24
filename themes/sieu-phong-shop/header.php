@@ -7,7 +7,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$logo = sps_logo_url();
+$logo         = sps_logo_url();
+$hotline_icon = sps_image_url( 0, 'ban-hang-icon-009-energy-icons-phone-call-20-bold' );
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -71,7 +72,13 @@ $logo = sps_logo_url();
 		</form>
 	</div>
 	<div class="hotline-box">
-		<span class="ph"><?php echo sps_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+		<span class="ph">
+			<?php if ( $hotline_icon ) : ?>
+				<img src="<?php echo esc_url( $hotline_icon ); ?>" alt="">
+			<?php else : ?>
+				<?php echo sps_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php endif; ?>
+		</span>
 		<span>
 			<small><?php echo esc_html( sps_get_option( 'hotline_label' ) ); ?></small>
 			<strong><?php echo esc_html( sps_get_option( 'hotline_1' ) ); ?></strong>
