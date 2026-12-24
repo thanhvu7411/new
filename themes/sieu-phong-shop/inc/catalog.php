@@ -84,6 +84,64 @@ function sps_brand_logo_id( WP_Term $term ): int {
 /**
  * @return array<int,WP_Term>
  */
+/**
+ * Category cards for the shop page, matching the homepage grid.
+ * Empty categories stay visible.
+ *
+ * @return array<int,array{label:string,slug:string,image:string}>
+ */
+function sps_shop_category_cards(): array {
+	$cards = array();
+	$seen  = array();
+	$home  = function_exists( 'sps_home' ) ? sps_home( 'categories', array() ) : array();
+	if ( is_array( $home ) ) {
+		foreach ( $home as $cat ) {
+			if ( ! is_array( $cat ) ) {
+				continue;
+			}
+			$slug = isset( $cat['slug'] ) ? sanitize_title( (string) $cat['slug'] ) : '';
+			if ( '' === $slug || isset( $seen[ $slug ] ) ) {
+				continue;
+			}
+			$term = get_term_by( 'slug', $slug, 'product_cat' );
+			if ( ! $term instanceof WP_Term ) {
+				continue;
+			}
+			$image = sps_image_url( isset( $cat['image_id'] ) ? $cat['image_id'] : 0, isset( $cat['image'] ) ? (string) $cat['image'] : '' );
+			if ( '' === $image ) {
+				$thumb = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+				$image = $thumb ? (string) wp_get_attachment_image_url( $thumb, 'medium' ) : '';
+			}
+			$cards[]      = array(
+				'label' => isset( $cat['label'] ) && '' !== trim( (string) $cat['label'] ) ? (string) $cat['label'] : $term->name,
+				'slug'  => $slug,
+				'image' => $image,
+			);
+			$seen[ $slug ] = true;
+		}
+	}
+	return $cards;
+}
+
+function sps_render_shop_category_grid(): void {
+	$cards = sps_shop_category_cards();
+	if ( ! $cards ) {
+		return;
+	}
+	echo '<div class="sps-shop-cats">';
+	echo '<div class="prod-head"><h2>Danh Mục Sản Phẩm</h2></div>';
+	echo '<div class="cat-grid">';
+	foreach ( $cards as $card ) {
+		echo '<a class="cat-item" href="' . esc_url( sps_term_url( $card['slug'] ) ) . '">';
+		if ( '' !== $card['image'] ) {
+			echo '<img src="' . esc_url( $card['image'] ) . '" alt="' . esc_attr( $card['label'] ) . '">';
+		}
+		echo '<span>' . esc_html( $card['label'] ) . '</span>';
+		echo '</a>';
+	}
+	echo '</div></div>';
+}
+
 function sps_archive_categories(): array {
 	$parent = 0;
 	if ( is_product_category() ) {

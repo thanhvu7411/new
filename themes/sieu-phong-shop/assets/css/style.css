@@ -762,6 +762,9 @@ body.sps-lightbox-open{overflow:hidden}
  .logo-wedge{height:86px;background:#fff}
  .logo-wedge:before,.logo-wedge:after{display:none}
 }
+.sps-shop-cats{margin:0 0 28px}
+.sps-shop-cats .prod-head{margin-bottom:18px}
+.sps-shop-cats .prod-head h2{font-size:28px}
 .sps-cat-strip{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px}
 .sps-cat-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #d5e7f2;border-radius:999px;padding:8px 14px;background:#fff;color:var(--ink);font-weight:700;font-size:14px}
 .sps-cat-chip img{width:28px;height:28px;border-radius:50%;object-fit:cover}

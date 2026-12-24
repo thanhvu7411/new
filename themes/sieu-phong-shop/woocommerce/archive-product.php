@@ -21,7 +21,9 @@ $current_cat = ( 'product_cat' === $request['context'] ) ? $request['term'] : ''
 			<h1><?php woocommerce_page_title(); ?></h1>
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Về trang chủ</a>
 		</div>
-		<?php if ( $categories ) : ?>
+		<?php if ( is_shop() ) : ?>
+			<?php sps_render_shop_category_grid(); ?>
+		<?php elseif ( $categories ) : ?>
 			<nav class="sps-cat-strip" aria-label="Danh mục sản phẩm">
 				<a class="sps-cat-chip<?php echo '' === $current_cat ? ' is-active' : ''; ?>" href="<?php echo esc_url( sps_shop_url() ); ?>">Tất cả</a>
 				<?php foreach ( $categories as $category ) : ?>
