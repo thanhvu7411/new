@@ -787,7 +787,10 @@ body.sps-lightbox-open{overflow:hidden}
 .sps-catalog-count{margin:0 0 14px;color:var(--muted);font-weight:600}
 .prod-row.sps-archive-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sps-catalog-main.is-loading{opacity:.55;pointer-events:none}
-.sps-pagination button.page-numbers{cursor:pointer;font:inherit}
+.sps-pagination a.page-numbers{cursor:pointer}
+@media(min-width:821px){
+ .sps-filters,.sps-catalog-main{position:sticky;top:16px;align-self:start}
+}
 .sps-brand-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .sps-brand-card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fff;border:1px solid #d7e7f1;border-radius:18px;padding:22px 16px;box-shadow:0 10px 24px rgba(7,90,134,.06)}
 .sps-brand-card:hover{box-shadow:var(--shadow)}

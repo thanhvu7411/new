@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const SPS_BRANDS_TEMPLATE = 'page-templates/brands.php';
-const SPS_CATALOG_PER_PAGE = 20;
+const SPS_CATALOG_PER_PAGE = 32;
 
 function sps_brands_page_url(): string {
 	return sps_page_url( 'thuong-hieu' );
@@ -330,10 +330,52 @@ function sps_catalog_query_args( array $request ): array {
 /**
  * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
  */
+function sps_catalog_base_url( array $request ): string {
+	if ( 'product_cat' === $request['context'] && '' !== $request['term'] ) {
+		return sps_term_url( $request['term'] );
+	}
+	if ( 'product_brand' === $request['context'] && '' !== $request['term'] ) {
+		$link = get_term_link( $request['term'], 'product_brand' );
+		if ( ! is_wp_error( $link ) ) {
+			return $link;
+		}
+	}
+	return sps_shop_url();
+}
+
+/**
+ * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
+ */
+function sps_catalog_page_url( array $request, int $page ): string {
+	$args = array();
+	if ( $request['brands'] && ! ( 'product_brand' === $request['context'] && array( $request['term'] ) === $request['brands'] ) ) {
+		$args['brand'] = $request['brands'];
+	}
+	foreach ( $request['attrs'] as $taxonomy => $slugs ) {
+		if ( $slugs ) {
+			$args[ 'attr_' . $taxonomy ] = implode( ',', $slugs );
+		}
+	}
+	if ( $page > 1 ) {
+		$args['paged'] = $page;
+	}
+	$url = sps_catalog_base_url( $request );
+	return $args ? add_query_arg( $args, $url ) : $url;
+}
+
+/**
+ * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
+ */
 function sps_render_catalog_results( array $request ): void {
 	$query = new WP_Query( sps_catalog_query_args( $request ) );
 	$total = (int) $query->found_posts;
 	$pages = (int) $query->max_num_pages;
+	if ( $pages > 0 && $request['paged'] > $pages ) {
+		$request['paged'] = $pages;
+		$query            = new WP_Query( sps_catalog_query_args( $request ) );
+		$total            = (int) $query->found_posts;
+		$pages            = (int) $query->max_num_pages;
+	}
 	echo '<p class="sps-catalog-count" data-sps-catalog-count>' . esc_html( sprintf( '%d sản phẩm', $total ) ) . '</p>';
 	if ( $query->have_posts() ) {
 		echo '<div class="prod-row sps-archive-grid">';
@@ -349,19 +391,24 @@ function sps_render_catalog_results( array $request ): void {
 	} else {
 		echo '<p class="sps-empty">Không có sản phẩm phù hợp bộ lọc.</p>';
 	}
-	sps_render_catalog_pagination( $request['paged'], $pages );
+	sps_render_catalog_pagination( $request, $pages );
 }
 
-function sps_render_catalog_pagination( int $page, int $pages ): void {
+/**
+ * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
+ */
+function sps_render_catalog_pagination( array $request, int $pages ): void {
 	if ( $pages < 2 ) {
 		return;
 	}
+	$page = $request['paged'];
 	echo '<nav class="sps-pagination" data-sps-catalog-pages aria-label="Phân trang sản phẩm">';
 	for ( $i = 1; $i <= $pages; $i++ ) {
 		printf(
-			'<button type="button" class="page-numbers%1$s" data-page="%2$d">%2$d</button>',
+			'<a class="page-numbers%1$s" data-page="%2$d" href="%3$s">%2$d</a>',
 			$i === $page ? ' current' : '',
-			$i
+			$i,
+			esc_url( sps_catalog_page_url( $request, $i ) )
 		);
 	}
 	echo '</nav>';
@@ -398,3 +445,34 @@ function sps_loop_shop_per_page(): int {
 	return SPS_CATALOG_PER_PAGE;
 }
 add_filter( 'loop_shop_per_page', 'sps_loop_shop_per_page', 20 );
+
+/**
+ * Keep a catalog page available when the product query still has that page.
+ *
+ * @param bool     $preempt  Whether to short-circuit 404 handling.
+ * @param WP_Query $wp_query Main query.
+ */
+function sps_catalog_keep_paged_archive( $preempt, $wp_query ) {
+	if ( $preempt || ! $wp_query instanceof WP_Query || ! $wp_query->is_main_query() ) {
+		return $preempt;
+	}
+	if ( ! $wp_query->is_post_type_archive( 'product' ) && ! $wp_query->is_tax( get_object_taxonomies( 'product' ) ) ) {
+		return $preempt;
+	}
+	$source = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	if ( ! is_array( $source ) ) {
+		$source = array();
+	}
+	$paged = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ), isset( $source['paged'] ) ? absint( $source['paged'] ) : 1 );
+	if ( $paged < 2 ) {
+		return $preempt;
+	}
+	$source['paged'] = $paged;
+	$request         = sps_catalog_request( $source );
+	$catalog         = new WP_Query( sps_catalog_query_args( $request ) );
+	if ( (int) $catalog->found_posts > 0 ) {
+		return true;
+	}
+	return $preempt;
+}
+add_filter( 'pre_handle_404', 'sps_catalog_keep_paged_archive', 10, 2 );

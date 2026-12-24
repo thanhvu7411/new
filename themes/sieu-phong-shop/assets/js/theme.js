@@ -235,7 +235,8 @@
   }
   var form = catalog.querySelector('[data-sps-filter]');
   var results = catalog.querySelector('[data-sps-catalog-results]');
-  var page = 1;
+  var current = catalog.querySelector('[data-sps-catalog-pages] .current');
+  var page = current ? parseInt(current.getAttribute('data-page'), 10) || 1 : 1;
 
   function selected(name) {
     return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (input) {
@@ -243,7 +244,7 @@
     });
   }
 
-  function load(nextPage) {
+  function load(nextPage, fallback) {
     page = nextPage || 1;
     var body = new FormData();
     body.append('action', 'sps_catalog');
@@ -276,6 +277,9 @@
       .then(function (payload) {
         results.classList.remove('is-loading');
         if (!payload || !payload.success) {
+          if (fallback) {
+            window.location.href = fallback;
+          }
           return;
         }
         results.innerHTML = payload.data.html;
@@ -290,11 +294,15 @@
           params.set('paged', String(page));
         }
         var query = params.toString();
-        var next = window.location.pathname + (query ? '?' + query : '');
+        var path = window.location.pathname.replace(/\/page\/\d+\/?$/, '/');
+        var next = path + (query ? '?' + query : '');
         window.history.replaceState({}, '', next);
       })
       .catch(function () {
         results.classList.remove('is-loading');
+        if (fallback) {
+          window.location.href = fallback;
+        }
       });
   }
 
@@ -312,7 +320,8 @@
     if (!button) {
       return;
     }
-    load(parseInt(button.getAttribute('data-page'), 10) || 1);
+    event.preventDefault();
+    load(parseInt(button.getAttribute('data-page'), 10) || 1, button.getAttribute('href') || '');
     results.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 })();
