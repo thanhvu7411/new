@@ -813,7 +813,7 @@ body.sps-lightbox-open{overflow:hidden}
 .sps-tab-head .tabs{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:28px;overflow-x:auto;overflow-y:hidden;padding-top:14px;scrollbar-width:none}
 .sps-tab-head .tabs::-webkit-scrollbar{display:none}
 .sps-tab-head .tabs button{position:relative;background:none;border:0;padding:0 0 12px;font-size:18px;line-height:1.2;font-weight:600;color:#9aadb8;white-space:nowrap;cursor:pointer}
-.sps-tab-head .tabs button.is-active{color:#1c1c1c;font-weight:800}
+.sps-tab-head .tabs button.is-active{color:#1c1c1c;font-weight:800;font-size:24px}
 .sps-tab-head .tabs button.is-active::before{content:"";position:absolute;left:0;top:-14px;width:46px;height:2px;background:#1c8dc8}
 .sps-tab-head .tabs button.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#1c8dc8}
 .sps-tab-all{flex:none;color:#1c8dc8;font-size:14px;font-weight:600;text-decoration:underline;padding-bottom:12px;white-space:nowrap}
