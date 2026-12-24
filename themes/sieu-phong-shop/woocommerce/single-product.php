@@ -89,9 +89,13 @@ while ( have_posts() ) :
 					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
 			</div>
-			<?php if ( get_the_content() ) : ?>
-				<div class="sps-desc"><?php the_content(); ?></div>
-			<?php endif; ?>
+			<div class="sps-desc">
+				<h2>Mô tả sản phẩm</h2>
+				<?php the_content(); ?>
+			</div>
+			<div class="sps-product-reviews">
+				<?php comments_template(); ?>
+			</div>
 		</div></section>
 		<?php if ( $related ) : ?>
 			<section class="section" style="padding-top:0"><div class="container">

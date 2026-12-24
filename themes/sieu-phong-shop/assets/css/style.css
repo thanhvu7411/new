@@ -166,8 +166,40 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .testimonial blockquote{font-size:17px;color:#33475a;border-left:4px solid var(--ink);padding-left:26px}
 .testimonial cite{display:block;text-align:right;font-style:normal;font-weight:700;margin-top:16px}
 .dots{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.dots i{width:10px;height:10px;border-radius:50%;background:#c8d8e1}
-.dots i.on{background:var(--blue2)}
+.dots i,.dots button{width:10px;height:10px;border-radius:50%;background:#c8d8e1;border:0;padding:0;cursor:pointer}
+.dots i.on,.dots button.on{background:var(--blue2)}
+.review-slide{display:none}
+.review-slide.is-active{display:block}
+.review-list{display:grid;gap:18px}
+.review-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+.review-card blockquote{font-size:16px;color:#33475a;border-left:4px solid var(--ink);padding-left:18px;margin:0}
+.review-stars{color:#f5a623;letter-spacing:2px;margin-bottom:10px}
+.review-meta{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:flex-end;margin-top:14px;align-items:center}
+.review-meta cite{font-style:normal;font-weight:700}
+.review-meta a{color:var(--blue2);font-weight:600}
+.review-meta time{color:var(--muted);font-size:13px}
+.review-pagination{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.review-page{min-width:40px;height:40px;border:1px solid #c9dce8;border-radius:10px;background:#fff;color:var(--blue2);font-weight:700;cursor:pointer}
+.review-page.is-active{background:linear-gradient(90deg,#1c8dc8,#7bd2ff);color:#fff;border-color:transparent}
+.sps-desc h2{font-size:28px;margin:0 0 16px;color:var(--ink)}
+.sps-product-reviews{margin-top:36px}
+.sps-product-reviews #reviews{color:#3c5263}
+.sps-product-reviews .woocommerce-Reviews-title,
+.sps-product-reviews #reply-title{font-size:28px;margin:0 0 16px;color:var(--ink)}
+.sps-product-reviews .commentlist{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:14px}
+.sps-product-reviews .commentlist .comment_container{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+.sps-product-reviews .star-rating{color:#f5a623;margin-bottom:8px}
+.sps-product-reviews p.stars{margin:0 0 12px}
+.sps-product-reviews p.stars a{position:relative;display:inline-block;width:1.2em;height:1.2em;margin-right:2px;text-indent:-999em;overflow:hidden;color:#f5a623}
+.sps-product-reviews p.stars a::before{content:"☆";position:absolute;left:0;top:0;text-indent:0;font-size:20px;line-height:1}
+.sps-product-reviews p.stars:hover a::before,.sps-product-reviews p.stars.selected a::before,.sps-product-reviews p.stars a:hover::before,.sps-product-reviews p.stars a.active::before{content:"★"}
+.sps-product-reviews p.stars a:hover ~ a::before{content:"☆"}
+.sps-product-reviews #respond input[type="text"],
+.sps-product-reviews #respond input[type="email"],
+.sps-product-reviews #respond textarea,
+.sps-product-reviews #respond select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.sps-product-reviews #respond textarea{min-height:120px}
+.sps-product-reviews #respond .form-submit input{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer}
 .commit{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:1px solid var(--line);padding-top:36px}
 .commit>div{display:flex;gap:14px;align-items:flex-start}
 .commit svg{width:42px;height:42px;stroke:var(--blue2);fill:none;stroke-width:1.6;flex:none}

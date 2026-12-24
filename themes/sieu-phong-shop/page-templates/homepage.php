@@ -138,11 +138,22 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 		}
 		?>
 	</div>
-	<div class="testimonial" style="margin-top:56px">
-		<blockquote><?php echo esc_html( sps_home( 'testimonial' ) ); ?>
-		<cite><?php echo esc_html( sps_home( 'testimonial_cite' ) ); ?></cite></blockquote>
-		<div class="dots"><i></i><i></i><i></i><i class="on"></i></div>
-		<div style="margin-top:26px"><a class="btn btn-outline" href="<?php echo esc_url( sps_link( (string) sps_home( 'reviews_url' ) ) ); ?>"><?php echo esc_html( sps_home( 'reviews_label' ) ); ?></a></div>
+	<?php $slides = sps_home_review_slides(); ?>
+	<div class="testimonial review-slider" style="margin-top:56px" data-sps-review-slider>
+		<div class="review-slider-track">
+			<?php foreach ( $slides as $index => $slide ) : ?>
+				<div class="review-slide<?php echo 0 === $index ? ' is-active' : ''; ?>">
+					<blockquote><?php echo esc_html( $slide['text'] ); ?>
+					<cite><?php echo esc_html( $slide['cite'] ); ?></cite></blockquote>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<div class="dots" data-sps-review-dots>
+			<?php foreach ( $slides as $index => $slide ) : ?>
+				<button type="button" class="<?php echo 0 === $index ? 'on' : ''; ?>" data-slide="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( 'Ý kiến ' . ( $index + 1 ) ); ?>"></button>
+			<?php endforeach; ?>
+		</div>
+		<div style="margin-top:26px"><a class="btn btn-outline" href="<?php echo esc_url( sps_reviews_page_url() ); ?>"><?php echo esc_html( sps_home( 'reviews_label' ) ); ?></a></div>
 	</div>
 	<div class="commit" style="margin-top:56px">
 		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>

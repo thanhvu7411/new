@@ -161,3 +161,67 @@
     }
   });
 })();
+
+(function () {
+  var slider = document.querySelector('[data-sps-review-slider]');
+  if (slider) {
+    var slides = slider.querySelectorAll('.review-slide');
+    var dots = slider.querySelectorAll('[data-slide]');
+    var current = 0;
+    function show(index) {
+      if (!slides.length) {
+        return;
+      }
+      current = (index + slides.length) % slides.length;
+      Array.prototype.forEach.call(slides, function (slide, slideIndex) {
+        slide.classList.toggle('is-active', slideIndex === current);
+      });
+      Array.prototype.forEach.call(dots, function (dot, dotIndex) {
+        dot.classList.toggle('on', dotIndex === current);
+      });
+    }
+    Array.prototype.forEach.call(dots, function (dot) {
+      dot.addEventListener('click', function () {
+        show(parseInt(dot.getAttribute('data-slide'), 10) || 0);
+      });
+    });
+    if (slides.length > 1) {
+      setInterval(function () {
+        show(current + 1);
+      }, 6000);
+    }
+  }
+
+  var list = document.querySelector('[data-sps-review-list]');
+  if (!list || typeof spsReviews === 'undefined') {
+    return;
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-sps-review-pages] [data-page]');
+    if (!button) {
+      return;
+    }
+    var page = button.getAttribute('data-page');
+    var body = new FormData();
+    body.append('action', 'sps_reviews');
+    body.append('nonce', spsReviews.nonce);
+    body.append('page', page);
+    fetch(spsReviews.ajax, { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (payload) {
+        if (!payload || !payload.success) {
+          return;
+        }
+        list.innerHTML = payload.data.html;
+        var pager = document.querySelector('[data-sps-review-pages]');
+        if (pager) {
+          pager.outerHTML = payload.data.pager;
+        } else if (payload.data.pager) {
+          list.insertAdjacentHTML('afterend', payload.data.pager);
+        }
+        list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+  });
+})();

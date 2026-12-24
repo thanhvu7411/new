@@ -9,13 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.5' );
+define( 'SPS_THEME_VERSION', '1.0.6' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 
 require_once SPS_THEME_DIR . '/inc/helpers.php';
 require_once SPS_THEME_DIR . '/inc/options.php';
 require_once SPS_THEME_DIR . '/inc/homepage.php';
+require_once SPS_THEME_DIR . '/inc/reviews.php';
 require_once SPS_THEME_DIR . '/inc/forms.php';
 require_once SPS_THEME_DIR . '/inc/woocommerce.php';
 require_once SPS_THEME_DIR . '/inc/setup.php';
@@ -45,6 +46,14 @@ function sps_enqueue_assets(): void {
 	wp_enqueue_style( 'sps-fontawesome-solid', SPS_THEME_URI . '/assets/vendor/fontawesome/css/solid.min.css', array( 'sps-fontawesome' ), '6.7.2' );
 	wp_enqueue_style( 'sps-style', SPS_THEME_URI . '/assets/css/style.css', array( 'sps-fonts', 'sps-fontawesome-solid' ), SPS_THEME_VERSION );
 	wp_enqueue_script( 'sps-theme', SPS_THEME_URI . '/assets/js/theme.js', array( 'jquery' ), SPS_THEME_VERSION, true );
+	wp_localize_script(
+		'sps-theme',
+		'spsReviews',
+		array(
+			'ajax'  => admin_url( 'admin-ajax.php' ),
+			'nonce' => wp_create_nonce( 'sps_reviews' ),
+		)
+	);
 	if ( function_exists( 'WC' ) ) {
 		wp_enqueue_script( 'wc-add-to-cart' );
 		wp_enqueue_script( 'wc-cart-fragments' );

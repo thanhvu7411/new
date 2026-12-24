@@ -329,8 +329,6 @@ function sps_render_home_metabox( WP_Post $post ): void {
 	sps_home_admin_section(
 		'Đánh giá, cam kết, số liệu',
 		function () use ( $meta ) {
-			sps_home_admin_area( 'testimonial', 'Đánh giá', $meta );
-			sps_home_admin_text( 'testimonial_cite', 'Người đánh giá', $meta );
 			sps_home_admin_text( 'reviews_label', 'Nút đánh giá', $meta );
 			sps_home_admin_text( 'reviews_url', 'Link đánh giá', $meta );
 			for ( $i = 1; $i <= 4; $i++ ) {
@@ -467,6 +465,10 @@ function sps_save_homepage_meta( int $post_id ): void {
 	}
 	$out['news']   = $news;
 	$out['brands'] = $defaults['brands'];
+	$previous      = get_post_meta( $post_id, SPS_HOME_META_KEY, true );
+	if ( is_array( $previous ) && isset( $previous['reviews'] ) && is_array( $previous['reviews'] ) ) {
+		$out['reviews'] = $previous['reviews'];
+	}
 
 	update_post_meta( $post_id, SPS_HOME_META_KEY, $out );
 }

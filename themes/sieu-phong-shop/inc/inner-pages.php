@@ -377,6 +377,7 @@ function sps_ensure_inner_pages(): void {
 		array( 'Dự án', 'du-an', SPS_PROJECTS_TEMPLATE ),
 		array( 'Tin tức', 'tin-tuc', SPS_NEWS_TEMPLATE ),
 		array( 'Liên hệ', 'lien-he', SPS_CONTACT_TEMPLATE ),
+		array( 'Ý kiến khách hàng', 'y-kien-khach-hang', SPS_REVIEWS_TEMPLATE ),
 	);
 	foreach ( $pages as $page ) {
 		sps_ensure_page( $page[0], $page[1], $page[2] );
