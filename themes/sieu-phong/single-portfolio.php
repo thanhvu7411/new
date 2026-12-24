@@ -51,6 +51,35 @@ while ( have_posts() ) :
 			<div class="entry-content project-single-content">
 				<?php echo apply_filters( 'the_content', sp_project_intro_html( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
+			<?php if ( $gallery ) : ?>
+				<div class="project-gallery" data-sp-gallery>
+					<div class="section-head left"><h2>Hình ảnh</h2></div>
+					<div class="project-gallery-grid">
+						<?php foreach ( $gallery as $index => $attachment_id ) : ?>
+							<?php
+							$url  = wp_get_attachment_image_url( $attachment_id, 'large' );
+							$full = wp_get_attachment_image_url( $attachment_id, 'full' );
+							if ( ! $url ) {
+								continue;
+							}
+							$alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+							if ( ! is_string( $alt ) || '' === $alt ) {
+								$alt = get_the_title();
+							}
+							?>
+							<button type="button" class="project-gallery-item" data-sp-gallery-open data-full="<?php echo esc_url( $full ? $full : $url ); ?>" data-alt="<?php echo esc_attr( $alt ); ?>" aria-label="<?php echo esc_attr( 'Xem ảnh ' . ( $index + 1 ) ); ?>">
+								<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>">
+							</button>
+						<?php endforeach; ?>
+					</div>
+					<div class="sp-lightbox" data-sp-lightbox hidden>
+						<button type="button" class="sp-lightbox-close" data-sp-lightbox-close aria-label="Đóng ảnh"><?php echo sp_icon( 'xmark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+						<button type="button" class="sp-lightbox-nav sp-lightbox-prev" data-sp-lightbox-prev aria-label="Ảnh trước"><?php echo sp_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+						<img src="" alt="" data-sp-lightbox-image>
+						<button type="button" class="sp-lightbox-nav sp-lightbox-next" data-sp-lightbox-next aria-label="Ảnh sau"><?php echo sp_icon( 'chevron-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+					</div>
+				</div>
+			<?php endif; ?>
 		</article>
 		<aside class="project-single-aside">
 			<div class="project-info-card">
@@ -83,38 +112,6 @@ while ( have_posts() ) :
 			</div>
 		</aside>
 	</div></section>
-
-	<?php if ( $gallery ) : ?>
-		<section class="section project-gallery" data-sp-gallery>
-			<div class="container">
-				<div class="section-head left"><h2>Hình ảnh</h2></div>
-				<div class="project-gallery-grid">
-					<?php foreach ( $gallery as $index => $attachment_id ) : ?>
-						<?php
-						$url  = wp_get_attachment_image_url( $attachment_id, 'large' );
-						$full = wp_get_attachment_image_url( $attachment_id, 'full' );
-						if ( ! $url ) {
-							continue;
-						}
-						$alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
-						if ( ! is_string( $alt ) || '' === $alt ) {
-							$alt = get_the_title();
-						}
-						?>
-						<button type="button" class="project-gallery-item" data-sp-gallery-open data-full="<?php echo esc_url( $full ? $full : $url ); ?>" data-alt="<?php echo esc_attr( $alt ); ?>" aria-label="<?php echo esc_attr( 'Xem ảnh ' . ( $index + 1 ) ); ?>">
-							<img src="<?php echo esc_url( $url ); ?>" alt="<?php echo esc_attr( $alt ); ?>">
-						</button>
-					<?php endforeach; ?>
-				</div>
-			</div>
-			<div class="sp-lightbox" data-sp-lightbox hidden>
-				<button type="button" class="sp-lightbox-close" data-sp-lightbox-close aria-label="Đóng ảnh"><?php echo sp_icon( 'xmark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
-				<button type="button" class="sp-lightbox-nav sp-lightbox-prev" data-sp-lightbox-prev aria-label="Ảnh trước"><?php echo sp_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
-				<img src="" alt="" data-sp-lightbox-image>
-				<button type="button" class="sp-lightbox-nav sp-lightbox-next" data-sp-lightbox-next aria-label="Ảnh sau"><?php echo sp_icon( 'chevron-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
-			</div>
-		</section>
-	<?php endif; ?>
 
 	<?php if ( $related ) : ?>
 		<section class="section project-related"><div class="container">
