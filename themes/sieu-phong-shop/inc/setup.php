@@ -77,7 +77,7 @@ function sps_ensure_menu(): void {
 		$items = array(
 			array( 'Trang Chủ', home_url( '/' ) ),
 			array( 'Sản Phẩm', sps_shop_url() ),
-			array( 'Thương Hiệu', home_url( '/#thuong-hieu' ) ),
+			array( 'Thương Hiệu', home_url( '/thuong-hieu/' ) ),
 			array( 'Tin Tức', home_url( '/#tin-tuc' ) ),
 			array( 'Liên Hệ', home_url( '/#lien-he' ) ),
 		);

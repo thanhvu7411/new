@@ -50,7 +50,7 @@ $logo = sps_logo_url();
 				} else {
 					echo '<ul class="sp-menu">';
 					printf( '<li><a href="%s">Trang Chủ</a></li>', esc_url( home_url( '/' ) ) );
-					printf( '<li><a href="%s">Sản Phẩm <span class="caret">%s</span></a></li>', esc_url( sps_shop_url() ), sps_icon( 'chevron-down' ) );
+					printf( '<li><a href="%s">Sản Phẩm</a></li>', esc_url( sps_shop_url() ) );
 					echo '</ul>';
 				}
 				?>

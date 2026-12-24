@@ -1,0 +1,335 @@
+<?php
+/**
+ * Brand page, product archive filters, and catalog queries.
+ *
+ * @package Sieu_Phong_Shop
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const SPS_BRANDS_TEMPLATE = 'page-templates/brands.php';
+const SPS_CATALOG_PER_PAGE = 20;
+
+function sps_brands_page_url(): string {
+	return sps_page_url( 'thuong-hieu' );
+}
+
+function sps_ensure_brands_page(): void {
+	sps_ensure_page( 'Thương hiệu', 'thuong-hieu', SPS_BRANDS_TEMPLATE );
+	sps_point_brand_menu();
+}
+add_action( 'init', 'sps_ensure_brands_page', 27 );
+
+function sps_point_brand_menu(): void {
+	$menu = wp_get_nav_menu_object( 'Menu shop' );
+	if ( ! $menu ) {
+		return;
+	}
+	$items = wp_get_nav_menu_items( (int) $menu->term_id );
+	if ( ! is_array( $items ) ) {
+		return;
+	}
+	$url = sps_brands_page_url();
+	foreach ( $items as $item ) {
+		if ( 'Thương Hiệu' !== $item->title ) {
+			continue;
+		}
+		$current = untrailingslashit( (string) $item->url );
+		if ( $current === untrailingslashit( $url ) ) {
+			return;
+		}
+		if ( false === strpos( (string) $item->url, '#thuong-hieu' ) && false === strpos( (string) $item->url, '/thuong-hieu' ) ) {
+			return;
+		}
+		wp_update_nav_menu_item(
+			(int) $menu->term_id,
+			(int) $item->ID,
+			array(
+				'menu-item-title'     => $item->title,
+				'menu-item-url'       => $url,
+				'menu-item-type'      => 'custom',
+				'menu-item-status'    => 'publish',
+				'menu-item-parent-id' => (int) $item->menu_item_parent,
+				'menu-item-position'  => (int) $item->menu_order,
+			)
+		);
+		return;
+	}
+}
+
+/**
+ * @return array<int,WP_Term>
+ */
+function sps_product_brands( bool $hide_empty = false ): array {
+	if ( ! taxonomy_exists( 'product_brand' ) ) {
+		return array();
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_brand',
+			'hide_empty' => $hide_empty,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	return is_array( $terms ) ? $terms : array();
+}
+
+function sps_brand_logo_id( WP_Term $term ): int {
+	return absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+}
+
+/**
+ * @return array<int,WP_Term>
+ */
+function sps_archive_categories(): array {
+	$parent = 0;
+	if ( is_product_category() ) {
+		$current = get_queried_object();
+		if ( $current instanceof WP_Term ) {
+			$children = get_terms(
+				array(
+					'taxonomy'   => 'product_cat',
+					'hide_empty' => true,
+					'parent'     => (int) $current->term_id,
+				)
+			);
+			if ( is_array( $children ) && $children ) {
+				return $children;
+			}
+			$parent = (int) $current->parent;
+		}
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => true,
+			'parent'     => $parent,
+		)
+	);
+	if ( ! is_array( $terms ) ) {
+		return array();
+	}
+	return array_values(
+		array_filter(
+			$terms,
+			static function ( $term ) {
+				return $term instanceof WP_Term && 'chua-phan-loai' !== $term->slug;
+			}
+		)
+	);
+}
+
+/**
+ * @return array<int,array{taxonomy:string,label:string,terms:array<int,WP_Term>}>
+ */
+function sps_filter_attributes(): array {
+	if ( ! function_exists( 'wc_get_attribute_taxonomies' ) ) {
+		return array();
+	}
+	$groups = array();
+	foreach ( wc_get_attribute_taxonomies() as $attribute ) {
+		$taxonomy = wc_attribute_taxonomy_name( $attribute->attribute_name );
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$terms = get_terms(
+			array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => true,
+			)
+		);
+		if ( ! is_array( $terms ) || ! $terms ) {
+			continue;
+		}
+		$groups[] = array(
+			'taxonomy' => $taxonomy,
+			'label'    => $attribute->attribute_label ? $attribute->attribute_label : $attribute->attribute_name,
+			'terms'    => $terms,
+		);
+	}
+	return $groups;
+}
+
+/**
+ * @param mixed $raw Raw slug list.
+ * @return array<int,string>
+ */
+function sps_catalog_slugs( $raw ): array {
+	if ( is_string( $raw ) ) {
+		$raw = preg_split( '/\s*,\s*/', $raw );
+	}
+	if ( ! is_array( $raw ) ) {
+		return array();
+	}
+	$slugs = array();
+	foreach ( $raw as $slug ) {
+		$slug = sanitize_title( (string) $slug );
+		if ( '' !== $slug ) {
+			$slugs[] = $slug;
+		}
+	}
+	return array_values( array_unique( $slugs ) );
+}
+
+/**
+ * @param array<string,mixed> $source Request source.
+ * @return array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string}
+ */
+function sps_catalog_request( array $source ): array {
+	$attrs = array();
+	foreach ( sps_filter_attributes() as $group ) {
+		$key = 'attr_' . $group['taxonomy'];
+		if ( isset( $source[ $key ] ) ) {
+			$attrs[ $group['taxonomy'] ] = sps_catalog_slugs( $source[ $key ] );
+		} elseif ( isset( $source['attr'][ $group['taxonomy'] ] ) ) {
+			$attrs[ $group['taxonomy'] ] = sps_catalog_slugs( $source['attr'][ $group['taxonomy'] ] );
+		}
+	}
+	$context = isset( $source['context'] ) ? sanitize_key( (string) $source['context'] ) : '';
+	$term    = isset( $source['term'] ) ? sanitize_title( (string) $source['term'] ) : '';
+	if ( '' === $context ) {
+		if ( is_product_category() ) {
+			$queried = get_queried_object();
+			$context = 'product_cat';
+			$term    = $queried instanceof WP_Term ? $queried->slug : '';
+		} elseif ( is_tax( 'product_brand' ) ) {
+			$queried = get_queried_object();
+			$context = 'product_brand';
+			$term    = $queried instanceof WP_Term ? $queried->slug : '';
+		} else {
+			$context = 'shop';
+		}
+	}
+	$brands = isset( $source['brand'] ) ? sps_catalog_slugs( $source['brand'] ) : array();
+	if ( ! $brands && 'product_brand' === $context && '' !== $term && empty( $source['filtered'] ) ) {
+		$brands = array( $term );
+	}
+	return array(
+		'brands'  => $brands,
+		'attrs'   => $attrs,
+		'paged'   => isset( $source['paged'] ) ? max( 1, absint( $source['paged'] ) ) : max( 1, (int) get_query_var( 'paged' ) ),
+		'context' => $context,
+		'term'    => $term,
+	);
+}
+
+/**
+ * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
+ * @return array<string,mixed>
+ */
+function sps_catalog_query_args( array $request ): array {
+	$tax_query = array( 'relation' => 'AND' );
+	if ( 'product_cat' === $request['context'] && '' !== $request['term'] ) {
+		$tax_query[] = array(
+			'taxonomy'         => 'product_cat',
+			'field'            => 'slug',
+			'terms'            => array( $request['term'] ),
+			'include_children' => true,
+		);
+	}
+	if ( $request['brands'] ) {
+		$tax_query[] = array(
+			'taxonomy' => 'product_brand',
+			'field'    => 'slug',
+			'terms'    => $request['brands'],
+			'operator' => 'IN',
+		);
+	}
+	foreach ( $request['attrs'] as $taxonomy => $slugs ) {
+		if ( ! $slugs || ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$tax_query[] = array(
+			'taxonomy' => $taxonomy,
+			'field'    => 'slug',
+			'terms'    => $slugs,
+			'operator' => 'IN',
+		);
+	}
+	$args = array(
+		'post_type'           => 'product',
+		'post_status'         => 'publish',
+		'posts_per_page'      => SPS_CATALOG_PER_PAGE,
+		'paged'               => $request['paged'],
+		'ignore_sticky_posts' => true,
+	);
+	if ( count( $tax_query ) > 1 ) {
+		$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+	}
+	return $args;
+}
+
+/**
+ * @param array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string} $request Request.
+ */
+function sps_render_catalog_results( array $request ): void {
+	$query = new WP_Query( sps_catalog_query_args( $request ) );
+	$total = (int) $query->found_posts;
+	$pages = (int) $query->max_num_pages;
+	echo '<p class="sps-catalog-count" data-sps-catalog-count>' . esc_html( sprintf( '%d sản phẩm', $total ) ) . '</p>';
+	if ( $query->have_posts() ) {
+		echo '<div class="prod-row sps-archive-grid">';
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$product = wc_get_product( get_the_ID() );
+			if ( $product instanceof WC_Product ) {
+				sps_render_product_card( $product );
+			}
+		}
+		echo '</div>';
+		wp_reset_postdata();
+	} else {
+		echo '<p class="sps-empty">Không có sản phẩm phù hợp bộ lọc.</p>';
+	}
+	sps_render_catalog_pagination( $request['paged'], $pages );
+}
+
+function sps_render_catalog_pagination( int $page, int $pages ): void {
+	if ( $pages < 2 ) {
+		return;
+	}
+	echo '<nav class="sps-pagination" data-sps-catalog-pages aria-label="Phân trang sản phẩm">';
+	for ( $i = 1; $i <= $pages; $i++ ) {
+		printf(
+			'<button type="button" class="page-numbers%1$s" data-page="%2$d">%2$d</button>',
+			$i === $page ? ' current' : '',
+			$i
+		);
+	}
+	echo '</nav>';
+}
+
+function sps_ajax_catalog(): void {
+	check_ajax_referer( 'sps_catalog', 'nonce' );
+	$source             = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$source['filtered'] = '1';
+	$request            = sps_catalog_request( is_array( $source ) ? $source : array() );
+	ob_start();
+	sps_render_catalog_results( $request );
+	wp_send_json_success(
+		array(
+			'html'  => (string) ob_get_clean(),
+			'paged' => $request['paged'],
+		)
+	);
+}
+add_action( 'wp_ajax_sps_catalog', 'sps_ajax_catalog' );
+add_action( 'wp_ajax_nopriv_sps_catalog', 'sps_ajax_catalog' );
+
+function sps_catalog_per_page( $query ): void {
+	if ( is_admin() || ! $query instanceof WP_Query || ! $query->is_main_query() ) {
+		return;
+	}
+	if ( $query->is_post_type_archive( 'product' ) || $query->is_tax( get_object_taxonomies( 'product' ) ) ) {
+		$query->set( 'posts_per_page', SPS_CATALOG_PER_PAGE );
+	}
+}
+add_action( 'pre_get_posts', 'sps_catalog_per_page' );
+
+function sps_loop_shop_per_page(): int {
+	return SPS_CATALOG_PER_PAGE;
+}
+add_filter( 'loop_shop_per_page', 'sps_loop_shop_per_page', 20 );

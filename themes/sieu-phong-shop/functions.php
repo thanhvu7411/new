@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.8' );
+define( 'SPS_THEME_VERSION', '1.0.9' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 
@@ -19,6 +19,7 @@ require_once SPS_THEME_DIR . '/inc/homepage.php';
 require_once SPS_THEME_DIR . '/inc/reviews.php';
 require_once SPS_THEME_DIR . '/inc/forms.php';
 require_once SPS_THEME_DIR . '/inc/woocommerce.php';
+require_once SPS_THEME_DIR . '/inc/catalog.php';
 require_once SPS_THEME_DIR . '/inc/setup.php';
 require_once SPS_THEME_DIR . '/inc/inner-pages.php';
 
@@ -54,6 +55,14 @@ function sps_enqueue_assets(): void {
 			'nonce' => wp_create_nonce( 'sps_reviews' ),
 		)
 	);
+	wp_localize_script(
+		'sps-theme',
+		'spsCatalog',
+		array(
+			'ajax'  => admin_url( 'admin-ajax.php' ),
+			'nonce' => wp_create_nonce( 'sps_catalog' ),
+		)
+	);
 	if ( function_exists( 'WC' ) ) {
 		wp_enqueue_script( 'wc-add-to-cart' );
 		wp_enqueue_script( 'wc-cart-fragments' );
@@ -82,12 +91,12 @@ add_filter( 'woocommerce_add_to_cart_fragments', 'sps_cart_fragments' );
  * @param int      $depth Depth.
  */
 function sps_menu_caret( $title, $item, $args, $depth ) {
-	unset( $item, $depth );
+	unset( $depth );
 	if ( empty( $args->theme_location ) || 'primary' !== $args->theme_location ) {
 		return $title;
 	}
-	$plain = wp_strip_all_tags( (string) $title );
-	if ( in_array( $plain, array( 'Giới Thiệu', 'Sản Phẩm' ), true ) ) {
+	$classes = ( $item instanceof WP_Post && isset( $item->classes ) && is_array( $item->classes ) ) ? $item->classes : array();
+	if ( in_array( 'menu-item-has-children', $classes, true ) ) {
 		$title .= ' <span class="caret">' . sps_icon( 'chevron-down' ) . '</span>';
 	}
 	return $title;

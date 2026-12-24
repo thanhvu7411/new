@@ -225,3 +225,92 @@
       });
   });
 })();
+
+(function () {
+  var catalog = document.querySelector('[data-sps-catalog]');
+  if (!catalog || typeof spsCatalog === 'undefined') {
+    return;
+  }
+  var form = catalog.querySelector('[data-sps-filter]');
+  var results = catalog.querySelector('[data-sps-catalog-results]');
+  var page = 1;
+
+  function selected(name) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (input) {
+      return input.value;
+    });
+  }
+
+  function load(nextPage) {
+    page = nextPage || 1;
+    var body = new FormData();
+    body.append('action', 'sps_catalog');
+    body.append('nonce', spsCatalog.nonce);
+    body.append('paged', String(page));
+    body.append('context', catalog.getAttribute('data-context') || 'shop');
+    body.append('term', catalog.getAttribute('data-term') || '');
+    body.append('filtered', '1');
+    selected('brand[]').forEach(function (slug) {
+      body.append('brand[]', slug);
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('fieldset'), function (fieldset) {
+      var input = fieldset.querySelector('input[name^="attr["]');
+      if (!input) {
+        return;
+      }
+      var match = input.name.match(/^attr\[([^\]]+)\]/);
+      if (!match) {
+        return;
+      }
+      Array.prototype.forEach.call(fieldset.querySelectorAll('input:checked'), function (checked) {
+        body.append('attr[' + match[1] + '][]', checked.value);
+      });
+    });
+    results.classList.add('is-loading');
+    fetch(spsCatalog.ajax, { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (payload) {
+        results.classList.remove('is-loading');
+        if (!payload || !payload.success) {
+          return;
+        }
+        results.innerHTML = payload.data.html;
+        var params = new URLSearchParams();
+        selected('brand[]').forEach(function (slug) {
+          params.append('brand[]', slug);
+        });
+        Array.prototype.forEach.call(form.querySelectorAll('input[name^="attr["]:checked'), function (input) {
+          params.append(input.name, input.value);
+        });
+        if (page > 1) {
+          params.set('paged', String(page));
+        }
+        var query = params.toString();
+        var next = window.location.pathname + (query ? '?' + query : '');
+        window.history.replaceState({}, '', next);
+      })
+      .catch(function () {
+        results.classList.remove('is-loading');
+      });
+  }
+
+  form.addEventListener('change', function () {
+    load(1);
+  });
+  form.querySelector('[data-sps-filter-reset]').addEventListener('click', function () {
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"]'), function (input) {
+      input.checked = false;
+    });
+    load(1);
+  });
+  catalog.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-sps-catalog-pages] [data-page]');
+    if (!button) {
+      return;
+    }
+    load(parseInt(button.getAttribute('data-page'), 10) || 1);
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
