@@ -16,15 +16,16 @@ while ( have_posts() ) :
 	$post_id    = (int) get_the_ID();
 	$meta       = sp_get_brand_meta( $post_id );
 	$prices     = sp_get_brand_prices( $post_id );
-	$hero_image = absint( $meta['hero_image_id'] );
-	$hero_url   = $hero_image ? wp_get_attachment_image_url( $hero_image, 'large' ) : '';
-	if ( ! $hero_url && has_post_thumbnail( $post_id ) ) {
-		$hero_url = get_the_post_thumbnail_url( $post_id, 'large' );
+	$hero_url = has_post_thumbnail( $post_id ) ? (string) get_the_post_thumbnail_url( $post_id, 'large' ) : '';
+	if ( ! $hero_url ) {
+		$hero_image = absint( $meta['hero_image_id'] );
+		$hero_url   = $hero_image ? (string) wp_get_attachment_image_url( $hero_image, 'large' ) : '';
 	}
 	$intro_image = absint( $meta['intro_image_id'] );
 	$intro_url   = $intro_image ? wp_get_attachment_image_url( $intro_image, 'large' ) : '';
 	if ( ! $intro_url ) {
-		$intro_url = $hero_url;
+		$hero_image = absint( $meta['hero_image_id'] );
+		$intro_url  = $hero_image ? (string) wp_get_attachment_image_url( $hero_image, 'large' ) : $hero_url;
 	}
 	$industries = sp_brand_industry_list( $meta['industries'] );
 	$labels     = sp_brand_price_labels();

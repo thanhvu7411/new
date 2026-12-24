@@ -239,7 +239,7 @@ function sp_fallback_primary_links(): array {
 		array( 'label' => 'Trang Chủ', 'url' => home_url( '/' ) ),
 		array( 'label' => 'Giới Thiệu', 'url' => sp_page_url( 'gioi-thieu' ) ),
 		array( 'label' => 'Sản Phẩm', 'url' => sp_home_link( '#san-pham' ) ),
-		array( 'label' => 'Thương Hiệu', 'url' => sp_home_link( '#thuong-hieu' ) ),
+		array( 'label' => 'Thương Hiệu', 'url' => sp_page_url( 'danh-sach-thuong-hieu' ) ),
 		array( 'label' => 'Dự Án', 'url' => sp_page_url( 'du-an' ) ),
 		array( 'label' => 'Tin Tức', 'url' => sp_page_url( 'tin-tuc' ) ),
 		array( 'label' => 'Liên Hệ', 'url' => sp_page_url( 'lien-he' ) ),

@@ -16,6 +16,7 @@ function sp_activate_theme(): void {
 	sp_ensure_page( 'Dự án', 'du-an', 'page-templates/projects.php' );
 	sp_ensure_page( 'Tin tức', 'tin-tuc', '' );
 	sp_ensure_page( 'Liên hệ', 'lien-he', SP_CONTACT_TEMPLATE );
+	sp_ensure_page( 'Thương hiệu', 'danh-sach-thuong-hieu', 'page-templates/brands.php' );
 
 	if ( $page_id > 0 ) {
 		update_option( 'show_on_front', 'page' );
@@ -35,6 +36,50 @@ function sp_activate_theme(): void {
 	flush_rewrite_rules();
 }
 add_action( 'after_switch_theme', 'sp_activate_theme' );
+
+/**
+ * Create the brands listing page on sites that already activated the theme.
+ */
+function sp_ensure_brands_listing_page(): void {
+	if ( get_option( 'sp_brands_page_ready' ) ) {
+		return;
+	}
+	$page_id = sp_ensure_page( 'Thương hiệu', 'danh-sach-thuong-hieu', 'page-templates/brands.php' );
+	if ( $page_id < 1 ) {
+		return;
+	}
+	$locations = get_nav_menu_locations();
+	$menu_id   = isset( $locations['primary'] ) ? (int) $locations['primary'] : 0;
+	if ( $menu_id > 0 ) {
+		$items = wp_get_nav_menu_items( $menu_id );
+		if ( is_array( $items ) ) {
+			foreach ( $items as $item ) {
+				$url = (string) $item->url;
+				if ( 'Thương Hiệu' !== $item->title && false === strpos( $url, '#thuong-hieu' ) ) {
+					continue;
+				}
+				if ( 'Thương Hiệu' !== $item->title ) {
+					continue;
+				}
+				wp_update_nav_menu_item(
+					$menu_id,
+					(int) $item->ID,
+					array(
+						'menu-item-title'     => $item->title,
+						'menu-item-object'    => 'page',
+						'menu-item-object-id' => $page_id,
+						'menu-item-type'      => 'post_type',
+						'menu-item-status'    => 'publish',
+						'menu-item-parent-id' => (int) $item->menu_item_parent,
+						'menu-item-position'  => (int) $item->menu_order,
+					)
+				);
+			}
+		}
+	}
+	update_option( 'sp_brands_page_ready', '1', false );
+}
+add_action( 'init', 'sp_ensure_brands_listing_page', 30 );
 
 function sp_ensure_page( string $title, string $slug, string $template ): int {
 	$existing = get_page_by_path( $slug );
@@ -75,7 +120,7 @@ function sp_ensure_menus(): void {
 			array( 'title' => 'Trang Chủ', 'url' => home_url( '/' ) ),
 			array( 'title' => 'Giới Thiệu', 'page' => 'gioi-thieu' ),
 			array( 'title' => 'Sản Phẩm', 'page' => 'san-pham' ),
-			array( 'title' => 'Thương Hiệu', 'url' => home_url( '/#thuong-hieu' ) ),
+			array( 'title' => 'Thương Hiệu', 'page' => 'danh-sach-thuong-hieu' ),
 			array( 'title' => 'Dự Án', 'page' => 'du-an' ),
 			array( 'title' => 'Tin Tức', 'page' => 'tin-tuc' ),
 			array( 'title' => 'Liên Hệ', 'page' => 'lien-he' ),

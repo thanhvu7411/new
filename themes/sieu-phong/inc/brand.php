@@ -479,8 +479,9 @@ function sp_render_brand_metabox( WP_Post $post ): void {
 			sp_brand_admin_text( 'hero_title', 'Tiêu đề', $meta );
 			sp_brand_admin_area( 'hero_text', 'Mô tả', $meta );
 			?>
+			<p>Ảnh hero trên trang chi tiết lấy từ ảnh đại diện của thương hiệu.</p>
 			<div class="sp-field" data-sp-image-field>
-				<span class="sp-label">Ảnh hero</span>
+				<span class="sp-label">Ảnh dự phòng</span>
 				<input type="hidden" name="sp_brand[hero_image_id]" value="<?php echo esc_attr( (string) $image ); ?>" data-sp-image-id>
 				<div class="sp-image-preview" data-sp-image-preview>
 					<?php if ( $url ) : ?>
