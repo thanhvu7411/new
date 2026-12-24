@@ -79,6 +79,7 @@ function sp_about_defaults(): array {
 		'story_title'      => 'Từ năm 2009 đến mạng lưới trên cả nước',
 		'story_text'       => 'Được thành lập từ năm 2009, Siêu Phong tự hào là đơn vị tiên phong trong lĩnh vực nhập khẩu và phân phối các dòng máy bơm nước chuyên dụng tại Việt Nam. Từ những ngày đầu với sứ mệnh mang nguồn nước sạch đến mọi công trình, đến nay Siêu Phong đã trở thành nhà phân phối ủy quyền của các thương hiệu Wilo (Đức), Pentax (Ý), Tsurumi (Nhật) và nhiều đối tác khác.',
 		'story_text_2'     => 'Siêu Phong cung cấp giải pháp cấp thoát nước toàn diện, bền vững và tối ưu chi phí cho hàng ngàn dự án. Đội ngũ kỹ thuật tư vấn chọn bơm, lắp đặt và bảo hành để công trình vận hành ổn định.',
+		'story_quote'      => 'Trở thành biểu tượng niềm tin số 1 tại Việt Nam trong ngành phân phối thiết bị máy bơm nước và giải pháp xử lý môi trường. Mở rộng mạng lưới đại lý phủ sóng toàn quốc.',
 		'year'             => '2009',
 		'year_label'       => 'Năm thành lập',
 		'stat1_num'        => '15+',
@@ -392,6 +393,7 @@ function sp_render_about_metabox( WP_Post $post ): void {
 		sp_inner_admin_text( 'sp_about', 'story_title', 'Tiêu đề', $meta );
 		sp_inner_admin_area( 'sp_about', 'story_text', 'Đoạn 1', $meta );
 		sp_inner_admin_area( 'sp_about', 'story_text_2', 'Đoạn 2', $meta );
+		sp_inner_admin_area( 'sp_about', 'story_quote', 'Trích dẫn', $meta );
 		sp_inner_admin_text( 'sp_about', 'year', 'Năm', $meta );
 		sp_inner_admin_text( 'sp_about', 'year_label', 'Nhãn năm', $meta );
 		sp_inner_admin_text( 'sp_about', 'stat1_num', 'Số liệu 1', $meta );
@@ -544,7 +546,7 @@ function sp_save_about_meta( int $post_id ): void {
 		sp_about_defaults(),
 		$raw,
 		array_keys( sp_about_image_fallbacks() ),
-		array( 'hero_text', 'story_text', 'story_text_2', 'mission_text', 'vision_text', 'value_text', 'why_title', 'cta_text' ),
+		array( 'hero_text', 'story_text', 'story_text_2', 'story_quote', 'mission_text', 'vision_text', 'value_text', 'why_title', 'cta_text' ),
 		array( 'hero_btn1_url', 'hero_btn2_url', 'cta_url' )
 	);
 	update_post_meta( $post_id, SP_ABOUT_META_KEY, $out );

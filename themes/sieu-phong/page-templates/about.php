@@ -48,11 +48,18 @@ $pillars   = array(
 	</section>
 
 	<section class="section about-story-section"><div class="container about-story">
-		<div class="about-media">
-			<?php if ( sp_about_image( 'story_image' ) ) : ?>
-				<img class="tall" src="<?php echo esc_url( sp_about_image( 'story_image' ) ); ?>" alt="<?php echo esc_attr( sp_about( 'story_title' ) ); ?>">
+		<div class="about-left">
+			<div class="about-media">
+				<?php if ( sp_about_image( 'story_image' ) ) : ?>
+					<img class="tall" src="<?php echo esc_url( sp_about_image( 'story_image' ) ); ?>" alt="<?php echo esc_attr( sp_about( 'story_title' ) ); ?>">
+				<?php endif; ?>
+				<div class="year-badge"><span><?php echo esc_html( sp_about( 'year_label' ) ); ?></span><b><?php echo esc_html( sp_about( 'year' ) ); ?></b></div>
+			</div>
+			<?php if ( sp_about( 'story_quote' ) ) : ?>
+				<div class="about-quote">
+					<blockquote class="quote"><?php echo esc_html( sp_about( 'story_quote' ) ); ?></blockquote>
+				</div>
 			<?php endif; ?>
-			<div class="year-badge"><span><?php echo esc_html( sp_about( 'year_label' ) ); ?></span><b><?php echo esc_html( sp_about( 'year' ) ); ?></b></div>
 		</div>
 		<div class="about-text">
 			<p class="eyebrow"><?php echo esc_html( sp_about( 'story_eyebrow' ) ); ?></p>
