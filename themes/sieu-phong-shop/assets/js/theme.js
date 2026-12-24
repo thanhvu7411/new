@@ -379,6 +379,81 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-sps-product-slider]'), setupSlider);
 
+  (function () {
+    var nodes = document.querySelectorAll('[data-sps-count]');
+    if (!nodes.length) {
+      return;
+    }
+    function parseStat(text) {
+      var raw = String(text || '').trim();
+      var match = raw.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+      if (!match) {
+        return null;
+      }
+      var numeric = match[2];
+      var separator = '';
+      if (/\.\d{3}(?:\D|$)/.test(numeric) || /^\d{1,3}(?:\.\d{3})+$/.test(numeric)) {
+        separator = '.';
+      } else if (/,\d{3}(?:\D|$)/.test(numeric) || /^\d{1,3}(?:,\d{3})+$/.test(numeric)) {
+        separator = ',';
+      }
+      var value = parseInt(numeric.replace(/[.,]/g, ''), 10);
+      if (!isFinite(value)) {
+        return null;
+      }
+      return { prefix: match[1], suffix: match[3], value: value, separator: separator, finalText: raw };
+    }
+    function formatStat(stat, value) {
+      var digits = String(value);
+      if (stat.separator) {
+        digits = digits.replace(/\B(?=(\d{3})+(?!\d))/g, stat.separator);
+      }
+      return stat.prefix + digits + stat.suffix;
+    }
+    function run(node) {
+      var stat = parseStat(node.getAttribute('data-sps-count-final') || node.textContent);
+      if (!stat || node.getAttribute('data-sps-count-done') === '1') {
+        return;
+      }
+      node.setAttribute('data-sps-count-done', '1');
+      node.setAttribute('data-sps-count-final', stat.finalText);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        node.textContent = stat.finalText;
+        return;
+      }
+      var start = null;
+      var duration = 1400;
+      function frame(now) {
+        if (start === null) {
+          start = now;
+        }
+        var progress = Math.min(1, (now - start) / duration);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        node.textContent = progress < 1 ? formatStat(stat, Math.round(stat.value * eased)) : stat.finalText;
+        if (progress < 1) {
+          window.requestAnimationFrame(frame);
+        }
+      }
+      node.textContent = formatStat(stat, 0);
+      window.requestAnimationFrame(frame);
+    }
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(nodes, run);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          run(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    Array.prototype.forEach.call(nodes, function (node) {
+      observer.observe(node);
+    });
+  })();
+
   var tabs = document.querySelector('[data-sps-tabs]');
   if (tabs) {
     tabs.addEventListener('click', function () {

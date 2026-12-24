@@ -248,7 +248,7 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .stats-band::after{content:"";position:absolute;inset:0;background:rgba(5,55,85,.78)}
 .stats-band .container{position:relative;z-index:2;display:grid;grid-template-columns:1.2fr repeat(3,.7fr);gap:36px;align-items:center;padding:64px 0}
 .stats-band p{opacity:.9;margin-top:14px;font-size:14.5px}
-.stat b{font-size:52px;line-height:1;display:block}
+.stat b{font-size:52px;line-height:1;display:block;font-variant-numeric:tabular-nums}
 .stat span{font-size:14px;opacity:.92}
 .footer-dark{background:var(--dark);color:#e8e8e8;padding:52px 0 0}
 .contact-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:26px;padding-bottom:40px;border-bottom:1px solid #484848}

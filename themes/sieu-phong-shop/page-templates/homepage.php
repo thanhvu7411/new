@@ -188,7 +188,7 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 			<p><?php echo esc_html( sps_home( 'stats_text' ) ); ?></p>
 		</div>
 		<?php for ( $i = 1; $i <= 3; $i++ ) : ?>
-			<div class="stat"><b><?php echo esc_html( sps_home( 'stat_' . $i . '_num' ) ); ?></b><span><?php echo esc_html( sps_home( 'stat_' . $i . '_label' ) ); ?></span></div>
+			<div class="stat"><b data-sps-count><?php echo esc_html( sps_home( 'stat_' . $i . '_num' ) ); ?></b><span><?php echo esc_html( sps_home( 'stat_' . $i . '_label' ) ); ?></span></div>
 		<?php endfor; ?>
 	</div>
 </section>
