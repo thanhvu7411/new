@@ -91,3 +91,29 @@ function sps_render_product_row( array $products ): void {
 }
 
 add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
+
+/**
+ * @param array<string,mixed> $args Comment form args.
+ * @return array<string,mixed>
+ */
+function sps_review_form_args( array $args ): array {
+	$args['title_reply']          = 'Viết đánh giá';
+	$args['title_reply_to']       = 'Trả lời %s';
+	$args['label_submit']         = 'Gửi đánh giá';
+	$args['comment_notes_before'] = '<p class="comment-notes">Chia sẻ trải nghiệm của bạn. Email không hiện công khai.</p>';
+	$rating = '';
+	if ( function_exists( 'wc_review_ratings_enabled' ) && wc_review_ratings_enabled() ) {
+		$required = function_exists( 'wc_review_ratings_required' ) && wc_review_ratings_required();
+		$rating   = '<div class="comment-form-rating"><label for="rating" id="comment-form-rating-label">Đánh giá của bạn' . ( $required ? ' <span class="required">*</span>' : '' ) . '</label><select name="rating" id="rating"' . ( $required ? ' required' : '' ) . '>
+			<option value="">Xếp hạng&hellip;</option>
+			<option value="5">Rất tốt</option>
+			<option value="4">Tốt</option>
+			<option value="3">Trung bình</option>
+			<option value="2">Không tệ</option>
+			<option value="1">Rất tệ</option>
+		</select></div>';
+	}
+	$args['comment_field'] = $rating . '<p class="comment-form-comment"><label for="comment">Nội dung đánh giá <span class="required">*</span></label><textarea id="comment" name="comment" cols="45" rows="5" required></textarea></p>';
+	return $args;
+}
+add_filter( 'woocommerce_product_review_comment_form_args', 'sps_review_form_args' );

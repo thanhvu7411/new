@@ -164,26 +164,77 @@ function sps_review_stars( int $rating ): string {
 	return str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating );
 }
 
+function sps_review_author_name( string $cite ): string {
+	$name = trim( (string) preg_replace( '/^-\s*(KH\s+)?/u', '', $cite ) );
+	return '' !== $name ? $name : trim( $cite );
+}
+
+function sps_review_initial( string $name ): string {
+	$name = trim( $name );
+	if ( '' === $name ) {
+		return 'K';
+	}
+	if ( function_exists( 'mb_substr' ) ) {
+		return mb_strtoupper( mb_substr( $name, 0, 1, 'UTF-8' ), 'UTF-8' );
+	}
+	return strtoupper( substr( $name, 0, 1 ) );
+}
+
+/**
+ * @param array<string,string> $item Review.
+ */
+function sps_render_review_slide( array $item ): void {
+	$rating = isset( $item['rating'] ) ? (int) $item['rating'] : 0;
+	$name   = sps_review_author_name( isset( $item['cite'] ) ? (string) $item['cite'] : '' );
+	?>
+	<blockquote>
+		<?php if ( $rating > 0 ) : ?>
+			<div class="review-stars" aria-label="<?php echo esc_attr( $rating . ' sao' ); ?>"><?php echo esc_html( sps_review_stars( $rating ) ); ?></div>
+		<?php endif; ?>
+		<p><?php echo esc_html( $item['text'] ); ?></p>
+		<div class="review-author">
+			<span class="review-avatar" aria-hidden="true"><?php echo esc_html( sps_review_initial( $name ) ); ?></span>
+			<span>
+				<cite><?php echo esc_html( $name ); ?></cite>
+				<?php if ( ! empty( $item['product'] ) ) : ?>
+					<small><?php echo esc_html( $item['product'] ); ?></small>
+				<?php else : ?>
+					<small>Khách hàng Siêu Phong</small>
+				<?php endif; ?>
+			</span>
+		</div>
+	</blockquote>
+	<?php
+}
+
 /**
  * @param array<string,string> $item Review.
  */
 function sps_render_review_card( array $item ): void {
 	$rating = isset( $item['rating'] ) ? (int) $item['rating'] : 0;
+	$name   = sps_review_author_name( isset( $item['cite'] ) ? (string) $item['cite'] : '' );
 	?>
 	<article class="review-card">
-		<?php if ( $rating > 0 ) : ?>
-			<div class="review-stars" aria-label="<?php echo esc_attr( $rating . ' sao' ); ?>"><?php echo esc_html( sps_review_stars( $rating ) ); ?></div>
-		<?php endif; ?>
-		<blockquote><?php echo esc_html( $item['text'] ); ?></blockquote>
-		<div class="review-meta">
-			<cite><?php echo esc_html( $item['cite'] ); ?></cite>
-			<?php if ( ! empty( $item['product'] ) && ! empty( $item['url'] ) ) : ?>
-				<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['product'] ); ?></a>
-			<?php endif; ?>
-			<?php if ( ! empty( $item['date'] ) ) : ?>
-				<time><?php echo esc_html( $item['date'] ); ?></time>
+		<div class="review-card-top">
+			<span class="review-avatar" aria-hidden="true"><?php echo esc_html( sps_review_initial( $name ) ); ?></span>
+			<div>
+				<cite><?php echo esc_html( $name ); ?></cite>
+				<?php if ( ! empty( $item['date'] ) ) : ?>
+					<time><?php echo esc_html( $item['date'] ); ?></time>
+				<?php else : ?>
+					<span class="review-role">Khách hàng</span>
+				<?php endif; ?>
+			</div>
+			<?php if ( $rating > 0 ) : ?>
+				<div class="review-stars" aria-label="<?php echo esc_attr( $rating . ' sao' ); ?>"><?php echo esc_html( sps_review_stars( $rating ) ); ?></div>
 			<?php endif; ?>
 		</div>
+		<blockquote><?php echo esc_html( $item['text'] ); ?></blockquote>
+		<?php if ( ! empty( $item['product'] ) && ! empty( $item['url'] ) ) : ?>
+			<div class="review-meta">
+				<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['product'] ); ?></a>
+			</div>
+		<?php endif; ?>
 	</article>
 	<?php
 }
