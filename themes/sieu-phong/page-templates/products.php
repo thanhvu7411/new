@@ -57,6 +57,7 @@ $hero_url = sp_products_image_url( $meta['hero_image'] );
 					<div class="product-service-copy">
 						<h2><?php echo nl2br( esc_html( (string) $section['title'] ) ); ?></h2>
 						<p><?php echo esc_html( (string) $section['text'] ); ?></p>
+						<a class="btn btn-blue" href="<?php echo esc_url( sp_home_link( (string) sp_get_option( 'quote_url' ) ) ); ?>">Liên hệ tư vấn</a>
 					</div>
 				</div>
 

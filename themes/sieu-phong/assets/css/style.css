@@ -833,6 +833,7 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .product-service-media img{width:100%;height:420px;object-fit:cover;border-radius:18px}
 .product-service-copy h2{font-size:40px;line-height:1.15;margin:8px 0 14px}
 .product-service-copy p{color:#3c5263;font-size:17px;line-height:1.7}
+.product-service-copy .btn{margin-top:22px}
 .product-block{margin-top:36px}
 .product-block h3{font-size:22px;margin-bottom:16px}
 .product-brands{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
