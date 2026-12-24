@@ -14,3 +14,9 @@
 	.sp-brand-row{grid-template-columns:1fr}
 }
 .sp-home-meta>p{margin-top:0}
+body.post-type-page:not(.sp-edit-home) #sp-homepage,
+body.post-type-page:not(.sp-edit-about) #sp-about,
+body.post-type-page:not(.sp-edit-contact) #sp-contact,
+#sp-homepage.sp-box-off,
+#sp-about.sp-box-off,
+#sp-contact.sp-box-off{display:none!important}

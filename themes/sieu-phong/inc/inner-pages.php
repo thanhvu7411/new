@@ -295,6 +295,29 @@ function sp_register_inner_metaboxes(): void {
 }
 add_action( 'add_meta_boxes', 'sp_register_inner_metaboxes' );
 
+/**
+ * Mark the page editor so only the matching content box is shown.
+ */
+function sp_page_edit_body_class( string $classes ): string {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'page' !== $screen->id ) {
+		return $classes;
+	}
+	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $post_id < 1 ) {
+		return $classes;
+	}
+	if ( function_exists( 'sp_is_home_template' ) && sp_is_home_template( $post_id ) ) {
+		$classes .= ' sp-edit-home';
+	} elseif ( sp_is_about_template( $post_id ) ) {
+		$classes .= ' sp-edit-about';
+	} elseif ( sp_is_contact_template( $post_id ) ) {
+		$classes .= ' sp-edit-contact';
+	}
+	return $classes;
+}
+add_filter( 'admin_body_class', 'sp_page_edit_body_class' );
+
 function sp_render_about_metabox( WP_Post $post ): void {
 	$meta = sp_get_about_meta( (int) $post->ID );
 	wp_nonce_field( 'sp_save_about', 'sp_about_nonce' );
@@ -460,6 +483,9 @@ function sp_save_about_meta( int $post_id ): void {
 	if ( ! current_user_can( 'edit_page', $post_id ) ) {
 		return;
 	}
+	if ( ! sp_is_about_template( $post_id ) ) {
+		return;
+	}
 	if ( ! isset( $_POST['sp_about'] ) || ! is_array( $_POST['sp_about'] ) ) {
 		return;
 	}
@@ -483,6 +509,9 @@ function sp_save_contact_meta( int $post_id ): void {
 		return;
 	}
 	if ( ! current_user_can( 'edit_page', $post_id ) ) {
+		return;
+	}
+	if ( ! sp_is_contact_template( $post_id ) ) {
 		return;
 	}
 	if ( ! isset( $_POST['sp_contact'] ) || ! is_array( $_POST['sp_contact'] ) ) {

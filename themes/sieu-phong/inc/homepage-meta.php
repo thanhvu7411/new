@@ -439,6 +439,9 @@ function sp_save_homepage_meta( int $post_id ): void {
 	if ( ! current_user_can( 'edit_page', $post_id ) ) {
 		return;
 	}
+	if ( ! sp_is_home_template( $post_id ) ) {
+		return;
+	}
 	if ( ! isset( $_POST['sp_home'] ) || ! is_array( $_POST['sp_home'] ) ) {
 		return;
 	}
