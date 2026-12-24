@@ -11,7 +11,7 @@
 .brand-hl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .brand-hl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 18px;box-shadow:var(--shadow)}
 .brand-hl b{display:block;font-size:26px;line-height:1.15;color:var(--blue2);margin-bottom:6px}
-.brand-hl span{display:block;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.brand-hl span{display:block;color:var(--muted);font-size:13px;font-weight:400;letter-spacing:.04em;text-transform:capitalize}
 .brand-intro h2,.brand-prices h2,.brand-industries h2,.brand-quote h2{margin:8px 0 14px}
 .brand-intro-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
 .brand-intro-grid--text{grid-template-columns:1fr}
