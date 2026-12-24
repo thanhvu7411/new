@@ -16,7 +16,8 @@ while ( have_posts() ) :
 	$post_id  = (int) get_the_ID();
 	$image    = get_the_post_thumbnail_url( $post_id, 'full' );
 	$related  = sp_related_posts( $post_id, 3 );
-	$recent   = sp_related_posts( $post_id, 4 );
+	$previous = get_previous_post();
+	$next     = get_next_post();
 	$category = get_the_category( $post_id );
 	$cat_name = $category ? $category[0]->name : 'Tin tức';
 	$phone_1  = sp_get_option( 'hotline_1' );
@@ -45,22 +46,41 @@ while ( have_posts() ) :
 			<div class="entry-content post-single-content">
 				<?php the_content(); ?>
 			</div>
-			<p class="post-back"><a href="<?php echo esc_url( sp_page_url( 'tin-tuc' ) ); ?>">← Tất cả tin tức</a></p>
+			<?php if ( $previous || $next ) : ?>
+				<nav class="post-nav" aria-label="Bài viết liền kề">
+					<?php if ( $previous ) : ?>
+						<a class="post-nav-link post-nav-prev" href="<?php echo esc_url( get_permalink( $previous ) ); ?>">
+							<?php
+							$prev_thumb = get_the_post_thumbnail_url( $previous, 'medium' );
+							if ( $prev_thumb ) :
+								?>
+								<img src="<?php echo esc_url( $prev_thumb ); ?>" alt="">
+							<?php endif; ?>
+							<span>Bài trước</span>
+							<b><?php echo esc_html( get_the_title( $previous ) ); ?></b>
+						</a>
+					<?php else : ?>
+						<span class="post-nav-link is-empty"></span>
+					<?php endif; ?>
+					<?php if ( $next ) : ?>
+						<a class="post-nav-link post-nav-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>">
+							<?php
+							$next_thumb = get_the_post_thumbnail_url( $next, 'medium' );
+							if ( $next_thumb ) :
+								?>
+								<img src="<?php echo esc_url( $next_thumb ); ?>" alt="">
+							<?php endif; ?>
+							<span>Bài sau</span>
+							<b><?php echo esc_html( get_the_title( $next ) ); ?></b>
+						</a>
+					<?php endif; ?>
+				</nav>
+			<?php endif; ?>
 		</article>
 		<aside class="post-single-aside">
-			<?php if ( $recent ) : ?>
-				<div class="project-info-card post-recent-card">
-					<h2>Tin mới</h2>
-					<ul>
-						<?php foreach ( $recent as $item ) : ?>
-							<li>
-								<a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a>
-								<span><?php echo esc_html( get_the_date( 'd/m/Y', $item ) ); ?></span>
-							</li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-			<?php endif; ?>
+			<div class="post-toc">
+				<?php echo do_shortcode( '[lamda_toc]' ); ?>
+			</div>
 			<div class="project-info-card">
 				<h2>Cần tư vấn?</h2>
 				<p class="post-aside-note">Siêu Phong hỗ trợ chọn máy bơm theo nhu cầu thực tế của công trình.</p>
@@ -80,7 +100,6 @@ while ( have_posts() ) :
 					<?php sp_render_news_card( $item ); ?>
 				<?php endforeach; ?>
 			</div>
-			<div class="center"><a class="btn btn-blue" href="<?php echo esc_url( sp_page_url( 'tin-tuc' ) ); ?>">Xem tất cả tin tức</a></div>
 		</div></section>
 	<?php endif; ?>
 </main>

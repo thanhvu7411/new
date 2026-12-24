@@ -49,7 +49,7 @@ while ( have_posts() ) :
 				<span><?php the_title(); ?></span>
 			</nav>
 			<div class="entry-content project-single-content">
-				<?php the_content(); ?>
+				<?php echo apply_filters( 'the_content', sp_project_intro_html( $post_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		</article>
 		<aside class="project-single-aside">

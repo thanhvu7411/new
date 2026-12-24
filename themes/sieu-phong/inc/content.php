@@ -47,6 +47,18 @@ function sp_project_image( int $post_id ): string {
 }
 
 /**
+ * Introduction HTML from the project metabox field «Giới thiệu».
+ */
+function sp_project_intro_html( int $post_id ): string {
+	$intro = get_post_meta( $post_id, '_lamda_wysiwyg_uz5q', true );
+	if ( ! is_string( $intro ) || '' === trim( $intro ) ) {
+		$post = get_post( $post_id );
+		$intro = $post ? (string) $post->post_content : '';
+	}
+	return $intro;
+}
+
+/**
  * Gallery attachment IDs from the project field «Hình ảnh».
  *
  * @return array<int,int>
@@ -69,12 +81,22 @@ function sp_project_gallery_ids( int $post_id ): array {
 			}
 		}
 	}
-	$ids = array_values( array_unique( $ids ) );
-	if ( ! $ids ) {
-		$thumb = (int) get_post_thumbnail_id( $post_id );
-		if ( $thumb > 0 ) {
-			$ids[] = $thumb;
+	$post = get_post( $post_id );
+	if ( $post && is_string( $post->post_content ) && preg_match_all( '/<img[^>]+src=["\']([^"\']+)["\']/', $post->post_content, $matches ) ) {
+		foreach ( $matches[1] as $src ) {
+			$attachment_id = attachment_url_to_postid( html_entity_decode( $src ) );
+			if ( $attachment_id > 0 ) {
+				$ids[] = $attachment_id;
+			}
 		}
+	}
+	$ids   = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
+	$thumb = (int) get_post_thumbnail_id( $post_id );
+	if ( count( $ids ) > 1 && $thumb > 0 ) {
+		$ids = array_values( array_diff( $ids, array( $thumb ) ) );
+	}
+	if ( ! $ids && $thumb > 0 ) {
+		$ids[] = $thumb;
 	}
 	return $ids;
 }
