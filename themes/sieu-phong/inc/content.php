@@ -47,7 +47,7 @@ function sp_project_image( int $post_id ): string {
 }
 
 /**
- * Gallery attachment IDs saved by lamda-extra, excluding the featured image.
+ * Gallery attachment IDs from the project field «Hình ảnh».
  *
  * @return array<int,int>
  */
@@ -69,10 +69,12 @@ function sp_project_gallery_ids( int $post_id ): array {
 			}
 		}
 	}
-	$thumb = (int) get_post_thumbnail_id( $post_id );
-	$ids   = array_values( array_unique( $ids ) );
-	if ( $thumb > 0 ) {
-		$ids = array_values( array_diff( $ids, array( $thumb ) ) );
+	$ids = array_values( array_unique( $ids ) );
+	if ( ! $ids ) {
+		$thumb = (int) get_post_thumbnail_id( $post_id );
+		if ( $thumb > 0 ) {
+			$ids[] = $thumb;
+		}
 	}
 	return $ids;
 }
@@ -159,6 +161,26 @@ function sp_render_project_mosaic( array $projects ): void {
 		<?php endif; ?>
 	</div>
 	<?php
+}
+
+/**
+ * Other published posts, newest first.
+ *
+ * @return array<int,WP_Post>
+ */
+function sp_related_posts( int $post_id, int $count ): array {
+	$posts = get_posts(
+		array(
+			'post_type'           => 'post',
+			'post_status'         => 'publish',
+			'posts_per_page'      => $count,
+			'post__not_in'        => array( $post_id ),
+			'ignore_sticky_posts' => true,
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+		)
+	);
+	return is_array( $posts ) ? $posts : array();
 }
 
 function sp_render_news_card( WP_Post $post ): void {

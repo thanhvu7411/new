@@ -59,3 +59,86 @@
   window.addEventListener('resize', render);
   render();
 })();
+
+(function () {
+  var gallery = document.querySelector('[data-sp-gallery]');
+  if (!gallery) {
+    return;
+  }
+  var items = Array.prototype.slice.call(gallery.querySelectorAll('[data-sp-gallery-open]'));
+  var lightbox = gallery.querySelector('[data-sp-lightbox]');
+  var image = gallery.querySelector('[data-sp-lightbox-image]');
+  var closeBtn = gallery.querySelector('[data-sp-lightbox-close]');
+  var prevBtn = gallery.querySelector('[data-sp-lightbox-prev]');
+  var nextBtn = gallery.querySelector('[data-sp-lightbox-next]');
+  if (!items.length || !lightbox || !image || !closeBtn) {
+    return;
+  }
+  var index = 0;
+  var lastFocus = null;
+
+  function show(nextIndex) {
+    index = (nextIndex + items.length) % items.length;
+    var item = items[index];
+    image.src = item.getAttribute('data-full') || '';
+    image.alt = item.getAttribute('data-alt') || '';
+    var many = items.length > 1;
+    if (prevBtn) {
+      prevBtn.hidden = !many;
+    }
+    if (nextBtn) {
+      nextBtn.hidden = !many;
+    }
+  }
+
+  function open(nextIndex) {
+    lastFocus = document.activeElement;
+    show(nextIndex);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  function close() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    image.src = '';
+    if (lastFocus && lastFocus.focus) {
+      lastFocus.focus();
+    }
+  }
+
+  items.forEach(function (item, itemIndex) {
+    item.addEventListener('click', function () {
+      open(itemIndex);
+    });
+  });
+  closeBtn.addEventListener('click', close);
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      show(index - 1);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      show(index + 1);
+    });
+  }
+  lightbox.addEventListener('click', function (event) {
+    if (event.target === lightbox) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (lightbox.hidden) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      close();
+    } else if (event.key === 'ArrowLeft') {
+      show(index - 1);
+    } else if (event.key === 'ArrowRight') {
+      show(index + 1);
+    }
+  });
+})();
