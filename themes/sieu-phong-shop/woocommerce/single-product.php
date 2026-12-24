@@ -86,6 +86,24 @@ while ( have_posts() ) :
 						<b><?php echo $product && '' !== $product->get_price() ? wp_kses_post( wc_price( $product->get_price() ) ) : 'Liên hệ'; ?></b>
 					</div>
 					<div class="sps-excerpt"><?php echo wp_kses_post( wpautop( $product ? $product->get_short_description() : '' ) ); ?></div>
+					<?php
+					$specs = $product ? sps_product_spec_rows( $product ) : array();
+					if ( $specs ) :
+						?>
+						<div class="sps-specs">
+							<h2>Thông số kỹ thuật</h2>
+							<table>
+								<tbody>
+									<?php foreach ( $specs as $spec ) : ?>
+										<tr>
+											<th scope="row"><?php echo esc_html( $spec['label'] ); ?></th>
+											<td><?php echo esc_html( $spec['value'] ); ?></td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+					<?php endif; ?>
 					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
 			</div>

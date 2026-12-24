@@ -102,6 +102,46 @@ function sps_cart_count(): int {
 	return 0;
 }
 
+/**
+ * Visible product attributes for the technical specifications block.
+ *
+ * @return array<int,array{label:string,value:string}>
+ */
+function sps_product_spec_rows( WC_Product $product ): array {
+	$rows = array();
+	foreach ( $product->get_attributes() as $attribute ) {
+		if ( ! $attribute instanceof WC_Product_Attribute || ! $attribute->get_visible() ) {
+			continue;
+		}
+		if ( $attribute->is_taxonomy() ) {
+			$values = wc_get_product_terms( $product->get_id(), $attribute->get_name(), array( 'fields' => 'names' ) );
+		} else {
+			$values = $attribute->get_options();
+		}
+		if ( ! is_array( $values ) ) {
+			continue;
+		}
+		$values = array_values(
+			array_filter(
+				array_map(
+					static function ( $value ) {
+						return trim( wp_strip_all_tags( (string) $value ) );
+					},
+					$values
+				)
+			)
+		);
+		if ( ! $values ) {
+			continue;
+		}
+		$rows[] = array(
+			'label' => wc_attribute_label( $attribute->get_name(), $product ),
+			'value' => implode( ', ', $values ),
+		);
+	}
+	return $rows;
+}
+
 function sps_term_url( string $slug ): string {
 	$term = get_term_by( 'slug', $slug, 'product_cat' );
 	if ( $term && ! is_wp_error( $term ) ) {
