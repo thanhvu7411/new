@@ -287,8 +287,7 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .footer-legal{display:flex;gap:22px}
 .socials{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .socials a{display:inline-flex;align-items:center;color:#fff}
-.socials svg{width:28px;height:28px;display:block}
-.socials .social-youtube{width:46px;height:30px}
+.socials .fa-brands{font-size:26px;line-height:1}
 .socials img{width:20px;height:20px;filter:brightness(0) invert(1)}
 .socials span{font-weight:800;font-size:14px}
 .back-top{width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:#2b2b2b;display:grid;place-items:center;cursor:pointer;flex:none}
@@ -347,8 +346,7 @@ h2 .accent,h1 .accent{color:var(--blue)}
  .form-row,.consult form{grid-template-columns:1fr}
  .footer-grid,.footer-links,.commit,.contact-strip{grid-template-columns:1fr}
  .socials{gap:16px}
- .socials svg{width:24px;height:24px}
- .socials .social-youtube{width:40px;height:26px}
+ .socials .fa-brands{font-size:22px}
  .about-media .tall{height:380px}
  .about-media .small{height:183px}
  .year-badge{right:6px;padding:10px 18px}
@@ -581,7 +579,6 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .cart-btn .fa-solid{font-size:16px}
 .quote-link .fa-solid{font-size:12px;transform:rotate(45deg)}
 .commit .fa-solid{width:42px;color:var(--blue2);font-size:28px;line-height:42px;flex:none}
-.socials .fa-solid{font-size:16px}
 .sps-search-toggle{background:none;border:0;color:#fff;cursor:pointer;padding:0}
 .sps-search{display:flex;gap:8px;padding:8px 0 12px}
 .sps-search[hidden]{display:none}

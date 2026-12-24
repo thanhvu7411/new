@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.27' );
+define( 'SPS_THEME_VERSION', '1.0.29' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 
@@ -46,7 +46,8 @@ function sps_enqueue_assets(): void {
 	);
 	wp_enqueue_style( 'sps-fontawesome', SPS_THEME_URI . '/assets/vendor/fontawesome/css/fontawesome.min.css', array(), '6.7.2' );
 	wp_enqueue_style( 'sps-fontawesome-solid', SPS_THEME_URI . '/assets/vendor/fontawesome/css/solid.min.css', array( 'sps-fontawesome' ), '6.7.2' );
-	wp_enqueue_style( 'sps-style', SPS_THEME_URI . '/assets/css/style.css', array( 'sps-fonts', 'sps-fontawesome-solid' ), SPS_THEME_VERSION );
+	wp_enqueue_style( 'sps-fontawesome-brands', SPS_THEME_URI . '/assets/vendor/fontawesome/css/brands.min.css', array( 'sps-fontawesome' ), '6.7.2' );
+	wp_enqueue_style( 'sps-style', SPS_THEME_URI . '/assets/css/style.css', array( 'sps-fonts', 'sps-fontawesome-solid', 'sps-fontawesome-brands' ), SPS_THEME_VERSION );
 	wp_enqueue_script( 'sps-theme', SPS_THEME_URI . '/assets/js/theme.js', array( 'jquery' ), SPS_THEME_VERSION, true );
 	wp_localize_script(
 		'sps-theme',

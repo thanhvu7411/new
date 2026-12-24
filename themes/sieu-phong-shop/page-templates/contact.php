@@ -17,7 +17,7 @@ if ( ! is_array( $zalo_lines ) ) {
 	$zalo_lines = array();
 }
 $map_addr   = sps_get_option( 'showroom' );
-$map_url    = sps_map_embed_url( $map_addr );
+$map_url    = sps_map_embed_url( $map_addr, sps_contact( 'map_url' ) );
 
 $cards = array(
 	array( 'icon' => 'location-dot', 'title' => 'Văn phòng', 'text' => sps_get_option( 'office' ), 'href' => '' ),
@@ -103,7 +103,7 @@ $cards = array(
 		</div>
 		<div class="contact-form-card">
 			<h3><?php echo esc_html( sps_contact( 'form_title' ) ); ?></h3>
-			<?php echo sps_render_quote_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<?php echo sps_render_lamda_form( absint( sps_contact( 'form_id' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php if ( sps_contact( 'form_note' ) ) : ?>
 				<p class="form-note"><?php echo esc_html( sps_contact( 'form_note' ) ); ?></p>
 			<?php endif; ?>

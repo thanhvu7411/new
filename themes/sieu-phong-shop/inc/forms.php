@@ -11,6 +11,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const SPS_QUOTE_FORM_SLUG = 'lien-he-tu-van-sieu-phong-shop';
 
+/**
+ * @return array<int,WP_Post>
+ */
+function sps_list_lamda_forms(): array {
+	if ( ! post_type_exists( 'lamda_form' ) ) {
+		return array();
+	}
+	$forms = get_posts(
+		array(
+			'post_type'      => 'lamda_form',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+		)
+	);
+	return is_array( $forms ) ? $forms : array();
+}
+
+function sps_render_lamda_form( int $form_id ): string {
+	if ( $form_id > 0 && 'lamda_form' === get_post_type( $form_id ) && 'publish' === get_post_status( $form_id ) && shortcode_exists( 'lamda_form' ) ) {
+		return do_shortcode( '[lamda_form id="' . $form_id . '"]' );
+	}
+	return sps_render_quote_form();
+}
+
 function sps_get_quote_form_id(): int {
 	$id = absint( sps_get_option( 'quote_form_id' ) );
 	if ( $id > 0 && 'lamda_form' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) {

@@ -32,7 +32,49 @@ function sps_tel_href( string $phone ): string {
 	return $digits ? 'tel:' . $digits : '';
 }
 
-function sps_map_embed_url( string $address ): string {
+/**
+ * Pull a Google Maps URL out of an embed link or an iframe embed code.
+ */
+function sps_map_embed_src( string $saved ): string {
+	$saved = trim( $saved );
+	if ( '' === $saved ) {
+		return '';
+	}
+	if ( preg_match( '/<iframe\b[^>]*\bsrc=(["\'])(.*?)\1/i', $saved, $match ) ) {
+		$saved = html_entity_decode( $match[2], ENT_QUOTES | ENT_HTML5 );
+	}
+	$saved = trim( $saved );
+	return sps_is_map_embed_url( $saved ) ? $saved : '';
+}
+
+/**
+ * Keep a pasted store embed code, or the embed link inside it.
+ */
+function sps_sanitize_map_embed( string $saved ): string {
+	$saved = trim( $saved );
+	if ( '' === $saved || '' === sps_map_embed_src( $saved ) ) {
+		return '';
+	}
+	return $saved;
+}
+
+function sps_is_map_embed_url( string $url ): bool {
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	if ( ! is_string( $host ) || '' === $host ) {
+		return false;
+	}
+	$host = strtolower( $host );
+	return (bool) preg_match( '/(^|\.)google\.[a-z.]+$/', $host ) || 'maps.google.com' === $host;
+}
+
+/**
+ * Store embed when saved, otherwise a map of the showroom address.
+ */
+function sps_map_embed_url( string $address, string $saved = '' ): string {
+	$src = sps_map_embed_src( $saved );
+	if ( '' !== $src ) {
+		return $src;
+	}
 	$address = trim( $address );
 	if ( '' === $address ) {
 		return '';
@@ -111,7 +153,9 @@ function sps_contact_defaults(): array {
 		'info_title'   => 'Thông tin liên hệ',
 		'form_title'   => 'Gửi yêu cầu',
 		'form_note'    => 'Chúng tôi sẽ liên hệ lại trong thời gian sớm nhất.',
+		'form_id'      => '0',
 		'map_title'    => 'Bản đồ',
+		'map_url'      => '',
 	);
 }
 
@@ -433,6 +477,28 @@ function sps_render_contact_metabox( WP_Post $post ): void {
 			echo '<button type="button" class="button" data-sp-image-pick>Chọn ảnh</button></div>';
 			continue;
 		}
+		if ( 'form_id' === $key ) {
+			echo '<label class="sp-field"><span class="sp-label">Form liên hệ</span><select class="large-text" name="sps_contact[form_id]">';
+			echo '<option value="0">Form tư vấn hiện tại</option>';
+			foreach ( sps_list_lamda_forms() as $form ) {
+				printf(
+					'<option value="%1$s"%2$s>%3$s</option>',
+					esc_attr( (string) $form->ID ),
+					selected( (string) $form->ID, (string) $meta['form_id'], false ),
+					esc_html( $form->post_title . ' (ID ' . $form->ID . ')' )
+				);
+			}
+			echo '</select></label>';
+			continue;
+		}
+		if ( 'map_url' === $key ) {
+			printf(
+				'<label class="sp-field"><span class="sp-label">%1$s</span><textarea class="large-text" rows="5" name="sps_contact[map_url]">%2$s</textarea></label>',
+				esc_html( 'Mã nhúng cửa hàng (để trống sẽ dùng địa chỉ showroom)' ),
+				esc_textarea( $meta['map_url'] )
+			);
+			continue;
+		}
 		printf(
 			'<label class="sp-field"><span class="sp-label">%1$s</span><input type="text" class="large-text" name="sps_contact[%2$s]" value="%3$s"></label>',
 			esc_html( $key ),
@@ -451,7 +517,9 @@ function sps_sanitize_inner_meta( array $defaults, array $raw ): array {
 	$out = array();
 	foreach ( $defaults as $key => $default ) {
 		$value = isset( $raw[ $key ] ) ? (string) $raw[ $key ] : (string) $default;
-		if ( false !== strpos( $key, 'image' ) ) {
+		if ( 'map_url' === $key ) {
+			$out[ $key ] = sps_sanitize_map_embed( $value );
+		} elseif ( 'form_id' === $key || false !== strpos( $key, 'image' ) ) {
 			$out[ $key ] = (string) absint( $value );
 		} elseif ( false !== strpos( $key, 'url' ) ) {
 			$out[ $key ] = sps_sanitize_link( $value );
