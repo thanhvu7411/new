@@ -47,7 +47,7 @@ $pillars   = array(
 		</div>
 	</section>
 
-	<section class="section"><div class="container about-story">
+	<section class="section about-story-section"><div class="container about-story">
 		<div class="about-media">
 			<?php if ( sp_about_image( 'story_image' ) ) : ?>
 				<img class="tall" src="<?php echo esc_url( sp_about_image( 'story_image' ) ); ?>" alt="<?php echo esc_attr( sp_about( 'story_title' ) ); ?>">

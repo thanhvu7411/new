@@ -597,7 +597,8 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .inner-hero .actions{display:flex;gap:14px;flex-wrap:wrap}
 .about-story{display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:start}
 .about-story .about-text h2{margin:8px 0 6px}
-.inner-pillars{background:var(--bg);padding-top:8px}
+.about-story-section{padding-bottom:0}
+.inner-pillars{background:var(--bg)}
 .pillar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .pillar-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:var(--shadow)}
 .pillar-card .fa-solid{font-size:28px;color:var(--blue);margin-bottom:14px}
