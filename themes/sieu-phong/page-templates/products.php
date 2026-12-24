@@ -55,7 +55,6 @@ $hero_url = sp_products_image_url( $meta['hero_image'] );
 						<?php endif; ?>
 					</div>
 					<div class="product-service-copy">
-						<p class="eyebrow">Dịch vụ <?php echo esc_html( (string) $i ); ?></p>
 						<h2><?php echo nl2br( esc_html( (string) $section['title'] ) ); ?></h2>
 						<p><?php echo esc_html( (string) $section['text'] ); ?></p>
 					</div>
