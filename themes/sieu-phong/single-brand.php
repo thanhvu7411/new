@@ -164,8 +164,8 @@ while ( have_posts() ) :
 					<table class="brand-table">
 						<thead>
 							<tr>
-								<?php foreach ( $labels as $label ) : ?>
-									<th><?php echo esc_html( $label ); ?></th>
+								<?php foreach ( $labels as $column => $label ) : ?>
+									<th<?php echo in_array( $column, array( 'power', 'flow_m3h', 'flow_lpm', 'head', 'dn', 'voltage' ), true ) ? ' class="brand-spec"' : ''; ?>><?php echo esc_html( $label ); ?></th>
 								<?php endforeach; ?>
 								<th>Báo giá</th>
 							</tr>
@@ -188,7 +188,7 @@ while ( have_posts() ) :
 											$value = sp_brand_format_spec( $value );
 										}
 										?>
-										<td<?php echo 'model' === $column ? ' class="brand-model"' : ''; ?><?php echo 'price' === $column ? ' class="brand-price"' : ''; ?>>
+										<td<?php echo 'model' === $column ? ' class="brand-model"' : ''; ?><?php echo 'price' === $column ? ' class="brand-price"' : ''; ?><?php echo in_array( $column, array( 'power', 'flow_m3h', 'flow_lpm', 'head', 'dn', 'voltage' ), true ) ? ' class="brand-spec"' : ''; ?>>
 											<?php
 											if ( 'price' === $column ) {
 												echo esc_html( sp_brand_format_price( $value ) );

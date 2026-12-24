@@ -24,6 +24,13 @@
 .brand-table{width:100%;border-collapse:collapse;min-width:1080px;background:#fff}
 .brand-table th{background:#0c7dbe;color:#fff;font-size:12px;letter-spacing:.03em;text-align:left;padding:12px 10px;white-space:nowrap}
 .brand-table td{padding:11px 10px;border-top:1px solid #e7f0f5;font-size:14px;vertical-align:middle}
+.brand-table .brand-spec{width:1%;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}
+.brand-table th.brand-spec{white-space:normal;line-height:1.25;font-size:11px;letter-spacing:0}
+@media(min-width:981px){
+	.brand-table{min-width:0}
+	.brand-model{min-width:0}
+	.brand-table th:not(.brand-spec){white-space:normal}
+}
 .brand-table tbody tr:nth-child(even){background:#f7fbfd}
 .brand-table th:last-child,.brand-table td:last-child{position:sticky;right:0;z-index:1}
 .brand-table th:last-child{background:#0c7dbe}
