@@ -65,13 +65,22 @@ $why_icons = array(
 <section class="section" id="san-pham" style="padding-top:0"><div class="container">
 	<div class="section-head"><h2><span class="accent"><?php echo esc_html( sp_home( 'solutions_accent' ) ); ?></span> <?php echo esc_html( sp_home( 'solutions_rest' ) ); ?></h2></div>
 	<div class="cards4">
-		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-			<figure class="sol-card">
-				<img src="<?php echo esc_url( sp_home_image( "sol_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( (string) sp_home( "sol_{$i}_title" ) ) ); ?>">
-				<figcaption>
-					<h3><?php echo nl2br( esc_html( (string) sp_home( "sol_{$i}_title" ) ) ); ?></h3>
-				</figcaption>
-			</figure>
+		<?php
+		$sol_anchors = function_exists( 'sp_product_section_anchors' ) ? sp_product_section_anchors() : array();
+		for ( $i = 1; $i <= 4; $i++ ) :
+			$sol_href = sp_page_url( 'san-pham' );
+			if ( isset( $sol_anchors[ $i ] ) ) {
+				$sol_href .= '#' . $sol_anchors[ $i ];
+			}
+			?>
+			<a class="sol-card-link" href="<?php echo esc_url( $sol_href ); ?>">
+				<figure class="sol-card">
+					<img src="<?php echo esc_url( sp_home_image( "sol_{$i}_image" ) ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( (string) sp_home( "sol_{$i}_title" ) ) ); ?>">
+					<figcaption>
+						<h3><?php echo nl2br( esc_html( (string) sp_home( "sol_{$i}_title" ) ) ); ?></h3>
+					</figcaption>
+				</figure>
+			</a>
 		<?php endfor; ?>
 	</div>
 </div></section>

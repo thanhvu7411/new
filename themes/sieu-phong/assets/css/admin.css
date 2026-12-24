@@ -17,6 +17,8 @@
 body.post-type-page:not(.sp-edit-home) #sp-homepage,
 body.post-type-page:not(.sp-edit-about) #sp-about,
 body.post-type-page:not(.sp-edit-contact) #sp-contact,
+body.post-type-page:not(.sp-edit-products) #sp-products,
 #sp-homepage.sp-box-off,
 #sp-about.sp-box-off,
-#sp-contact.sp-box-off{display:none!important}
+#sp-contact.sp-box-off,
+#sp-products.sp-box-off{display:none!important}

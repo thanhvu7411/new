@@ -36,19 +36,22 @@
       var map = {
         'page-templates/homepage.php': 'sp-homepage',
         'page-templates/about.php': 'sp-about',
-        'page-templates/contact.php': 'sp-contact'
+        'page-templates/contact.php': 'sp-contact',
+        'page-templates/products.php': 'sp-products'
       };
       var show = map[pageTemplate()] || '';
       var body = document.body;
-      body.classList.remove('sp-edit-home', 'sp-edit-about', 'sp-edit-contact');
+      body.classList.remove('sp-edit-home', 'sp-edit-about', 'sp-edit-contact', 'sp-edit-products');
       if (show === 'sp-homepage') {
         body.classList.add('sp-edit-home');
       } else if (show === 'sp-about') {
         body.classList.add('sp-edit-about');
       } else if (show === 'sp-contact') {
         body.classList.add('sp-edit-contact');
+      } else if (show === 'sp-products') {
+        body.classList.add('sp-edit-products');
       }
-      ['sp-homepage', 'sp-about', 'sp-contact'].forEach(function (id) {
+      ['sp-homepage', 'sp-about', 'sp-contact', 'sp-products'].forEach(function (id) {
         var $box = $('#' + id);
         var on = id === show;
         var $check = $('#' + id + '-hide');
