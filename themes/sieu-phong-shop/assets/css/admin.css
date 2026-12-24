@@ -1,0 +1,16 @@
+.sp-admin-wrap{max-width:920px}
+.sp-admin-card,.sp-home-sec{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:16px 18px;margin:16px 0}
+.sp-admin-card h2,.sp-home-sec h3{margin-top:0}
+.sp-field{display:block;margin:0 0 12px}
+.sp-label{display:block;font-weight:600;margin-bottom:4px}
+.sp-image-preview img{max-width:180px;height:auto;display:block;margin:6px 0;border-radius:6px}
+.sp-brand-row{display:grid;grid-template-columns:78px minmax(110px,1fr) 120px minmax(220px,1.3fr);gap:8px;align-items:center;margin:0 0 10px}
+.sp-brand-logo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp-brand-logo .sp-image-preview img{max-width:72px;max-height:36px;width:auto;height:auto;margin:0;object-fit:contain;background:#f6f7f7;border-radius:4px}
+.sp-brand-help{margin:0 0 12px;color:#50575e}
+.sp-brand-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:6px}
+.sp-brand-picks label{display:flex;align-items:center;gap:6px}
+@media (max-width:782px){
+	.sp-brand-row{grid-template-columns:1fr}
+}
+.sp-home-meta>p{margin-top:0}
