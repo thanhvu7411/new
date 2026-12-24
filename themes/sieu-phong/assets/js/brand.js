@@ -1,18 +1,36 @@
 (function () {
   var search = document.querySelector('[data-sp-brand-search]');
   var voltage = document.querySelector('[data-sp-brand-voltage]');
+  var power = document.querySelector('[data-sp-brand-power]');
+  var flow = document.querySelector('[data-sp-brand-flow]');
   var rows = Array.prototype.slice.call(document.querySelectorAll('[data-sp-brand-row]'));
   var count = document.querySelector('[data-sp-brand-count]');
   var empty = document.querySelector('[data-sp-brand-empty]');
 
+  function rowMatchesFlow(row, flowValue) {
+    if (!flowValue) {
+      return true;
+    }
+    if (flowValue.indexOf('m3:') === 0) {
+      return (row.getAttribute('data-flow-m3') || '') === flowValue.slice(3);
+    }
+    if (flowValue.indexOf('lpm:') === 0) {
+      return (row.getAttribute('data-flow-lpm') || '') === flowValue.slice(4);
+    }
+    return true;
+  }
+
   function applyFilter() {
     var query = search ? search.value.trim().toLowerCase() : '';
     var volt = voltage ? voltage.value : '';
+    var powerValue = power ? power.value : '';
+    var flowValue = flow ? flow.value : '';
     var shown = 0;
     rows.forEach(function (row) {
       var haystack = row.getAttribute('data-search') || '';
       var rowVolt = row.getAttribute('data-voltage') || '';
-      var match = (!query || haystack.indexOf(query) !== -1) && (!volt || rowVolt === volt);
+      var rowPower = row.getAttribute('data-power') || '';
+      var match = (!query || haystack.indexOf(query) !== -1) && (!volt || rowVolt === volt) && (!powerValue || rowPower === powerValue) && rowMatchesFlow(row, flowValue);
       row.hidden = !match;
       if (match) {
         shown += 1;
@@ -31,6 +49,12 @@
   }
   if (voltage) {
     voltage.addEventListener('change', applyFilter);
+  }
+  if (power) {
+    power.addEventListener('change', applyFilter);
+  }
+  if (flow) {
+    flow.addEventListener('change', applyFilter);
   }
 
   var quote = document.getElementById('yeu-cau-bao-gia');

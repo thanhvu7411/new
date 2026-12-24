@@ -17,7 +17,7 @@
 .brand-intro-grid--text{grid-template-columns:1fr}
 .brand-intro-media{min-height:240px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
 .brand-intro-media img{max-height:320px;width:auto;max-width:100%;object-fit:contain}
-.brand-price-toolbar{display:grid;grid-template-columns:1fr 180px auto;gap:12px;align-items:center;margin:22px 0 14px}
+.brand-price-toolbar{display:grid;grid-template-columns:minmax(200px,1.3fr) repeat(3,minmax(150px,180px)) auto;gap:12px;align-items:center;margin:22px 0 14px}
 .brand-price-toolbar input,.brand-price-toolbar select{width:100%;padding:12px 14px;border:1px solid #c9dce8;border-radius:10px;font:inherit;background:#fff}
 .brand-price-count{margin:0;color:var(--muted);font-weight:700;white-space:nowrap}
 .brand-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
@@ -55,6 +55,9 @@
 .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media(max-width:980px){
 	.brand-hero-grid,.brand-intro-grid,.brand-quote-grid,.brand-hl-grid,.brand-industry-grid{grid-template-columns:1fr 1fr}
+	.brand-price-toolbar{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px){
 	.brand-price-toolbar{grid-template-columns:1fr}
 }
 @media(max-width:680px){

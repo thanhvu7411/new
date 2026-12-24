@@ -423,6 +423,46 @@ function sp_brand_format_price( string $price ): string {
 	return $raw;
 }
 
+/**
+ * First number in a spec, used only to sort filter options.
+ */
+function sp_brand_spec_sort_number( string $value ): ?float {
+	$normalized = str_replace( ',', '.', $value );
+	if ( ! preg_match( '/-?\d+(?:\.\d+)?/', $normalized, $match ) ) {
+		return null;
+	}
+	return (float) $match[0];
+}
+
+/**
+ * Distinct non-empty price values, numeric ones first.
+ *
+ * @param array<int,array<string,string>> $prices Price rows.
+ * @return string[]
+ */
+function sp_brand_price_filter_values( array $prices, string $column ): array {
+	$values = array();
+	foreach ( $prices as $row ) {
+		$value = isset( $row[ $column ] ) ? sp_brand_format_spec( trim( (string) $row[ $column ] ) ) : '';
+		if ( '' !== $value ) {
+			$values[ $value ] = $value;
+		}
+	}
+	$values = array_values( $values );
+	usort(
+		$values,
+		static function ( string $left, string $right ): int {
+			$left_number  = sp_brand_spec_sort_number( $left );
+			$right_number = sp_brand_spec_sort_number( $right );
+			if ( null !== $left_number && null !== $right_number && $left_number !== $right_number ) {
+				return $left_number <=> $right_number;
+			}
+			return strnatcasecmp( $left, $right );
+		}
+	);
+	return $values;
+}
+
 function sp_brand_format_spec( string $value ): string {
 	$value = trim( $value );
 	if ( '' === $value || ! is_numeric( $value ) ) {
