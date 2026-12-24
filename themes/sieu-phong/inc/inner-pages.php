@@ -318,6 +318,54 @@ function sp_page_edit_body_class( string $classes ): string {
 }
 add_filter( 'admin_body_class', 'sp_page_edit_body_class' );
 
+/**
+ * Keep the page content boxes available. Screen Options are shared by every page,
+ * so hiding Giới thiệu or Liên hệ on one page also hid those boxes on their own pages.
+ *
+ * @param mixed $hidden Hidden box ids.
+ * @return mixed
+ */
+function sp_show_page_content_metaboxes( $hidden ) {
+	if ( ! is_array( $hidden ) ) {
+		return $hidden;
+	}
+	return array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact' ) ) );
+}
+add_filter( 'hidden_meta_boxes', 'sp_show_page_content_metaboxes' );
+
+/**
+ * Drop the saved Screen Options that hid the page content boxes.
+ */
+function sp_unhide_page_content_metaboxes(): void {
+	$user_id = get_current_user_id();
+	if ( $user_id < 1 ) {
+		return;
+	}
+	$hidden = get_user_meta( $user_id, 'metaboxhidden_page', true );
+	if ( ! is_array( $hidden ) ) {
+		return;
+	}
+	$clean = array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact' ) ) );
+	if ( $clean !== array_values( $hidden ) ) {
+		update_user_meta( $user_id, 'metaboxhidden_page', $clean );
+	}
+}
+add_action( 'admin_init', 'sp_unhide_page_content_metaboxes' );
+
+/**
+ * Open the page content boxes on load so a collapsed box is not mistaken for a missing one.
+ *
+ * @param mixed $closed Closed box ids.
+ * @return mixed
+ */
+function sp_open_page_content_metaboxes( $closed ) {
+	if ( ! is_array( $closed ) ) {
+		return $closed;
+	}
+	return array_values( array_diff( $closed, array( 'sp-homepage', 'sp-about', 'sp-contact' ) ) );
+}
+add_filter( 'get_user_option_closedpostboxes_page', 'sp_open_page_content_metaboxes' );
+
 function sp_render_about_metabox( WP_Post $post ): void {
 	$meta = sp_get_about_meta( (int) $post->ID );
 	wp_nonce_field( 'sp_save_about', 'sp_about_nonce' );

@@ -51,14 +51,15 @@
       ['sp-homepage', 'sp-about', 'sp-contact'].forEach(function (id) {
         var $box = $('#' + id);
         var on = id === show;
+        var $check = $('#' + id + '-hide');
         $box.toggleClass('sp-box-off', !on);
-        var $option = $('#adv-settings label').has('#' + id + '-hide');
-        if (!$option.length) {
-          $option = $('#' + id + '-hide').closest('label');
-        }
-        $option.toggle(on);
-        if (on && openMatch && $box.hasClass('closed')) {
-          $box.removeClass('closed');
+        $check.closest('label').toggle(on);
+        if (on) {
+          $box.removeClass('hide-if-js');
+          $check.prop('checked', true);
+          if (openMatch) {
+            $box.removeClass('closed');
+          }
         }
       });
     }
