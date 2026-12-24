@@ -39,6 +39,7 @@ function sps_default_options(): array {
 		'terms_label'    => 'Điều khoản sử dụng',
 		'terms_url'      => '#',
 		'quote_form_id'  => '',
+		'zalo_list'      => "Lý: 0909 228 373\nChâu: 0909 228 350\nQuỳnh: 0909 228 356\nVân: 0909 228 359\nHải: 0909 228 323\nVõ: 0941 616 198\nH.Anh: 0901 185 785",
 	);
 }
 
@@ -121,7 +122,7 @@ function sps_sanitize_options( $input ): array {
 		} elseif ( in_array( $key, array( 'quote_url', 'privacy_url', 'terms_url', 'facebook', 'instagram' ), true ) ) {
 			$out[ $key ] = sps_sanitize_link( $raw );
 		} else {
-			$out[ $key ] = sanitize_text_field( $raw );
+			$out[ $key ] = ( 'zalo_list' === $key ) ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
 		}
 	}
 	return $out;
@@ -174,6 +175,7 @@ function sps_render_options_page(): void {
 					'branch'         => 'Chi nhánh',
 					'footer_hotline' => 'Hotline footer',
 					'email'          => 'Email',
+					'zalo_list'      => 'Zalo sale (mỗi dòng một số)',
 					'license'        => 'Giấy phép',
 					'facebook'       => 'Facebook',
 					'instagram'      => 'Instagram',
@@ -183,6 +185,16 @@ function sps_render_options_page(): void {
 					'terms_url'      => 'Link điều khoản',
 				);
 				foreach ( $fields as $key => $label ) {
+					if ( 'zalo_list' === $key ) {
+						printf(
+							'<label class="sp-field"><span class="sp-label">%1$s</span><textarea class="large-text" rows="7" name="%2$s[%3$s]">%4$s</textarea></label>',
+							esc_html( $label ),
+							esc_attr( SPS_OPTIONS_KEY ),
+							esc_attr( $key ),
+							esc_textarea( $opts[ $key ] )
+						);
+						continue;
+					}
 					printf(
 						'<label class="sp-field"><span class="sp-label">%1$s</span><input type="text" class="large-text" name="%2$s[%3$s]" value="%4$s"></label>',
 						esc_html( $label ),

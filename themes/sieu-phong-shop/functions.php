@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.4' );
+define( 'SPS_THEME_VERSION', '1.0.5' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 
@@ -19,6 +19,7 @@ require_once SPS_THEME_DIR . '/inc/homepage.php';
 require_once SPS_THEME_DIR . '/inc/forms.php';
 require_once SPS_THEME_DIR . '/inc/woocommerce.php';
 require_once SPS_THEME_DIR . '/inc/setup.php';
+require_once SPS_THEME_DIR . '/inc/inner-pages.php';
 
 function sps_theme_setup(): void {
 	add_theme_support( 'title-tag' );

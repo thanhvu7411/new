@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div><h3>THÔNG TIN</h3><ul>
 			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a></li>
 			<li><a href="<?php echo esc_url( sps_shop_url() ); ?>">Cửa hàng</a></li>
-			<li><a href="<?php echo esc_url( home_url( '/#lien-he' ) ); ?>">Liên hệ</a></li>
+			<li><a href="<?php echo esc_url( sps_page_url( 'lien-he' ) ); ?>">Liên hệ</a></li>
 		</ul></div>
 		<div><h3>THỎA THUẬN &amp; CHÍNH SÁCH</h3><ul>
 			<li><a href="<?php echo esc_url( home_url( '/chinh-sach-bao-mat/' ) ); ?>">Chính Sách Bảo Mật</a></li>

@@ -127,7 +127,7 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 		for ( $i = $shown; $i < 7; $i++ ) {
 			$row = isset( $news_items[ $i ] ) ? $news_items[ $i ] : $news_items[0];
 			$img = sps_image_url( $row['image_id'], $row['image'] );
-			$url = ( '#' === $row['url'] || '' === $row['url'] ) ? home_url( '/#tin-tuc' ) : sps_link( $row['url'] );
+			$url = ( '#' === $row['url'] || '' === $row['url'] ) ? sps_page_url( 'tin-tuc' ) : sps_link( $row['url'] );
 			?>
 			<article>
 				<?php if ( $img ) : ?><img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $row['title'] ); ?>"><?php endif; ?>
