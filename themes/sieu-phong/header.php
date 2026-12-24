@@ -54,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</div>
 		<div class="hotline-box">
-			<span class="ph"><?php echo sp_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+			<span class="ph"><img src="https://sieuphong.exproweb.com/wp-content/uploads/2026/12/gioi-thieu-icon-002-energy-icons-phone-call-20-bold.svg" alt=""></span>
 			<span>
 				<small><?php echo esc_html( sp_get_option( 'hotline_label' ) ); ?></small>
 				<strong><?php echo esc_html( sp_get_option( 'hotline_1' ) ); ?></strong>
