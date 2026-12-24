@@ -122,7 +122,6 @@ $why_icons = array(
 <section class="brands" id="thuong-hieu"><div class="watermark"><?php echo esc_html( sp_home( 'brand_watermark' ) ); ?></div><div class="container">
 	<div class="brand-orbit">
 		<?php
-		$slots  = sp_brand_orbit_slots();
 		$center = sp_home_center_brand_id();
 		$childs = array_values(
 			array_filter(
@@ -132,12 +131,9 @@ $why_icons = array(
 				}
 			)
 		);
-		foreach ( $childs as $index => $brand_id ) {
-			if ( ! isset( $slots[ $index ] ) ) {
-				continue;
-			}
-			sp_render_orbit_brand( (int) $brand_id, $slots[ $index ]['x'], $slots[ $index ]['y'] );
-		}
+		$inner_count = count( $childs ) > 8 ? 4 : 0;
+		sp_render_orbit_ring( array_slice( $childs, $inner_count ), 'brand-ring-outer' );
+		sp_render_orbit_ring( array_slice( $childs, 0, $inner_count ), 'brand-ring-inner' );
 		$center_logo  = $center ? sp_brand_logo_url( $center ) : '';
 		$center_title = $center ? get_the_title( $center ) : 'Wilo';
 		$center_link  = $center ? get_permalink( $center ) : '';

@@ -320,14 +320,33 @@ function sp_brand_orbit_slots(): array {
 	return $slots;
 }
 
-function sp_render_orbit_brand( int $post_id, string $x, string $y ): void {
+function sp_render_orbit_brand( int $post_id, float $angle ): void {
 	$title = get_the_title( $post_id );
 	$logo  = sp_brand_logo_url( $post_id );
-	echo '<a class="bo" style="--x:' . esc_attr( $x ) . '%;--y:' . esc_attr( $y ) . '%" href="' . esc_url( get_permalink( $post_id ) ) . '">';
+	echo '<a class="bo" style="--a:' . esc_attr( (string) round( $angle, 2 ) ) . 'deg" href="' . esc_url( get_permalink( $post_id ) ) . '">';
+	echo '<span class="bo-upright"><span class="bo-face">';
 	if ( $logo ) {
 		printf( '<img src="%1$s" alt="%2$s">', esc_url( $logo ), esc_attr( $title ) );
 	} else {
 		printf( '<i class="brand-text">%1$s</i>', esc_html( $title ) );
 	}
-	echo '</a>';
+	echo '</span></span></a>';
+}
+
+/**
+ * Place brand ids evenly around a ring, starting at the top.
+ *
+ * @param array<int,int> $brand_ids Brand post ids.
+ */
+function sp_render_orbit_ring( array $brand_ids, string $ring_class ): void {
+	$count = count( $brand_ids );
+	if ( $count < 1 ) {
+		return;
+	}
+	echo '<div class="brand-ring ' . esc_attr( $ring_class ) . '">';
+	foreach ( $brand_ids as $index => $brand_id ) {
+		$angle = -90 + ( 360 * $index / $count );
+		sp_render_orbit_brand( (int) $brand_id, (float) $angle );
+	}
+	echo '</div>';
 }

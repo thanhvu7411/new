@@ -745,3 +745,75 @@ h2{font-size:48px;line-height:58px;font-weight:600}
  .post-nav-next img{grid-column:1}
  .post-nav-next span,.post-nav-next b{grid-column:2}
 }
+
+/* Homepage brands: large top watermark and slow orbit */
+.brands{padding:6px 0 28px}
+.brands .watermark{
+	position:absolute;
+	top:-6px;
+	left:50%;
+	right:auto;
+	bottom:auto;
+	inset:auto;
+	display:block;
+	width:max-content;
+	transform:translateX(-50%);
+	font-family:"Bricolage Grotesque","Segoe UI",Arial,Helvetica,sans-serif;
+	font-size:clamp(112px,16.4vw,236px);
+	line-height:.78;
+	font-weight:800;
+	letter-spacing:-.04em;
+	color:#d5eaf4;
+	text-align:center;
+	white-space:nowrap;
+	pointer-events:none;
+	z-index:0;
+}
+.brand-orbit{
+	--outer:318px;
+	--inner:198px;
+	position:relative;
+	z-index:1;
+	height:740px;
+	margin-top:86px;
+}
+.brand-orbit::before{width:700px;height:700px}
+.brand-orbit::after{width:450px;height:450px}
+.brand-ring{
+	position:absolute;
+	inset:0;
+	animation:sp-brand-orbit 78s linear infinite;
+}
+.brand-ring-inner{animation-duration:56s}
+.brand-ring .bo{
+	left:50%;
+	top:50%;
+	--a:0deg;
+	transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--outer) * -1));
+}
+.brand-ring-inner .bo{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--inner) * -1))}
+.bo-upright,.bo-face{display:grid;place-items:center}
+.bo-upright{transform:rotate(calc(var(--a) * -1))}
+.bo-face{animation:sp-brand-orbit-rev 78s linear infinite}
+.brand-ring-inner .bo-face{animation-duration:56s}
+.brand-orbit:hover .brand-ring,
+.brand-orbit:focus-within .brand-ring,
+.brand-orbit:hover .bo-face,
+.brand-orbit:focus-within .bo-face{animation-play-state:paused}
+@keyframes sp-brand-orbit{to{transform:rotate(360deg)}}
+@keyframes sp-brand-orbit-rev{to{transform:rotate(-360deg)}}
+@media(max-width:1100px){
+	.brand-orbit{--outer:250px;--inner:158px;height:620px;margin-top:64px}
+	.brand-orbit::before{width:560px;height:560px}
+	.brand-orbit::after{width:360px;height:360px}
+}
+@media(max-width:820px){
+	.brands .watermark{top:0;font-size:clamp(64px,18vw,108px);letter-spacing:-.03em}
+	.brand-orbit{height:auto;margin-top:28px;display:flex;flex-wrap:wrap;gap:22px 34px;justify-content:center;align-items:center;padding:72px 0 12px}
+	.brand-ring{position:static;inset:auto;display:contents;animation:none}
+	.brand-ring .bo,.brand-ring-inner .bo{position:static;left:auto;top:auto;transform:none}
+	.bo-upright,.bo-face{transform:none;animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+	.brand-ring,.bo-face{animation:none}
+}
