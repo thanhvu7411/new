@@ -640,3 +640,42 @@ h2{font-size:48px;line-height:58px;font-weight:600}
  .inner-hero .container{padding:56px 0 44px}
  .inner-lead{font-size:16px}
 }
+
+/* Project detail */
+.project-hero{min-height:420px}
+.project-hero h1{text-transform:none;max-width:900px;font-size:clamp(28px,3.6vw,48px)}
+.project-hero .inner-lead{display:flex;align-items:center;gap:8px}
+.project-single-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr);gap:36px;align-items:start}
+.project-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px;color:var(--muted);font-size:14px}
+.project-crumb a{color:var(--blue2);font-weight:700}
+.project-single-content{color:#3c5263;font-size:16.5px;line-height:1.75}
+.project-single-content h2{font-size:28px;margin:28px 0 12px;color:var(--ink)}
+.project-single-content h2:first-child{margin-top:0}
+.project-single-content p{margin:0 0 16px}
+.project-single-content ul{list-style:disc;padding-left:22px;margin:0 0 16px}
+.project-single-content li{margin:0 0 8px}
+.project-info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);position:sticky;top:24px}
+.project-info-card h2{font-size:22px;margin-bottom:16px}
+.project-info-card ul{display:grid;gap:14px;margin-bottom:20px}
+.project-info-card span{display:block;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.project-info-card b{display:block;margin-top:4px;font-size:16px;line-height:1.4}
+.project-info-card a{color:var(--blue2)}
+.project-info-card .btn{width:100%;justify-content:center;color:#fff}
+.project-info-card .btn:hover,.project-info-card .btn:focus-visible{color:#fff}
+.project-gallery{margin-top:36px}
+.project-gallery h2{font-size:28px;margin-bottom:16px}
+.project-gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.project-gallery-grid img{width:100%;height:180px;object-fit:cover;border-radius:14px}
+.project-related{background:var(--bg)}
+.project-related .project-list-grid{margin-top:0}
+@media(max-width:980px){
+ .project-single-layout{grid-template-columns:1fr}
+ .project-info-card{position:static}
+ .project-gallery-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+ .project-hero{min-height:360px}
+ .project-single-content h2,.project-gallery h2{font-size:24px}
+ .project-gallery-grid{grid-template-columns:1fr}
+ .project-gallery-grid img{height:220px}
+}

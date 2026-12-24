@@ -47,6 +47,60 @@ function sp_project_image( int $post_id ): string {
 }
 
 /**
+ * Gallery attachment IDs saved by lamda-extra, excluding the featured image.
+ *
+ * @return array<int,int>
+ */
+function sp_project_gallery_ids( int $post_id ): array {
+	$raw = get_post_meta( $post_id, '_lamda_gallery_a9y7', true );
+	$ids = array();
+	if ( is_array( $raw ) ) {
+		foreach ( $raw as $id ) {
+			$id = absint( $id );
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+	} elseif ( is_string( $raw ) && '' !== $raw ) {
+		foreach ( preg_split( '/\s*,\s*/', $raw ) as $id ) {
+			$id = absint( $id );
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+	}
+	$thumb = (int) get_post_thumbnail_id( $post_id );
+	$ids   = array_values( array_unique( $ids ) );
+	if ( $thumb > 0 ) {
+		$ids = array_values( array_diff( $ids, array( $thumb ) ) );
+	}
+	return $ids;
+}
+
+/**
+ * Other published projects, newest first.
+ *
+ * @return array<int,WP_Post>
+ */
+function sp_related_projects( int $post_id, int $count ): array {
+	if ( ! post_type_exists( 'portfolio' ) ) {
+		return array();
+	}
+	$posts = get_posts(
+		array(
+			'post_type'           => 'portfolio',
+			'post_status'         => 'publish',
+			'posts_per_page'      => $count,
+			'post__not_in'        => array( $post_id ),
+			'ignore_sticky_posts' => true,
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+		)
+	);
+	return is_array( $posts ) ? $posts : array();
+}
+
+/**
  * Homepage-style project card.
  */
 function sp_render_project_card( WP_Post $post, bool $main = false, bool $more = false ): void {
