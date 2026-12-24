@@ -78,29 +78,7 @@ get_header();
 	</div>
 </div></section>
 
-<section class="why section">
-	<img class="bg" src="<?php echo esc_url( sp_home_image( 'why_image' ) ); ?>" alt="">
-	<div class="container">
-		<p class="eyebrow" style="color:#cfeeff"><?php echo esc_html( sp_home( 'why_eyebrow' ) ); ?></p>
-		<h2><?php echo nl2br( esc_html( (string) sp_home( 'why_title' ) ) ); ?></h2>
-		<div class="why-grid">
-			<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-				<article class="why-card">
-					<?php
-					$why_media = 'image' === (string) sp_home( "why_{$i}_media" ) ? 'image' : 'icon';
-					$why_image = 'image' === $why_media ? sp_home_image( "why_{$i}_image" ) : '';
-					if ( $why_image ) :
-						?>
-						<img src="<?php echo esc_url( $why_image ); ?>" alt="">
-					<?php else : ?>
-						<?php echo sp_icon( (string) sp_home( "why_{$i}_icon", 'circle-check' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php endif; ?>
-					<h3><?php echo esc_html( sp_home( "why_{$i}_title" ) ); ?></h3>
-				</article>
-			<?php endfor; ?>
-		</div>
-	</div>
-</section>
+<?php sp_render_why_section(); ?>
 
 <?php $home_projects = sp_latest_posts( 'portfolio', 4 ); ?>
 <?php if ( $home_projects ) : ?>

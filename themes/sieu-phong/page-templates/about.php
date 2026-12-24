@@ -12,14 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$why_icons = array(
-	1 => 'certificate',
-	2 => 'hand-holding-heart',
-	3 => 'screwdriver-wrench',
-	4 => 'shield',
-	5 => 'comments',
-);
-$pillars   = array(
+$pillars = array(
 	array( 'icon' => 'bullseye', 'title' => sp_about( 'mission_title' ), 'text' => sp_about( 'mission_text' ) ),
 	array( 'icon' => 'eye', 'title' => sp_about( 'vision_title' ), 'text' => sp_about( 'vision_text' ) ),
 	array( 'icon' => 'heart', 'title' => sp_about( 'value_title' ), 'text' => sp_about( 'value_text' ) ),
@@ -92,23 +85,7 @@ $pillars   = array(
 		</div>
 	</div></section>
 
-	<section class="why section">
-		<?php if ( sp_about_image( 'why_image' ) ) : ?>
-			<img class="bg" src="<?php echo esc_url( sp_about_image( 'why_image' ) ); ?>" alt="">
-		<?php endif; ?>
-		<div class="container">
-			<p class="eyebrow" style="color:#cfeeff"><?php echo esc_html( sp_about( 'why_eyebrow' ) ); ?></p>
-			<h2><?php echo nl2br( esc_html( sp_about( 'why_title' ) ) ); ?></h2>
-			<div class="why-grid">
-				<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-					<article class="why-card">
-						<?php echo sp_icon( $why_icons[ $i ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<h3><?php echo esc_html( sp_about( "why_{$i}_title" ) ); ?></h3>
-					</article>
-				<?php endfor; ?>
-			</div>
-		</div>
-	</section>
+	<?php sp_render_why_section(); ?>
 
 	<section class="inner-cta"><div class="container inner-cta-row">
 		<div>

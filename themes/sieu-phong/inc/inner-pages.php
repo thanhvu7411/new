@@ -37,12 +37,38 @@ function sp_tel_href( string $phone ): string {
 }
 
 /**
- * Google Maps embed for an address or a saved embed URL.
+ * Pull a Google Maps URL out of an embed link or an iframe embed code.
+ */
+function sp_map_embed_src( string $saved ): string {
+	$saved = trim( $saved );
+	if ( '' === $saved ) {
+		return '';
+	}
+	if ( preg_match( '/<iframe\b[^>]*\bsrc=(["\'])(.*?)\1/i', $saved, $match ) ) {
+		$saved = html_entity_decode( $match[2], ENT_QUOTES | ENT_HTML5 );
+	}
+	$saved = trim( $saved );
+	return sp_is_map_embed_url( $saved ) ? $saved : '';
+}
+
+/**
+ * Keep a pasted Google Maps embed code, or the embed link inside it.
+ */
+function sp_sanitize_map_embed( string $saved ): string {
+	$saved = trim( $saved );
+	if ( '' === $saved || '' === sp_map_embed_src( $saved ) ) {
+		return '';
+	}
+	return $saved;
+}
+
+/**
+ * Google Maps embed for an address or a saved embed code.
  */
 function sp_map_embed_url( string $saved, string $address ): string {
-	$saved = trim( $saved );
-	if ( '' !== $saved && sp_is_map_embed_url( $saved ) ) {
-		return $saved;
+	$src = sp_map_embed_src( $saved );
+	if ( '' !== $src ) {
+		return $src;
 	}
 	$address = trim( $address );
 	if ( '' === $address ) {
@@ -411,12 +437,12 @@ function sp_render_about_metabox( WP_Post $post ): void {
 		sp_inner_admin_area( 'sp_about', 'value_text', 'Nội dung giá trị', $meta );
 	} );
 
-	sp_home_admin_section( 'Vì sao chọn', function () use ( $meta ) {
-		sp_inner_admin_image( 'sp_about', 'why_image', 'Ảnh nền', $meta, sp_about_image_fallbacks() );
-		sp_inner_admin_text( 'sp_about', 'why_eyebrow', 'Nhãn nhỏ', $meta );
-		sp_inner_admin_area( 'sp_about', 'why_title', 'Tiêu đề', $meta );
-		for ( $i = 1; $i <= 5; $i++ ) {
-			sp_inner_admin_text( 'sp_about', "why_{$i}_title", 'Mục ' . $i, $meta );
+	sp_home_admin_section( 'Vì sao chọn', function () {
+		$home_id  = function_exists( 'sp_home_page_id' ) ? sp_home_page_id() : 0;
+		$edit_url = $home_id ? get_edit_post_link( $home_id, 'raw' ) : '';
+		echo '<p>Mục này tự lấy nội dung từ trang chủ. Sửa trên trang chủ thì trang giới thiệu cập nhật theo.</p>';
+		if ( $edit_url ) {
+			echo '<p><a href="' . esc_url( $edit_url ) . '">Sửa mục Vì sao chọn ở trang chủ</a></p>';
 		}
 	} );
 
@@ -448,7 +474,11 @@ function sp_render_contact_metabox( WP_Post $post ): void {
 		sp_inner_admin_text( 'sp_contact', 'form_title', 'Tiêu đề form', $meta );
 		sp_inner_admin_text( 'sp_contact', 'form_note', 'Ghi chú form', $meta );
 		sp_inner_admin_text( 'sp_contact', 'map_title', 'Tiêu đề bản đồ', $meta );
-		sp_inner_admin_text( 'sp_contact', 'map_url', 'Link nhúng bản đồ Google (để trống sẽ dùng địa chỉ showroom)', $meta );
+		printf(
+			'<label class="sp-field"><span class="sp-label">%1$s</span><textarea class="large-text" rows="5" name="sp_contact[map_url]">%2$s</textarea></label>',
+			esc_html( 'Mã nhúng bản đồ Google (để trống sẽ dùng địa chỉ showroom)' ),
+			esc_textarea( (string) ( $meta['map_url'] ?? '' ) )
+		);
 	} );
 
 	echo '</div>';
@@ -577,8 +607,8 @@ function sp_save_contact_meta( int $post_id ): void {
 		array( 'hero_text' ),
 		array()
 	);
-	$map = isset( $raw['map_url'] ) ? trim( (string) $raw['map_url'] ) : '';
-	$out['map_url'] = ( '' !== $map && sp_is_map_embed_url( $map ) ) ? esc_url_raw( $map ) : '';
+	$map            = isset( $raw['map_url'] ) ? (string) $raw['map_url'] : '';
+	$out['map_url'] = sp_sanitize_map_embed( $map );
 	update_post_meta( $post_id, SP_CONTACT_META_KEY, $out );
 }
 add_action( 'save_post_page', 'sp_save_contact_meta' );
