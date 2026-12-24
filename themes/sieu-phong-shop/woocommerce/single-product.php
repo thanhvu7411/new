@@ -86,6 +86,7 @@ while ( have_posts() ) :
 						<b><?php echo $product && '' !== $product->get_price() ? wp_kses_post( wc_price( $product->get_price() ) ) : 'Liên hệ'; ?></b>
 					</div>
 					<div class="sps-excerpt"><?php echo wp_kses_post( wpautop( $product ? $product->get_short_description() : '' ) ); ?></div>
+					<?php woocommerce_template_single_add_to_cart(); ?>
 					<?php
 					$specs = $product ? sps_product_spec_rows( $product ) : array();
 					if ( $specs ) :
@@ -104,7 +105,6 @@ while ( have_posts() ) :
 							</table>
 						</div>
 					<?php endif; ?>
-					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
 			</div>
 			<div class="sps-desc">
