@@ -557,8 +557,9 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .year-badge span{display:block;font-size:1em;color:#5d7384;margin-bottom:4px}
 .year-badge b{font-size:4em;color:#16324a}
 .about-quote{margin-top:28px}
-.about-quote .quote{border:0;padding:0;margin:0 0 22px;font-style:normal;font-weight:700;color:#1b3348;font-size:18px;line-height:1.55}
-.about-quote .quote::before{content:"❝ ";color:#9eb6c6;font-weight:700}
+.about-quote .quote{border:0;padding:0;margin:50px 22px 20px 22px;font-style:normal;font-weight:700;color:#1b3348;font-size:18px;line-height:1.55;position:relative;padding-left:1em}
+.about-quote .quote::before{content:"❝ ";color:#9eb6c6;font-weight:700;font-size:3em;line-height:1;position:absolute;left:-20px}
+.about-quote .quote::after{content:"";background-color:#9eb6c6;width:3px;height:60%;position:absolute;left:-5px;top:30px}
 .about-text .stats{margin:28px 0 26px}
 .about-text .stats b{color:#7ec4ea;font-size:68px;font-weight:700}
 .about-red{display:block;width:100%;height:340px;object-fit:cover;border-radius:18px;margin-top:8px}
