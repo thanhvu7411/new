@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.2' );
+define( 'SPS_THEME_VERSION', '1.0.4' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 
@@ -62,3 +62,24 @@ function sps_cart_fragments( array $fragments ): array {
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'sps_cart_fragments' );
+
+/**
+ * Figma menu shows a caret on Giới Thiệu and Sản Phẩm.
+ *
+ * @param string   $title Menu title.
+ * @param WP_Post  $item  Menu item.
+ * @param stdClass $args  Menu args.
+ * @param int      $depth Depth.
+ */
+function sps_menu_caret( $title, $item, $args, $depth ) {
+	unset( $item, $depth );
+	if ( empty( $args->theme_location ) || 'primary' !== $args->theme_location ) {
+		return $title;
+	}
+	$plain = wp_strip_all_tags( (string) $title );
+	if ( in_array( $plain, array( 'Giới Thiệu', 'Sản Phẩm' ), true ) ) {
+		$title .= ' <span class="caret">' . sps_icon( 'chevron-down' ) . '</span>';
+	}
+	return $title;
+}
+add_filter( 'nav_menu_item_title', 'sps_menu_caret', 10, 4 );

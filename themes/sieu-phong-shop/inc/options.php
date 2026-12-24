@@ -20,7 +20,7 @@ function sps_default_options(): array {
 		'logo_id'        => '',
 		'brand_small'    => 'Công ty TNHH TM XNK',
 		'brand_name'     => 'SIÊU PHONG',
-		'slogan'         => 'Chuyên Phân Phối Máy Bơm Nước Chính Hãng',
+		'slogan'         => 'Thời Gian Mở Cửa: T2 - Cn, Từ 9:00 Sáng -5:30 Chiều',
 		'quote_label'    => 'Yêu Cầu Báo Giá',
 		'quote_url'      => '#bao-gia',
 		'hotline_label'  => 'HOTLINE 24/7',
