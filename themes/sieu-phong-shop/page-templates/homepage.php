@@ -144,12 +144,11 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 		}
 		?>
 	</div>
-	<?php $slides = sps_home_review_slides(); ?>
+</div></section>
+
+<?php $slides = sps_home_review_slides(); ?>
+<section class="review-band" id="y-kien"><div class="container">
 	<div class="testimonial review-slider" data-sps-review-slider>
-		<div class="review-slider-head">
-			<p class="eyebrow">Khách hàng nói gì</p>
-			<h2><span class="accent">Ý kiến</span> khách hàng</h2>
-		</div>
 		<span class="review-quote-mark" aria-hidden="true">“</span>
 		<div class="review-slider-track">
 			<?php foreach ( $slides as $index => $slide ) : ?>
@@ -159,15 +158,18 @@ $commit_icons = array( 1 => 'shield-halved', 2 => 'award', 3 => 'truck', 4 => 'h
 			<?php endforeach; ?>
 		</div>
 		<div class="review-slider-foot">
+			<a class="review-more" href="<?php echo esc_url( sps_reviews_page_url() ); ?>"><?php echo esc_html( sps_home( 'reviews_label' ) ); ?></a>
 			<div class="dots" data-sps-review-dots>
 				<?php foreach ( $slides as $index => $slide ) : ?>
 					<button type="button" class="<?php echo 0 === $index ? 'on' : ''; ?>" data-slide="<?php echo esc_attr( (string) $index ); ?>" aria-label="<?php echo esc_attr( 'Ý kiến ' . ( $index + 1 ) ); ?>"></button>
 				<?php endforeach; ?>
 			</div>
-			<a class="btn btn-outline" href="<?php echo esc_url( sps_reviews_page_url() ); ?>"><?php echo esc_html( sps_home( 'reviews_label' ) ); ?></a>
 		</div>
 	</div>
-	<div class="commit" style="margin-top:56px">
+</div></section>
+
+<section class="section" style="padding-top:48px"><div class="container">
+	<div class="commit">
 		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 			<div>
 				<?php echo sps_icon( $commit_icons[ $i ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>

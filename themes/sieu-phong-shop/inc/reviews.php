@@ -184,25 +184,11 @@ function sps_review_initial( string $name ): string {
  * @param array<string,string> $item Review.
  */
 function sps_render_review_slide( array $item ): void {
-	$rating = isset( $item['rating'] ) ? (int) $item['rating'] : 0;
-	$name   = sps_review_author_name( isset( $item['cite'] ) ? (string) $item['cite'] : '' );
+	$name = sps_review_author_name( isset( $item['cite'] ) ? (string) $item['cite'] : '' );
 	?>
 	<blockquote>
-		<?php if ( $rating > 0 ) : ?>
-			<div class="review-stars" aria-label="<?php echo esc_attr( $rating . ' sao' ); ?>"><?php echo esc_html( sps_review_stars( $rating ) ); ?></div>
-		<?php endif; ?>
 		<p><?php echo esc_html( $item['text'] ); ?></p>
-		<div class="review-author">
-			<span class="review-avatar" aria-hidden="true"><?php echo esc_html( sps_review_initial( $name ) ); ?></span>
-			<span>
-				<cite><?php echo esc_html( $name ); ?></cite>
-				<?php if ( ! empty( $item['product'] ) ) : ?>
-					<small><?php echo esc_html( $item['product'] ); ?></small>
-				<?php else : ?>
-					<small>Khách hàng Siêu Phong</small>
-				<?php endif; ?>
-			</span>
-		</div>
+		<cite class="review-cite"><?php echo esc_html( isset( $item['cite'] ) && '' !== trim( (string) $item['cite'] ) ? (string) $item['cite'] : '- KH ' . $name ); ?></cite>
 	</blockquote>
 	<?php
 }

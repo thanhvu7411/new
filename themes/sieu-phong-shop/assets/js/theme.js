@@ -454,6 +454,13 @@
     });
   })();
 
+  var topBtn = document.querySelector('[data-sps-top]');
+  if (topBtn) {
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   var tabs = document.querySelector('[data-sps-tabs]');
   if (tabs) {
     tabs.addEventListener('click', function () {
