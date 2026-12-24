@@ -142,3 +142,40 @@
     }
   });
 })();
+
+(function () {
+  var margin = 16;
+
+  function clampExpandedToc() {
+    var nav = document.querySelector('.lamda-extra-toc--floating.lamda-extra-toc--expanded');
+    if (!nav) {
+      return;
+    }
+    var height = nav.offsetHeight;
+    var top = parseFloat(nav.style.top);
+    if (isNaN(top)) {
+      top = nav.getBoundingClientRect().top;
+    }
+    var maxTop = window.innerHeight - height - margin;
+    if (top > maxTop) {
+      top = maxTop;
+    }
+    if (top < margin) {
+      top = margin;
+    }
+    nav.style.top = top + 'px';
+  }
+
+  function scheduleClamp() {
+    window.requestAnimationFrame(function () {
+      clampExpandedToc();
+      window.requestAnimationFrame(clampExpandedToc);
+    });
+  }
+
+  document.addEventListener('click', scheduleClamp);
+  document.addEventListener('keydown', scheduleClamp);
+  window.addEventListener('scroll', scheduleClamp, { passive: true });
+  window.addEventListener('resize', scheduleClamp);
+  window.addEventListener('load', scheduleClamp);
+})();
