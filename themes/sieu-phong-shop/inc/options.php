@@ -20,7 +20,7 @@ function sps_default_options(): array {
 		'logo_id'        => '',
 		'brand_small'    => 'Công ty TNHH TM XNK',
 		'brand_name'     => 'SIÊU PHONG',
-		'slogan'         => 'Thời Gian Mở Cửa: T2 - Cn, Từ 9:00 Sáng -5:30 Chiều',
+		'slogan'         => 'Chuyên Phân Phối Máy Bơm Nước Chính Hãng',
 		'quote_label'    => 'Yêu Cầu Báo Giá',
 		'quote_url'      => '#bao-gia',
 		'hotline_label'  => 'HOTLINE 24/7',
@@ -65,6 +65,10 @@ function sps_logo_url(): string {
 		if ( $url ) {
 			return $url;
 		}
+	}
+	$corporate = sps_image_url( 0, 'gioi-thieu-anh-020-1796013564866-8893887034573683262-g546497577747843' );
+	if ( $corporate ) {
+		return $corporate;
 	}
 	return sps_image_url( 0, 'ban-hang-anh-054-1796013564866-8893887034573683262-g546497577747843' );
 }

@@ -15,8 +15,18 @@ while ( have_posts() ) :
 	if ( ! $product instanceof WC_Product ) {
 		$product = wc_get_product( get_the_ID() );
 	}
-	$gallery = $product ? $product->get_gallery_image_ids() : array();
-	$image   = $product ? $product->get_image( 'large' ) : '';
+	$image_ids = array();
+	if ( $product && $product->get_image_id() ) {
+		$image_ids[] = (int) $product->get_image_id();
+	}
+	if ( $product ) {
+		foreach ( $product->get_gallery_image_ids() as $gallery_id ) {
+			$gallery_id = (int) $gallery_id;
+			if ( $gallery_id > 0 && ! in_array( $gallery_id, $image_ids, true ) ) {
+				$image_ids[] = $gallery_id;
+			}
+		}
+	}
 	$related_args = array(
 		'limit'   => 5,
 		'exclude' => $product ? array( $product->get_id() ) : array(),
@@ -26,25 +36,48 @@ while ( have_posts() ) :
 		$related_args['category'] = $slugs;
 	}
 	$related = $product ? sps_query_products( $related_args ) : array();
+	$first   = $image_ids ? $image_ids[0] : 0;
+	$main_src = $first ? wp_get_attachment_image_url( $first, 'large' ) : '';
+	$full_src = $first ? wp_get_attachment_image_url( $first, 'full' ) : '';
 	?>
 	<main class="sps-single">
 		<section class="section"><div class="container">
 			<nav class="sps-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> / <a href="<?php echo esc_url( sps_shop_url() ); ?>">Cửa hàng</a> / <span><?php the_title(); ?></span></nav>
 			<div class="sps-product">
 				<div class="sps-product-media">
-					<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php if ( $gallery ) : ?>
-						<div class="sps-gallery">
-							<?php foreach ( $gallery as $image_id ) : ?>
-								<?php echo wp_get_attachment_image( $image_id, 'woocommerce_thumbnail' ); ?>
-							<?php endforeach; ?>
+					<?php if ( $product && sps_product_badge( $product ) ) : ?>
+						<span class="badge"><?php echo esc_html( sps_product_badge( $product ) ); ?></span>
+					<?php endif; ?>
+					<?php if ( $main_src ) : ?>
+						<button class="sps-main-image" type="button" data-sps-open-lightbox aria-label="<?php echo esc_attr__( 'Xem ảnh lớn', 'sieu-phong-shop' ); ?>">
+							<img src="<?php echo esc_url( $main_src ); ?>" data-full="<?php echo esc_url( $full_src ? $full_src : $main_src ); ?>" alt="<?php echo esc_attr( $product ? $product->get_name() : get_the_title() ); ?>">
+						</button>
+					<?php endif; ?>
+					<?php if ( count( $image_ids ) > 1 ) : ?>
+						<div class="sps-thumbs" data-sps-thumbs>
+							<button class="sps-thumbs-prev" type="button" aria-label="<?php echo esc_attr__( 'Ảnh trước', 'sieu-phong-shop' ); ?>"><?php echo sps_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+							<div class="sps-thumbs-viewport">
+								<div class="sps-thumbs-track">
+									<?php foreach ( $image_ids as $index => $image_id ) : ?>
+										<?php
+										$thumb = wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' );
+										$large = wp_get_attachment_image_url( $image_id, 'large' );
+										$full  = wp_get_attachment_image_url( $image_id, 'full' );
+										if ( ! $thumb || ! $large ) {
+											continue;
+										}
+										?>
+										<button class="sps-thumb<?php echo 0 === $index ? ' is-active' : ''; ?>" type="button" data-large="<?php echo esc_url( $large ); ?>" data-full="<?php echo esc_url( $full ? $full : $large ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Ảnh %d', $index + 1 ) ); ?>">
+											<img src="<?php echo esc_url( $thumb ); ?>" alt="">
+										</button>
+									<?php endforeach; ?>
+								</div>
+							</div>
+							<button class="sps-thumbs-next" type="button" aria-label="<?php echo esc_attr__( 'Ảnh sau', 'sieu-phong-shop' ); ?>"><?php echo sps_icon( 'chevron-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 						</div>
 					<?php endif; ?>
 				</div>
 				<div class="sps-product-info">
-					<?php if ( $product && sps_product_badge( $product ) ) : ?>
-						<span class="badge"><?php echo esc_html( sps_product_badge( $product ) ); ?></span>
-					<?php endif; ?>
 					<h1><?php the_title(); ?></h1>
 					<div class="price">
 						<?php if ( $product && $product->is_on_sale() && '' !== $product->get_regular_price() ) : ?>
@@ -54,9 +87,11 @@ while ( have_posts() ) :
 					</div>
 					<div class="sps-excerpt"><?php echo wp_kses_post( wpautop( $product ? $product->get_short_description() : '' ) ); ?></div>
 					<?php woocommerce_template_single_add_to_cart(); ?>
-					<div class="sps-desc"><?php the_content(); ?></div>
 				</div>
 			</div>
+			<?php if ( get_the_content() ) : ?>
+				<div class="sps-desc"><?php the_content(); ?></div>
+			<?php endif; ?>
 		</div></section>
 		<?php if ( $related ) : ?>
 			<section class="section" style="padding-top:0"><div class="container">
@@ -65,6 +100,12 @@ while ( have_posts() ) :
 			</div></section>
 		<?php endif; ?>
 	</main>
+	<div class="sps-lightbox" data-sps-lightbox hidden>
+		<button class="sps-lightbox-close" type="button" aria-label="<?php echo esc_attr__( 'Đóng', 'sieu-phong-shop' ); ?>"><?php echo sps_icon( 'xmark' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+		<button class="sps-lightbox-prev" type="button" aria-label="<?php echo esc_attr__( 'Ảnh trước', 'sieu-phong-shop' ); ?>"><?php echo sps_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+		<img src="" alt="">
+		<button class="sps-lightbox-next" type="button" aria-label="<?php echo esc_attr__( 'Ảnh sau', 'sieu-phong-shop' ); ?>"><?php echo sps_icon( 'chevron-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+	</div>
 	<?php
 endwhile;
 
