@@ -26,6 +26,7 @@ $why_icons = array(
 <main>
 <section class="hero">
 	<img class="bg" src="<?php echo esc_url( sp_home_image( 'hero_image' ) ); ?>" alt="<?php echo esc_attr( sp_home( 'hero_title' ) ); ?>">
+	<div class="overlay" aria-hidden="true"></div>
 	<div class="container">
 		<h1><?php echo esc_html( sp_home( 'hero_title' ) ); ?></h1>
 		<p class="sub"><?php echo esc_html( sp_home( 'hero_sub' ) ); ?></p>
