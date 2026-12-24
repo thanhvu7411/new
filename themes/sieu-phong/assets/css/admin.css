@@ -5,6 +5,13 @@
 .sp-field label{margin-right:14px}
 .sp-label{display:block;font-weight:600;margin-bottom:4px}
 .sp-image-preview img{max-width:180px;height:auto;display:block;margin:6px 0;border-radius:6px}
+.sp-why-icons{display:flex;flex-wrap:wrap;gap:8px}
+.sp-why-icons label{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:1px solid #c3c4c7;border-radius:8px;background:#fff;cursor:pointer}
+.sp-why-icons input{position:absolute;opacity:0;pointer-events:none}
+.sp-why-icons .fa-solid{font-size:18px;color:#1d2327;line-height:1}
+.sp-why-icons label:has(input:checked){border-color:#2271b1;background:#f0f6fc;box-shadow:0 0 0 1px #2271b1}
+.sp-why-icons label:has(input:focus-visible){outline:2px solid #2271b1;outline-offset:2px}
+[data-sp-why-icons][hidden],[data-sp-why-image][hidden]{display:none!important}
 .sp-brand-row{display:grid;grid-template-columns:78px minmax(110px,1fr) 120px minmax(220px,1.3fr);gap:8px;align-items:center;margin:0 0 10px}
 .sp-brand-logo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp-brand-logo .sp-image-preview img{max-width:72px;max-height:36px;width:auto;height:auto;margin:0;object-fit:contain;background:#f6f7f7;border-radius:4px}

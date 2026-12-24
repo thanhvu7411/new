@@ -465,29 +465,35 @@ function sp_home_admin_why_media( int $index, array $meta ): void {
 	$image_id = absint( $meta[ $image_key ] ?? 0 );
 	$url      = $image_id ? (string) wp_get_attachment_image_url( $image_id, 'medium' ) : '';
 	?>
-	<div class="sp-field">
-		<span class="sp-label">Hiển thị</span>
-		<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="icon" <?php checked( $media, 'icon' ); ?>> Icon</label>
-		<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="image" <?php checked( $media, 'image' ); ?>> Ảnh</label>
-	</div>
-	<label class="sp-field">
-		<span class="sp-label">Icon</span>
-		<select name="sp_home[<?php echo esc_attr( $icon_key ); ?>]">
-			<?php foreach ( $icons as $name => $label ) : ?>
-				<option value="<?php echo esc_attr( $name ); ?>" <?php selected( $icon, $name ); ?>><?php echo esc_html( $label ); ?></option>
-			<?php endforeach; ?>
-		</select>
-	</label>
-	<div class="sp-field" data-sp-image-field data-sp-image-optional>
-		<span class="sp-label">Ảnh</span>
-		<input type="hidden" name="sp_home[<?php echo esc_attr( $image_key ); ?>]" value="<?php echo esc_attr( (string) $image_id ); ?>" data-sp-image-id>
-		<div class="sp-image-preview" data-sp-image-preview>
-			<?php if ( $url ) : ?>
-				<img src="<?php echo esc_url( $url ); ?>" alt="">
-			<?php endif; ?>
+	<div class="sp-why-media" data-sp-why-media>
+		<div class="sp-field">
+			<span class="sp-label">Hiển thị</span>
+			<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="icon" data-sp-why-choice <?php checked( $media, 'icon' ); ?>> Icon</label>
+			<label><input type="radio" name="sp_home[<?php echo esc_attr( $media_key ); ?>]" value="image" data-sp-why-choice <?php checked( $media, 'image' ); ?>> Ảnh</label>
 		</div>
-		<button type="button" class="button" data-sp-image-pick><?php echo esc_html__( 'Chọn ảnh', 'sieu-phong' ); ?></button>
-		<button type="button" class="button-link" data-sp-image-clear><?php echo esc_html__( 'Bỏ ảnh', 'sieu-phong' ); ?></button>
+		<div class="sp-field" data-sp-why-icons <?php echo 'icon' === $media ? '' : 'hidden'; ?>>
+			<span class="sp-label">Icon</span>
+			<div class="sp-why-icons">
+				<?php foreach ( $icons as $name => $label ) : ?>
+					<label title="<?php echo esc_attr( $label ); ?>">
+						<input type="radio" name="sp_home[<?php echo esc_attr( $icon_key ); ?>]" value="<?php echo esc_attr( $name ); ?>" <?php checked( $icon, $name ); ?>>
+						<?php echo sp_icon( $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="screen-reader-text"><?php echo esc_html( $label ); ?></span>
+					</label>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<div class="sp-field" data-sp-image-field data-sp-image-optional data-sp-why-image <?php echo 'image' === $media ? '' : 'hidden'; ?>>
+			<span class="sp-label">Ảnh</span>
+			<input type="hidden" name="sp_home[<?php echo esc_attr( $image_key ); ?>]" value="<?php echo esc_attr( (string) $image_id ); ?>" data-sp-image-id>
+			<div class="sp-image-preview" data-sp-image-preview>
+				<?php if ( $url ) : ?>
+					<img src="<?php echo esc_url( $url ); ?>" alt="">
+				<?php endif; ?>
+			</div>
+			<button type="button" class="button" data-sp-image-pick><?php echo esc_html__( 'Chọn ảnh', 'sieu-phong' ); ?></button>
+			<button type="button" class="button-link" data-sp-image-clear><?php echo esc_html__( 'Bỏ ảnh', 'sieu-phong' ); ?></button>
+		</div>
 	</div>
 	<?php
 }
@@ -587,7 +593,9 @@ function sp_home_admin_assets( string $hook ): void {
 		return;
 	}
 	wp_enqueue_media();
-	wp_enqueue_style( 'sp-admin', SP_THEME_URI . '/assets/css/admin.css', array(), SP_THEME_VERSION );
+	wp_enqueue_style( 'sp-fontawesome', SP_THEME_URI . '/assets/vendor/fontawesome/css/fontawesome.min.css', array(), '6.7.2' );
+	wp_enqueue_style( 'sp-fontawesome-solid', SP_THEME_URI . '/assets/vendor/fontawesome/css/solid.min.css', array( 'sp-fontawesome' ), '6.7.2' );
+	wp_enqueue_style( 'sp-admin', SP_THEME_URI . '/assets/css/admin.css', array( 'sp-fontawesome-solid' ), SP_THEME_VERSION );
 	wp_enqueue_script( 'sp-admin', SP_THEME_URI . '/assets/js/admin.js', array( 'jquery' ), SP_THEME_VERSION, true );
 }
 add_action( 'admin_enqueue_scripts', 'sp_home_admin_assets' );

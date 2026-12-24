@@ -74,6 +74,20 @@
       });
     }
 
+    function syncWhyMedia($group) {
+      var media = $group.find('[data-sp-why-choice]:checked').val() === 'image' ? 'image' : 'icon';
+      $group.find('[data-sp-why-icons]').prop('hidden', media !== 'icon');
+      $group.find('[data-sp-why-image]').prop('hidden', media !== 'image');
+    }
+
+    $('[data-sp-why-media]').each(function () {
+      syncWhyMedia($(this));
+    });
+
+    $(document).on('change', '[data-sp-why-choice]', function () {
+      syncWhyMedia($(this).closest('[data-sp-why-media]'));
+    });
+
     $(document).on('click', '[data-sp-image-clear]', function (e) {
       e.preventDefault();
       var $field = $(this).closest('[data-sp-image-field]');
