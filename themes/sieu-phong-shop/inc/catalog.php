@@ -128,11 +128,18 @@ function sps_render_shop_category_grid(): void {
 	if ( ! $cards ) {
 		return;
 	}
+	$current = '';
+	if ( is_product_category() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$current = $term->slug;
+		}
+	}
 	echo '<div class="sps-shop-cats">';
-	echo '<div class="prod-head"><h2>Danh Mục Sản Phẩm</h2></div>';
 	echo '<div class="cat-grid">';
 	foreach ( $cards as $card ) {
-		echo '<a class="cat-item" href="' . esc_url( sps_term_url( $card['slug'] ) ) . '">';
+		$active = $current === $card['slug'] ? ' is-active' : '';
+		echo '<a class="cat-item' . esc_attr( $active ) . '" href="' . esc_url( sps_term_url( $card['slug'] ) ) . '">';
 		if ( '' !== $card['image'] ) {
 			echo '<img src="' . esc_url( $card['image'] ) . '" alt="' . esc_attr( $card['label'] ) . '">';
 		}

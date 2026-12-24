@@ -10,10 +10,8 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 
 $request    = sps_catalog_request( wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$categories = sps_archive_categories();
 $brands     = sps_product_brands( true );
 $attributes = sps_filter_attributes();
-$current_cat = ( 'product_cat' === $request['context'] ) ? $request['term'] : '';
 ?>
 <main class="sps-archive">
 	<section class="section"><div class="container">
@@ -21,27 +19,8 @@ $current_cat = ( 'product_cat' === $request['context'] ) ? $request['term'] : ''
 			<h1><?php woocommerce_page_title(); ?></h1>
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Về trang chủ</a>
 		</div>
-		<?php if ( is_shop() ) : ?>
+		<?php if ( is_shop() || is_product_category() ) : ?>
 			<?php sps_render_shop_category_grid(); ?>
-		<?php elseif ( $categories ) : ?>
-			<nav class="sps-cat-strip" aria-label="Danh mục sản phẩm">
-				<a class="sps-cat-chip<?php echo '' === $current_cat ? ' is-active' : ''; ?>" href="<?php echo esc_url( sps_shop_url() ); ?>">Tất cả</a>
-				<?php foreach ( $categories as $category ) : ?>
-					<?php
-					$link = get_term_link( $category );
-					if ( is_wp_error( $link ) ) {
-						continue;
-					}
-					$thumb = absint( get_term_meta( $category->term_id, 'thumbnail_id', true ) );
-					?>
-					<a class="sps-cat-chip<?php echo $current_cat === $category->slug ? ' is-active' : ''; ?>" href="<?php echo esc_url( $link ); ?>">
-						<?php if ( $thumb ) : ?>
-							<?php echo wp_get_attachment_image( $thumb, 'thumbnail', false, array( 'alt' => '' ) ); ?>
-						<?php endif; ?>
-						<span><?php echo esc_html( $category->name ); ?></span>
-					</a>
-				<?php endforeach; ?>
-			</nav>
 		<?php endif; ?>
 		<div class="sps-catalog" data-sps-catalog data-context="<?php echo esc_attr( $request['context'] ); ?>" data-term="<?php echo esc_attr( $request['term'] ); ?>">
 			<aside class="sps-filters">
