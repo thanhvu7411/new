@@ -25,7 +25,7 @@
       var $field = $(this).closest('[data-sp-image-field]');
       $field.find('[data-sp-image-id]').val('0');
       $field.find('[data-sp-image-slug]').val('');
-      if ($field.is('[data-sp-image-optional]')) {
+      if ($field.is('[data-sp-image-optional]') || $field.closest('[data-sp-brand-meta]').length) {
         $field.find('[data-sp-image-preview]').empty();
       }
     });

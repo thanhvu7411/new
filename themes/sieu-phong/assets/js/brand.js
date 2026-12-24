@@ -1,0 +1,68 @@
+(function () {
+  var search = document.querySelector('[data-sp-brand-search]');
+  var voltage = document.querySelector('[data-sp-brand-voltage]');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('[data-sp-brand-row]'));
+  var count = document.querySelector('[data-sp-brand-count]');
+  var empty = document.querySelector('[data-sp-brand-empty]');
+
+  function applyFilter() {
+    var query = search ? search.value.trim().toLowerCase() : '';
+    var volt = voltage ? voltage.value : '';
+    var shown = 0;
+    rows.forEach(function (row) {
+      var haystack = row.getAttribute('data-search') || '';
+      var rowVolt = row.getAttribute('data-voltage') || '';
+      var match = (!query || haystack.indexOf(query) !== -1) && (!volt || rowVolt === volt);
+      row.hidden = !match;
+      if (match) {
+        shown += 1;
+      }
+    });
+    if (count) {
+      count.textContent = shown + ' / ' + rows.length + ' model';
+    }
+    if (empty) {
+      empty.hidden = shown !== 0;
+    }
+  }
+
+  if (search) {
+    search.addEventListener('input', applyFilter);
+  }
+  if (voltage) {
+    voltage.addEventListener('change', applyFilter);
+  }
+
+  var quote = document.getElementById('yeu-cau-bao-gia');
+  var brandInput = document.querySelector('.brand-quote-card input[name="thuonghieu"]');
+  if (quote && brandInput) {
+    brandInput.value = quote.getAttribute('data-sp-brand-name') || '';
+  }
+
+  function fillModel(model) {
+    var input = document.querySelector('.brand-quote-card input[name="model"]');
+    if (!input) {
+      return;
+    }
+    input.value = model;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  document.querySelectorAll('[data-sp-quote-model]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var model = button.getAttribute('data-sp-quote-model') || '';
+      fillModel(model);
+      var section = document.getElementById('yeu-cau-bao-gia');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      var input = document.querySelector('.brand-quote-card input[name="model"]');
+      if (input) {
+        window.setTimeout(function () {
+          input.focus({ preventScroll: true });
+        }, 350);
+      }
+    });
+  });
+})();

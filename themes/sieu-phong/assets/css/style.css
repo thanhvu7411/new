@@ -121,7 +121,7 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .form-card .btn{width:100%;justify-content:center}
 .form-note{font-size:12.5px;opacity:.9;margin-top:12px}
 .form-card .lamda-form,
-.form-card form.lamda-form.lamda-form--themed{max-width:none;margin:0;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none;color:#fff}
+.form-card form.lamda-form.lamda-form--themed{max-width:none;margin:0;padding:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
 .form-card .lamda-form__fields{gap:14px}
 .form-card .lamda-form__label{color:#fff!important}
 .form-card .lamda-form__control,
