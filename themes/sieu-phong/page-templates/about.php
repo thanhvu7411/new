@@ -71,8 +71,8 @@ $pillars   = array(
 				<p><?php echo esc_html( sp_about( 'story_text_2' ) ); ?></p>
 			<?php endif; ?>
 			<div class="stats">
-				<div><b><?php echo esc_html( sp_about( 'stat1_num' ) ); ?></b><span><?php echo esc_html( sp_about( 'stat1_label' ) ); ?></span></div>
-				<div><b><?php echo esc_html( sp_about( 'stat2_num' ) ); ?></b><span><?php echo esc_html( sp_about( 'stat2_label' ) ); ?></span></div>
+				<div><b data-count><?php echo esc_html( sp_about( 'stat1_num' ) ); ?></b><span><?php echo esc_html( sp_about( 'stat1_label' ) ); ?></span></div>
+				<div><b data-count><?php echo esc_html( sp_about( 'stat2_num' ) ); ?></b><span><?php echo esc_html( sp_about( 'stat2_label' ) ); ?></span></div>
 			</div>
 			<?php if ( sp_about_image( 'story_side_image' ) ) : ?>
 				<img class="about-red" src="<?php echo esc_url( sp_about_image( 'story_side_image' ) ); ?>" alt="">

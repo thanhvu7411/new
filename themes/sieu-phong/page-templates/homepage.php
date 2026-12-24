@@ -48,8 +48,8 @@ get_header();
 		<h2><span class="accent"><?php echo esc_html( sp_home( 'about_title' ) ); ?></span></h2>
 		<p><?php echo esc_html( sp_home( 'about_text' ) ); ?></p>
 		<div class="stats">
-			<div><b><?php echo esc_html( sp_home( 'about_stat1_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat1_label' ) ); ?></span></div>
-			<div><b><?php echo esc_html( sp_home( 'about_stat2_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat2_label' ) ); ?></span></div>
+			<div><b data-count><?php echo esc_html( sp_home( 'about_stat1_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat1_label' ) ); ?></span></div>
+			<div><b data-count><?php echo esc_html( sp_home( 'about_stat2_num' ) ); ?></b><span><?php echo esc_html( sp_home( 'about_stat2_label' ) ); ?></span></div>
 		</div>
 		<img class="about-red" src="<?php echo esc_url( sp_home_image( 'about_image_red' ) ); ?>" alt="">
 	</div>

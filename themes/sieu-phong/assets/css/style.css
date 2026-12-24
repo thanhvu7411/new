@@ -60,7 +60,7 @@ h2 .accent,h1 .accent{color:var(--blue)}
 .year-badge b{font-size:42px;color:var(--ink);display:block;line-height:1}
 .year-badge span{font-size:13px;color:var(--muted)}
 .stats{display:flex;gap:56px;margin:28px 0;flex-wrap:wrap}
-.stats b{font-size:56px;color:var(--blue);line-height:1;display:block}
+.stats b{font-size:56px;color:var(--blue);line-height:1;display:block;font-variant-numeric:tabular-nums}
 .stats span{color:var(--muted);font-size:14px}
 .quote{border-left:3px solid var(--blue);padding-left:18px;font-style:italic;color:#33475a;margin:22px 0}
 .about-text p{color:#3c5263;margin-top:16px}

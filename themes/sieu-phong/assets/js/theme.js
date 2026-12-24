@@ -11,6 +11,105 @@
 })();
 
 (function () {
+  var nodes = document.querySelectorAll('[data-count]');
+  if (!nodes.length) {
+    return;
+  }
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function parseCount(text) {
+    var match = String(text).trim().match(/^([^0-9]*)(\d+)(.*)$/);
+    if (!match) {
+      return null;
+    }
+    return {
+      prefix: match[1],
+      target: parseInt(match[2], 10),
+      suffix: match[3],
+      finalText: String(text).trim()
+    };
+  }
+
+  function render(el, parsed, value) {
+    el.textContent = parsed.prefix + String(value) + parsed.suffix;
+  }
+
+  function animate(el, parsed) {
+    var duration = 1600;
+    var start = null;
+    function frame(now) {
+      if (start === null) {
+        start = now;
+      }
+      var t = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var value = Math.round(parsed.target * eased);
+      if (t < 1) {
+        render(el, parsed, value);
+        window.requestAnimationFrame(frame);
+      } else {
+        el.textContent = parsed.finalText;
+      }
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  var items = [];
+  nodes.forEach(function (el) {
+    var parsed = parseCount(el.textContent);
+    if (!parsed) {
+      return;
+    }
+    el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    items.push({ el: el, parsed: parsed, done: false });
+    if (!reduce) {
+      render(el, parsed, 0);
+    }
+  });
+
+  if (reduce || !items.length) {
+    return;
+  }
+
+  function startVisible() {
+    items.forEach(function (item) {
+      if (item.done) {
+        return;
+      }
+      var rect = item.el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
+        item.done = true;
+        animate(item.el, item.parsed);
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        items.forEach(function (item) {
+          if (item.el === entry.target && !item.done) {
+            item.done = true;
+            animate(item.el, item.parsed);
+          }
+        });
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    items.forEach(function (item) {
+      observer.observe(item.el);
+    });
+  } else {
+    startVisible();
+    window.addEventListener('scroll', startVisible, { passive: true });
+  }
+})();
+
+(function () {
   var slider = document.querySelector('[data-news-slider]');
   if (!slider) {
     return;
