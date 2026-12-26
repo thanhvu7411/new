@@ -322,40 +322,10 @@ function kjs_render_products_page_metabox( $post ): void {
 	wp_nonce_field( 'kjs_products_page_save', 'kjs_products_page_nonce' );
 	?>
 	<div class="kjs-home-meta" data-kjs-products-page-meta>
-		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Hành trình (mỗi bước 1 section + 6 ảnh lightbox) và khối chứng nhận (ảnh trong modal, video YouTube).', 'korean-jujube-story' ); ?></p>
+		<p class="kjs-home-meta__intro description"><?php echo esc_html__( 'Chứng nhận (tiêu đề, video, lô hàng, hồ sơ), rồi hành trình (mỗi bước 1 section + 6 ảnh lightbox), rồi sản phẩm nổi bật.', 'korean-jujube-story' ); ?></p>
 
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">01</span><h3><?php echo esc_html__( 'Tiêu đề khối hành trình', 'korean-jujube-story' ); ?></h3></header>
-			<?php
-			kjs_pp_field_text( 'steps_badge', (string) $m['steps_badge'], __( 'Badge', 'korean-jujube-story' ) );
-			kjs_pp_field_text( 'steps_title', (string) $m['steps_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
-			kjs_pp_field_textarea( 'steps_desc', (string) $m['steps_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
-			?>
-		</section>
-
-		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Bước hành trình %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
-			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
-				<div class="kjs-home-col">
-					<?php
-					kjs_pp_field_text( "step_{$i}_title", (string) $m[ "step_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
-					kjs_pp_field_text( "step_{$i}_place", (string) $m[ "step_{$i}_place" ], __( 'Nhãn / địa điểm', 'korean-jujube-story' ) );
-					kjs_pp_field_textarea( "step_{$i}_text", (string) $m[ "step_{$i}_text" ], __( 'Nội dung giới thiệu', 'korean-jujube-story' ), 4 );
-					?>
-				</div>
-				<div class="kjs-home-col kjs-home-col--visual">
-					<?php
-					kjs_pp_field_image( "step_{$i}_image_id", (int) $m[ "step_{$i}_image_id" ], __( 'Ảnh chính', 'korean-jujube-story' ) );
-					kjs_pp_field_gallery( "step_{$i}_ids", $m[ "step_{$i}_ids" ], __( 'Ảnh nhỏ liên quan (tối đa 6)', 'korean-jujube-story' ) );
-					?>
-				</div>
-			</div>
-		</section>
-		<?php endfor; ?>
-
-		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">06</span><h3><?php echo esc_html__( 'Chứng nhận — tiêu đề & video', 'korean-jujube-story' ); ?></h3></header>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">01</span><h3><?php echo esc_html__( 'Chứng nhận — tiêu đề & video', 'korean-jujube-story' ); ?></h3></header>
 			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
 				<div class="kjs-home-col">
 					<?php
@@ -376,7 +346,7 @@ function kjs_render_products_page_metabox( $post ): void {
 		</section>
 
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">07</span><h3><?php echo esc_html__( 'Lô hàng', 'korean-jujube-story' ); ?></h3></header>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">02</span><h3><?php echo esc_html__( 'Lô hàng', 'korean-jujube-story' ); ?></h3></header>
 			<div class="kjs-home-sec__grid kjs-home-sec__grid--3">
 				<?php for ( $b = 1; $b <= 3; $b++ ) : ?>
 				<div class="kjs-home-col">
@@ -394,7 +364,7 @@ function kjs_render_products_page_metabox( $post ): void {
 
 		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( sprintf( '%02d', 7 + $i ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Hồ sơ chứng nhận %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( sprintf( '%02d', 2 + $i ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Hồ sơ chứng nhận %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
 			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
 				<div class="kjs-home-col">
 					<?php
@@ -409,6 +379,36 @@ function kjs_render_products_page_metabox( $post ): void {
 				</div>
 				<div class="kjs-home-col kjs-home-col--visual">
 					<?php kjs_pp_field_gallery( "doc_{$i}_ids", $m[ "doc_{$i}_ids" ], __( 'Ảnh chứng nhận (hiện trong modal)', 'korean-jujube-story' ) ); ?>
+				</div>
+			</div>
+		</section>
+		<?php endfor; ?>
+
+		<section class="kjs-home-sec">
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">07</span><h3><?php echo esc_html__( 'Tiêu đề khối hành trình', 'korean-jujube-story' ); ?></h3></header>
+			<?php
+			kjs_pp_field_text( 'steps_badge', (string) $m['steps_badge'], __( 'Badge', 'korean-jujube-story' ) );
+			kjs_pp_field_text( 'steps_title', (string) $m['steps_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );
+			kjs_pp_field_textarea( 'steps_desc', (string) $m['steps_desc'], __( 'Mô tả', 'korean-jujube-story' ), 2 );
+			?>
+		</section>
+
+		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
+		<section class="kjs-home-sec">
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( sprintf( '%02d', $i + 7 ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Bước hành trình %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
+			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
+				<div class="kjs-home-col">
+					<?php
+					kjs_pp_field_text( "step_{$i}_title", (string) $m[ "step_{$i}_title" ], __( 'Tiêu đề', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "step_{$i}_place", (string) $m[ "step_{$i}_place" ], __( 'Nhãn / địa điểm', 'korean-jujube-story' ) );
+					kjs_pp_field_textarea( "step_{$i}_text", (string) $m[ "step_{$i}_text" ], __( 'Nội dung giới thiệu', 'korean-jujube-story' ), 4 );
+					?>
+				</div>
+				<div class="kjs-home-col kjs-home-col--visual">
+					<?php
+					kjs_pp_field_image( "step_{$i}_image_id", (int) $m[ "step_{$i}_image_id" ], __( 'Ảnh chính', 'korean-jujube-story' ) );
+					kjs_pp_field_gallery( "step_{$i}_ids", $m[ "step_{$i}_ids" ], __( 'Ảnh nhỏ liên quan (tối đa 6)', 'korean-jujube-story' ) );
+					?>
 				</div>
 			</div>
 		</section>
