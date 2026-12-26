@@ -153,6 +153,43 @@ function kjs_cert_batch_has_data( array $batch ): bool {
 }
 
 /**
+ * Echo filled lot rows only.
+ *
+ * @param array{code?:string,region?:string,harvest?:string,import?:string} $batch Batch.
+ * @param string                                                           $code_class Class for the lot code.
+ */
+function kjs_cert_echo_batch_fields( array $batch, string $code_class = 'text-burgundy' ): void {
+	$rows = array(
+		'code'    => array( __( 'Mã lô:', 'korean-jujube-story' ), $code_class ),
+		'region'  => array( __( 'Vùng nguyên liệu:', 'korean-jujube-story' ), '' ),
+		'harvest' => array( __( 'Thu hoạch:', 'korean-jujube-story' ), '' ),
+		'import'  => array( __( 'Nhập khẩu:', 'korean-jujube-story' ), '' ),
+	);
+	foreach ( $rows as $key => $row ) {
+		$value = trim( (string) ( $batch[ $key ] ?? '' ) );
+		if ( '' === $value ) {
+			continue;
+		}
+		$class = $row[1] ? ' class="' . esc_attr( $row[1] ) . '"' : '';
+		echo '<div><span class="text-stone-500">' . esc_html( $row[0] ) . '</span> <strong' . $class . '>' . esc_html( $value ) . '</strong></div>';
+	}
+}
+
+/**
+ * Whether a certification document has any list content.
+ *
+ * @param array<string,mixed> $doc Document.
+ */
+function kjs_cert_doc_has_content( array $doc ): bool {
+	foreach ( array( 'title', 'badge', 'text', 'meta' ) as $key ) {
+		if ( '' !== trim( (string) ( $doc[ $key ] ?? '' ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Four certification documents for list + modals.
  *
  * @param string $source `home` or `products`.

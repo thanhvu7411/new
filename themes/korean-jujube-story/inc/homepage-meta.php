@@ -89,18 +89,18 @@ function kjs_home_meta_defaults(): array {
 		'certs_video_youtube' => '',
 		'certs_video_title'   => 'Giới thiệu vùng trồng táo đỏ tại Hàn Quốc | Korean Jujube Story',
 		'certs_video_note'    => 'Xem tư liệu vùng trồng thực tế (02:45)',
-		'certs_batch_1_code'    => 'KJS-KR26-09B',
-		'certs_batch_1_region'  => 'Boeun, Hàn Quốc',
-		'certs_batch_1_harvest' => '10/2026',
-		'certs_batch_1_import'  => '04/11/2026',
-		'certs_batch_2_code'    => 'KJS-KR26-09B',
-		'certs_batch_2_region'  => 'Boeun, Hàn Quốc',
-		'certs_batch_2_harvest' => '10/2026',
-		'certs_batch_2_import'  => '04/11/2026',
-		'certs_batch_3_code'    => 'KJS-KR26-09B',
-		'certs_batch_3_region'  => 'Boeun, Hàn Quốc',
-		'certs_batch_3_harvest' => '10/2026',
-		'certs_batch_3_import'  => '04/11/2026',
+		'certs_batch_1_code'    => '',
+		'certs_batch_1_region'  => '',
+		'certs_batch_1_harvest' => '',
+		'certs_batch_1_import'  => '',
+		'certs_batch_2_code'    => '',
+		'certs_batch_2_region'  => '',
+		'certs_batch_2_harvest' => '',
+		'certs_batch_2_import'  => '',
+		'certs_batch_3_code'    => '',
+		'certs_batch_3_region'  => '',
+		'certs_batch_3_harvest' => '',
+		'certs_batch_3_import'  => '',
 		'certs_doc_1_title'   => 'Giấy CO',
 		'certs_doc_1_text'    => 'Giấy chứng nhận xuất xứ (C/O Form AK) và tờ khai hải quan thông quan cho lô táo đỏ sấy khô nhập khẩu chính ngạch.',
 		'certs_doc_1_issuer'  => 'Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI) & Cục Hải quan TP.HCM',
@@ -165,7 +165,7 @@ function kjs_get_home_meta( ?int $post_id = null ): array {
 	}
 	$defaults = kjs_home_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
-	if ( empty( $stored['certs_batch_1_code'] ) && ! empty( $stored['certs_batch_code'] ) ) {
+	if ( ! array_key_exists( 'certs_batch_1_code', $stored ) && ! empty( $stored['certs_batch_code'] ) ) {
 		$out['certs_batch_1_code']    = (string) $stored['certs_batch_code'];
 		$out['certs_batch_1_region']  = (string) ( $stored['certs_batch_region'] ?? '' );
 		$out['certs_batch_1_harvest'] = (string) ( $stored['certs_batch_harvest'] ?? '' );
@@ -330,6 +330,15 @@ function kjs_home( string $key, $default = '' ) {
 }
 
 /**
+ * Whether a homepage text field has visible content.
+ *
+ * @param string $key Meta key.
+ */
+function kjs_home_filled( string $key ): bool {
+	return '' !== trim( (string) kjs_home( $key ) );
+}
+
+/**
  * Attachment URL helper.
  */
 function kjs_home_img_url( $id, string $size = 'large', string $fallback = '' ): string {
@@ -360,13 +369,13 @@ function kjs_home_hero_caption_visible( string $context = 'desktop' ): bool {
 	if ( absint( kjs_home( 'hero_caption_img_id' ) ) > 0 ) {
 		return true;
 	}
-	$keys = array( 'hero_caption_label', 'hero_caption_text', 'hero_seal_title' );
-	foreach ( $keys as $key ) {
-		if ( '' !== trim( (string) kjs_home( $key ) ) ) {
-			return true;
-		}
+	if ( kjs_home_filled( 'hero_caption_label' ) || kjs_home_filled( 'hero_caption_text' ) ) {
+		return true;
 	}
-	if ( 'desktop' === $context && '' !== trim( (string) kjs_home( 'hero_pill' ) ) ) {
+	if ( 'mobile' === $context && kjs_home_filled( 'hero_seal_title' ) ) {
+		return true;
+	}
+	if ( 'desktop' === $context && kjs_home_filled( 'hero_pill' ) ) {
 		return true;
 	}
 	return false;

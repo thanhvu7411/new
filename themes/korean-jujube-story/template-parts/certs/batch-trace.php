@@ -44,10 +44,11 @@ $is_mobile = 'mobile' === $layout;
 				<span class="kjs-batch-trace__status"><?php echo esc_html__( 'Đang lưu hành', 'korean-jujube-story' ); ?></span>
 			</div>
 			<div class="kjs-batch-trace__meta">
-				<div><span><?php echo esc_html__( 'Mã lô:', 'korean-jujube-story' ); ?></span> <strong class="kjs-batch-trace__code"><?php echo esc_html( (string) ( $batch['code'] ?? '' ) ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Vùng nguyên liệu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) ( $batch['region'] ?? '' ) ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Thu hoạch:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) ( $batch['harvest'] ?? '' ) ); ?></strong></div>
-				<div><span><?php echo esc_html__( 'Nhập khẩu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( (string) ( $batch['import'] ?? '' ) ); ?></strong></div>
+				<?php
+				if ( function_exists( 'kjs_cert_echo_batch_fields' ) ) {
+					kjs_cert_echo_batch_fields( $batch, 'kjs-batch-trace__code' );
+				}
+				?>
 			</div>
 		</article>
 		<?php endforeach; ?>

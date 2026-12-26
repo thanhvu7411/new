@@ -26,18 +26,18 @@ function kjs_products_page_meta_defaults(): array {
 		'video_youtube'      => '',
 		'video_title'        => 'Giới thiệu vùng trồng táo đỏ tại Hàn Quốc',
 		'video_note'         => 'Xem tư liệu vùng trồng thực tế',
-		'batch_1_code'       => 'KJS-KR26-09B',
-		'batch_1_region'     => 'Boeun, Hàn Quốc',
-		'batch_1_harvest'    => '10/2026',
-		'batch_1_import'     => '04/11/2026',
-		'batch_2_code'       => 'KJS-KR26-09B',
-		'batch_2_region'     => 'Boeun, Hàn Quốc',
-		'batch_2_harvest'    => '10/2026',
-		'batch_2_import'     => '04/11/2026',
-		'batch_3_code'       => 'KJS-KR26-09B',
-		'batch_3_region'     => 'Boeun, Hàn Quốc',
-		'batch_3_harvest'    => '10/2026',
-		'batch_3_import'     => '04/11/2026',
+		'batch_1_code'       => '',
+		'batch_1_region'     => '',
+		'batch_1_harvest'    => '',
+		'batch_1_import'     => '',
+		'batch_2_code'       => '',
+		'batch_2_region'     => '',
+		'batch_2_harvest'    => '',
+		'batch_2_import'     => '',
+		'batch_3_code'       => '',
+		'batch_3_region'     => '',
+		'batch_3_harvest'    => '',
+		'batch_3_import'     => '',
 		'featured_badge'     => 'Danh mục chính ngạch',
 		'featured_title'     => 'Sản phẩm nổi bật',
 		'featured_desc'      => 'Táo đỏ Hàn Quốc Boeun nguyên bản và bộ quà tặng sức khỏe — minh bạch nguồn gốc trên từng bao bì.',
@@ -172,7 +172,7 @@ function kjs_get_products_page_meta( ?int $post_id = null ): array {
 	}
 	$defaults = kjs_products_page_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
-	if ( empty( $stored['batch_1_code'] ) && ! empty( $stored['batch_code'] ) ) {
+	if ( ! array_key_exists( 'batch_1_code', $stored ) && ! empty( $stored['batch_code'] ) ) {
 		$out['batch_1_code']    = (string) $stored['batch_code'];
 		$out['batch_1_region']  = (string) ( $stored['batch_region'] ?? '' );
 		$out['batch_1_harvest'] = (string) ( $stored['batch_harvest'] ?? '' );

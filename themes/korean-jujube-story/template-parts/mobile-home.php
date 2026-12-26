@@ -59,54 +59,84 @@ $journey_fb = array(
                     <?php endif; ?>
                 </div>
 
+                <?php if ( kjs_home_filled( 'hero_script' ) || kjs_home_filled( 'hero_title' ) || kjs_home_filled( 'hero_text' ) || kjs_home_filled( 'hero_cta_label' ) ) : ?>
                 <div class="mt-5 space-y-3 text-left">
+                    <?php if ( kjs_home_filled( 'hero_script' ) ) : ?>
                     <p class="font-script text-2xl text-burgundy font-semibold leading-none">
                         <?php echo esc_html( (string) kjs_home( 'hero_script' ) ); ?>
                     </p>
+                    <?php endif; ?>
+                    <?php if ( kjs_home_filled( 'hero_title' ) ) : ?>
                     <h1 class="font-serif text-[28px] font-extrabold text-burgundy leading-[1.18] tracking-tight">
                         <?php echo nl2br( esc_html( (string) kjs_home( 'hero_title' ) ) ); ?>
                     </h1>
+                    <?php endif; ?>
+                    <?php if ( kjs_home_filled( 'hero_text' ) ) : ?>
                     <p class="text-[13px] text-stone-700 leading-relaxed pt-0.5">
                         <?php echo esc_html( (string) kjs_home( 'hero_text' ) ); ?>
                     </p>
+                    <?php endif; ?>
 
+                    <?php if ( kjs_home_filled( 'hero_cta_label' ) ) : ?>
                     <div class="pt-2">
                         <a href="<?php echo esc_url( function_exists( 'kjs_home_hero_cta_url' ) ? kjs_home_hero_cta_url() : (string) kjs_home( 'hero_cta_anchor' ) ); ?>" class="w-full py-3.5 px-5 rounded-full bg-burgundy hover:bg-burgundy-dark active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-burgundy/25 flex items-center justify-center gap-2 transition-all no-underline">
                             <span><?php echo esc_html( (string) kjs_home( 'hero_cta_label' ) ); ?></span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
                     </div>
+                    <?php endif; ?>
                 </div>
+                <?php endif; ?>
             </section>
 
+            <?php
+			$value_indexes = array();
+			for ( $i = 1; $i <= 3; $i++ ) {
+				if ( kjs_home_filled( "value_{$i}_title" ) || kjs_home_filled( "value_{$i}_text" ) ) {
+					$value_indexes[] = $i;
+				}
+			}
+			if ( $value_indexes ) :
+				?>
             <section class="px-4 py-2">
                 <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-champagne/30 grid grid-cols-3 gap-2 text-center divide-x divide-champagne/25">
-                    <?php for ( $i = 1; $i <= 3; $i++ ) : ?>
-                    <div class="flex flex-col items-center px-1 <?php echo $i > 1 ? 'pl-2' : ''; ?>">
+                    <?php foreach ( $value_indexes as $pos => $i ) : ?>
+                    <div class="flex flex-col items-center px-1 <?php echo $pos > 0 ? 'pl-2' : ''; ?>">
                         <div class="w-9 h-9 rounded-xl <?php echo 1 === $i ? 'bg-forest-light text-forest' : ( 2 === $i ? 'bg-burgundy-soft text-burgundy' : 'bg-amber-50 text-champagne-dark' ); ?> flex items-center justify-center mb-1.5">
                             <?php echo kjs_fa_icon_html( (string) kjs_home( "value_{$i}_icon" ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </div>
+                        <?php if ( kjs_home_filled( "value_{$i}_title" ) ) : ?>
                         <span class="text-[11px] font-bold text-burgundy leading-tight"><?php echo esc_html( (string) kjs_home( "value_{$i}_title" ) ); ?></span>
+                        <?php endif; ?>
+                        <?php if ( kjs_home_filled( "value_{$i}_text" ) ) : ?>
                         <span class="text-[9px] text-stone-500 mt-0.5 leading-tight line-clamp-2"><?php echo esc_html( wp_trim_words( (string) kjs_home( "value_{$i}_text" ), 4, '' ) ); ?></span>
+                        <?php endif; ?>
                     </div>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </div>
             </section>
+			<?php endif; ?>
 
             <section id="sec-journey" class="px-4 py-7">
+                <?php if ( kjs_home_filled( 'journey_badge' ) || kjs_home_filled( 'journey_title' ) || kjs_home_filled( 'journey_desc' ) ) : ?>
                 <div class="kjs-journey-head text-center max-w-6xl mx-auto mb-8 space-y-2">
+                    <?php if ( kjs_home_filled( 'journey_badge' ) ) : ?>
                     <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full">
                         <?php echo esc_html( (string) kjs_home( 'journey_badge' ) ); ?>
                     </span>
+                    <?php endif; ?>
+                    <?php if ( kjs_home_filled( 'journey_title' ) ) : ?>
                     <h2 class="font-serif text-2xl font-extrabold text-burgundy m-0">
                         <?php echo esc_html( (string) kjs_home( 'journey_title' ) ); ?>
                     </h2>
-                    <?php if ( kjs_home( 'journey_desc' ) ) : ?>
+                    <?php endif; ?>
+                    <?php if ( kjs_home_filled( 'journey_desc' ) ) : ?>
                     <p class="text-sm text-stone-600 leading-relaxed m-0">
                         <?php echo esc_html( (string) kjs_home( 'journey_desc' ) ); ?>
                     </p>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
                 <?php
 				$journey_cert_href = '#sec-certs';
@@ -133,22 +163,30 @@ $journey_fb = array(
 			);
 			?>
 
+            <?php if ( kjs_home_filled( 'b2b_badge' ) || kjs_home_filled( 'b2b_title' ) || kjs_home_filled( 'b2b_text' ) || kjs_home_filled( 'b2b_btn_1' ) || kjs_home_filled( 'b2b_btn_2' ) || kjs_home_filled( 'b2b_btn_3' ) ) : ?>
             <section id="sec-b2b" class="px-4 py-3">
                 <div class="rounded-3xl bg-burgundy text-cream-light p-6 shadow-xl border-2 border-champagne/60 space-y-4 relative overflow-hidden">
+                    <?php if ( kjs_home_filled( 'b2b_badge' ) ) : ?>
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-champagne/40 text-champagne-light text-[10px] font-bold uppercase tracking-wider">
                         <i data-lucide="handshake" class="w-3 h-3"></i>
                         <span><?php echo esc_html( (string) kjs_home( 'b2b_badge' ) ); ?></span>
                     </div>
+                    <?php endif; ?>
 
+                    <?php if ( kjs_home_filled( 'b2b_title' ) ) : ?>
                     <h2 class="font-serif text-xl font-extrabold text-white leading-snug">
                         <?php echo esc_html( (string) kjs_home( 'b2b_title' ) ); ?>
                     </h2>
+                    <?php endif; ?>
 
+                    <?php if ( kjs_home_filled( 'b2b_text' ) ) : ?>
                     <p class="text-xs text-cream/90 leading-relaxed">
                         <?php echo esc_html( (string) kjs_home( 'b2b_text' ) ); ?>
                     </p>
+                    <?php endif; ?>
 
                     <div class="space-y-2.5 pt-1">
+                        <?php if ( kjs_home_filled( 'b2b_btn_1' ) ) : ?>
                         <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_1' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-cream-light text-burgundy font-bold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="store" class="w-4 h-4 text-burgundy"></i>
@@ -156,7 +194,9 @@ $journey_fb = array(
                             </span>
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </button>
+                        <?php endif; ?>
 
+                        <?php if ( kjs_home_filled( 'b2b_btn_2' ) ) : ?>
                         <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_2' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-white/15 hover:bg-white/20 text-white border border-champagne/50 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="file-spreadsheet" class="w-4 h-4 text-champagne-light"></i>
@@ -164,7 +204,9 @@ $journey_fb = array(
                             </span>
                             <i data-lucide="chevron-right" class="w-4 h-4 text-champagne-light"></i>
                         </button>
+                        <?php endif; ?>
 
+                        <?php if ( kjs_home_filled( 'b2b_btn_3' ) ) : ?>
                         <button type="button" onclick="openB2BSheet(<?php echo esc_attr( wp_json_encode( (string) kjs_home( 'b2b_btn_3' ) ) ); ?>)" class="w-full py-3.5 px-4 rounded-2xl bg-forest text-white border border-white/20 font-semibold text-xs flex items-center justify-between shadow active:scale-[0.98] transition-all">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="ship" class="w-4 h-4 text-champagne-light"></i>
@@ -172,6 +214,8 @@ $journey_fb = array(
                             </span>
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </button>
+                        <?php endif; ?>
                     </div>
                 </div>
             </section>
+            <?php endif; ?>

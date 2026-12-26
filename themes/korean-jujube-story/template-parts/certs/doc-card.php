@@ -24,6 +24,9 @@ $meta    = (string) ( $doc['meta'] ?? '' );
 if ( '' === $key ) {
 	return;
 }
+if ( function_exists( 'kjs_cert_doc_has_content' ) && ! kjs_cert_doc_has_content( $doc ) ) {
+	return;
+}
 
 $icon_wrap = function_exists( 'kjs_cert_doc_icon_wrap_class' ) ? kjs_cert_doc_icon_wrap_class( $index ) : 'bg-burgundy-soft text-burgundy';
 $icon_name = function_exists( 'kjs_cert_doc_icon_name' ) ? kjs_cert_doc_icon_name( $index ) : 'file-check';

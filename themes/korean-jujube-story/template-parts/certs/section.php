@@ -35,10 +35,26 @@ $batch_code    = (string) ( $ctx['batch_code'] ?? '' );
 $batch_region  = (string) ( $ctx['batch_region'] ?? '' );
 $batch_harvest = (string) ( $ctx['batch_harvest'] ?? '' );
 $batch_import  = (string) ( $ctx['batch_import'] ?? '' );
+$batch         = array(
+	'code'    => $batch_code,
+	'region'  => $batch_region,
+	'harvest' => $batch_harvest,
+	'import'  => $batch_import,
+);
+$batch_visible = function_exists( 'kjs_cert_batch_has_data' ) && kjs_cert_batch_has_data( $batch );
+$docs          = array_values(
+	array_filter(
+		$docs,
+		static function ( $doc ) {
+			return is_array( $doc ) && ( ! function_exists( 'kjs_cert_doc_has_content' ) || kjs_cert_doc_has_content( $doc ) );
+		}
+	)
+);
 
 if ( 'mobile' === $layout ) :
 	?>
 <section id="<?php echo esc_attr( $section_id ); ?>" class="px-4 py-7 space-y-4 <?php echo esc_attr( $section_class ); ?>">
+	<?php if ( $badge || $title || $desc ) : ?>
 	<div class="text-center max-w-3xl mx-auto space-y-2">
 		<?php if ( $badge ) : ?>
 		<span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full"><?php echo esc_html( $badge ); ?></span>
@@ -50,6 +66,7 @@ if ( 'mobile' === $layout ) :
 		<p class="text-sm text-stone-600 m-0"><?php echo esc_html( $desc ); ?></p>
 		<?php endif; ?>
 	</div>
+	<?php endif; ?>
 
 	<div class="bg-white rounded-3xl p-3 shadow-sm border border-champagne/30 space-y-3">
 		<div
@@ -76,6 +93,7 @@ if ( 'mobile' === $layout ) :
 			<?php endif; ?>
 		</div>
 
+		<?php if ( $batch_visible ) : ?>
 		<div class="bg-cream rounded-2xl p-3.5 border border-champagne/30">
 			<div class="flex items-center justify-between mb-2 gap-2">
 				<span class="text-[11px] font-bold text-forest uppercase tracking-wider flex items-center gap-1">
@@ -85,19 +103,19 @@ if ( 'mobile' === $layout ) :
 				<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-forest text-white"><?php echo esc_html__( 'Đang lưu hành', 'korean-jujube-story' ); ?></span>
 			</div>
 			<div class="grid grid-cols-2 gap-y-1 text-[11px] text-stone-700">
-				<div><span class="text-stone-500"><?php echo esc_html__( 'Mã lô:', 'korean-jujube-story' ); ?></span> <strong class="text-burgundy"><?php echo esc_html( $batch_code ); ?></strong></div>
-				<div><span class="text-stone-500"><?php echo esc_html__( 'Vùng nguyên liệu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_region ); ?></strong></div>
-				<div><span class="text-stone-500"><?php echo esc_html__( 'Thu hoạch:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_harvest ); ?></strong></div>
-				<div><span class="text-stone-500"><?php echo esc_html__( 'Nhập khẩu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_import ); ?></strong></div>
+				<?php kjs_cert_echo_batch_fields( $batch ); ?>
 			</div>
 		</div>
+		<?php endif; ?>
 	</div>
 
+	<?php if ( $docs ) : ?>
 	<div class="space-y-4">
 		<?php foreach ( $docs as $doc ) : ?>
 			<?php get_template_part( 'template-parts/certs/doc', 'card', array( 'doc' => $doc, 'trigger' => $trigger ) ); ?>
 		<?php endforeach; ?>
 	</div>
+	<?php endif; ?>
 
 	<?php
 	if ( 'products' === $source ) {
@@ -117,6 +135,7 @@ if ( 'mobile' === $layout ) :
 endif;
 ?>
 <section id="<?php echo esc_attr( $section_id ); ?>" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 <?php echo esc_attr( $section_class ); ?>">
+	<?php if ( $badge || $title || $desc ) : ?>
 	<div class="text-center mx-auto mb-10 sm:mb-14 space-y-3">
 		<?php if ( $badge ) : ?>
 		<span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-forest bg-forest-light px-4 py-1.5 rounded-full"><?php echo esc_html( $badge ); ?></span>
@@ -128,6 +147,7 @@ endif;
 		<p class="text-stone-600 text-base leading-relaxed m-0"><?php echo esc_html( $desc ); ?></p>
 		<?php endif; ?>
 	</div>
+	<?php endif; ?>
 
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
 		<div class="lg:col-span-5 flex flex-col">
@@ -152,6 +172,7 @@ endif;
 					<?php endif; ?>
 				</div>
 
+				<?php if ( $batch_visible ) : ?>
 				<div class="mt-5 p-4 rounded-2xl bg-cream border border-champagne/30 space-y-2.5">
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
@@ -161,20 +182,20 @@ endif;
 						<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest text-white"><?php echo esc_html__( 'Đang lưu hành', 'korean-jujube-story' ); ?></span>
 					</div>
 					<div class="grid grid-cols-2 gap-2 text-xs text-stone-700 pt-1">
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Mã lô:', 'korean-jujube-story' ); ?></span> <strong class="text-burgundy"><?php echo esc_html( $batch_code ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Vùng nguyên liệu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_region ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Thu hoạch:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_harvest ); ?></strong></div>
-						<div><span class="text-stone-500"><?php echo esc_html__( 'Nhập khẩu:', 'korean-jujube-story' ); ?></span> <strong><?php echo esc_html( $batch_import ); ?></strong></div>
+						<?php kjs_cert_echo_batch_fields( $batch ); ?>
 					</div>
 				</div>
+				<?php endif; ?>
 			</div>
 		</div>
 
+		<?php if ( $docs ) : ?>
 		<div class="lg:col-span-7 flex flex-col justify-between space-y-4">
 			<?php foreach ( $docs as $doc ) : ?>
 				<?php get_template_part( 'template-parts/certs/doc', 'card', array( 'doc' => $doc, 'trigger' => $trigger ) ); ?>
 			<?php endforeach; ?>
 		</div>
+		<?php endif; ?>
 	</div>
 
 	<?php
