@@ -926,6 +926,27 @@
 
 .woocommerce div.product form.cart {
 	margin-top: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem;
+}
+.woocommerce div.product form.cart .kjs-buy-now {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.7rem 1.15rem;
+	border: 0;
+	border-radius: 999px;
+	background: #fff;
+	color: #7b1e26 !important;
+	font-weight: 600;
+	box-shadow: inset 0 0 0 1.5px #7b1e26;
+	cursor: pointer;
+}
+.woocommerce div.product form.cart .kjs-buy-now:hover {
+	background: #7b1e26;
+	color: #fff !important;
 }
 
 .woocommerce .quantity .qty {

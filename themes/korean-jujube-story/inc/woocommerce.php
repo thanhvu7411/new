@@ -141,7 +141,71 @@ function kjs_woocommerce_setup(): void {
 	// Single product: stacked Mô tả + Đánh giá instead of tabs.
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
 	add_action( 'woocommerce_after_single_product_summary', 'kjs_output_product_detail_sections', 10 );
+
+	add_action( 'woocommerce_before_add_to_cart_button', 'kjs_buy_now_hidden_fields' );
+	add_action( 'woocommerce_after_add_to_cart_button', 'kjs_render_buy_now_button' );
 }
+
+/**
+ * Hidden fields so Buy now still posts add-to-cart + nonce.
+ */
+function kjs_buy_now_hidden_fields(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	echo '<input type="hidden" name="add-to-cart" value="' . esc_attr( (string) $product->get_id() ) . '">';
+	wp_nonce_field( 'kjs_buy_now', 'kjs_buy_now_nonce' );
+}
+
+/**
+ * Buy-now button on single product — checkout with this product only.
+ */
+function kjs_render_buy_now_button(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
+		return;
+	}
+	echo '<button type="submit" name="kjs_buy_now" value="1" class="kjs-buy-now button">' . esc_html__( 'Mua nhanh', 'korean-jujube-story' ) . '</button>';
+}
+
+/**
+ * @return bool
+ */
+function kjs_is_buy_now_request(): bool {
+	if ( empty( $_REQUEST['kjs_buy_now'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return false;
+	}
+	$nonce = isset( $_REQUEST['kjs_buy_now_nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['kjs_buy_now_nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return (bool) wp_verify_nonce( $nonce, 'kjs_buy_now' );
+}
+
+/**
+ * Empty cart before Woo adds the buy-now item so checkout is for this product only.
+ */
+function kjs_buy_now_prepare_cart(): void {
+	if ( ! kjs_is_buy_now_request() ) {
+		return;
+	}
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		WC()->cart->empty_cart();
+	}
+}
+add_action( 'wp_loaded', 'kjs_buy_now_prepare_cart', 15 );
+
+/**
+ * @param string $url Redirect URL after add to cart.
+ */
+function kjs_buy_now_redirect_checkout( $url ) {
+	if ( ! kjs_is_buy_now_request() ) {
+		return $url;
+	}
+	if ( function_exists( 'WC' ) && WC()->cart && ! WC()->cart->is_empty() ) {
+		return wc_get_checkout_url();
+	}
+	return $url;
+}
+add_filter( 'woocommerce_add_to_cart_redirect', 'kjs_buy_now_redirect_checkout' );
 
 /**
  * Enqueue WooCommerce styles.
@@ -587,6 +651,50 @@ function kjs_render_product_badge( WC_Product $product ): void {
 }
 
 /**
+ * Sale / current price spans — Tailwind utilities on Woo amount markup.
+ *
+ * @param string $html Price HTML fragment.
+ */
+function kjs_decorate_price_amount_spans( string $html ): string {
+	if ( '' === trim( $html ) ) {
+		return $html;
+	}
+
+	$html = str_replace( array( '<bdi>', '</bdi>' ), '', $html );
+
+	$highlight = 'text-xl font-extrabold text-burgundy';
+
+	$html = preg_replace_callback(
+		'/(<span class="woocommerce-Price-amount amount)([^"]*)(">)/',
+		static function ( array $m ) use ( $highlight ) {
+			if ( false !== strpos( $m[2], 'text-xl' ) ) {
+				return $m[0];
+			}
+			$extra = trim( $m[2] . ' ' . $highlight );
+			return $m[1] . ' ' . esc_attr( $extra ) . $m[3];
+		},
+		$html
+	);
+
+	if ( is_string( $html ) && false !== strpos( $html, '<del' ) ) {
+		$html = preg_replace_callback(
+			'/<(del\b[^>]*)>(.*?)<\/del>/s',
+			static function ( array $m ) {
+				$inner = preg_replace(
+					'/\s*(?:text-xl|font-extrabold|text-burgundy)\b/',
+					'',
+					$m[2]
+				);
+				return '<' . $m[1] . '>' . $inner . '</del>';
+			},
+			$html
+		);
+	}
+
+	return is_string( $html ) ? $html : '';
+}
+
+/**
  * Wrap WooCommerce price HTML in shared .kjs-price markup for consistent sale/regular styling.
  *
  * @param string $html Raw price HTML.
@@ -597,6 +705,7 @@ function kjs_wrap_product_price_html( string $html, string $size = '' ): string 
 	if ( '' === $html ) {
 		return '';
 	}
+	$html = kjs_decorate_price_amount_spans( $html );
 	if ( false !== strpos( $html, 'kjs-price' ) ) {
 		return $html;
 	}
