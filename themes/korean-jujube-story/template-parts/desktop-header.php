@@ -47,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         </div>
 
         <!-- Primary Navigation Bar (Desktop) -->
-        <nav class="hidden lg:block bg-burgundy text-cream-light border-t border-burgundy-dark">
+        <nav class="hidden lg:block bg-burgundy text-cream-light border-t border-burgundy-dark overflow-visible">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <?php kjs_render_primary_nav( 'desktop' ); ?>
             </div>

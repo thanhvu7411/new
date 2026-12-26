@@ -406,11 +406,16 @@ function kjs_get_float_items(): array {
  * @param array<string,string> $atts Link attributes.
  * @return array<string,string>
  */
-function kjs_nav_link_attributes( array $atts ): array {
+function kjs_nav_link_attributes( array $atts, $item = null ): array {
 	$close = isset( $GLOBALS['kjs_nav_close_js'] ) ? (string) $GLOBALS['kjs_nav_close_js'] : '';
-	if ( '' !== $close ) {
-		$atts['onclick'] = $close;
+	if ( '' === $close ) {
+		return $atts;
 	}
+	$has_children = is_object( $item ) && ! empty( $item->classes ) && in_array( 'menu-item-has-children', (array) $item->classes, true );
+	if ( $has_children ) {
+		return $atts;
+	}
+	$atts['onclick'] = $close;
 	return $atts;
 }
 add_filter( 'nav_menu_link_attributes', 'kjs_nav_link_attributes' );
@@ -998,7 +1003,7 @@ function kjs_render_primary_nav( string $context = 'desktop' ): void {
 	$GLOBALS['kjs_nav_close_js'] = $close_js;
 
 	$menu_class = 'desktop' === $context
-		? 'flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide kjs-primary-nav'
+		? 'flex items-center justify-center gap-10 min-h-11 text-sm font-medium tracking-wide kjs-primary-nav'
 		: 'kjs-mobile-nav space-y-2';
 
 	wp_nav_menu(
@@ -1007,7 +1012,7 @@ function kjs_render_primary_nav( string $context = 'desktop' ): void {
 			'container'      => false,
 			'menu_class'     => $menu_class,
 			'fallback_cb'    => $fallback,
-			'depth'          => 1,
+			'depth'          => 0,
 		)
 	);
 
