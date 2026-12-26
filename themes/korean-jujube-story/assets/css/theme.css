@@ -1024,6 +1024,11 @@ body.kjs-modal-open{
 	overflow:hidden;
 	overscroll-behavior:none;
 }
+/* Mobile shell grows with page content, so overlays must track the viewport. */
+#cart-sheet{
+	position:fixed;
+	inset:0;
+}
 
 /* Popups / sheets / drawers — scrollable but no visible scrollbar */
 #doc-modal > .relative,
