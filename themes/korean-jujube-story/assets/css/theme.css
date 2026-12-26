@@ -57,8 +57,9 @@ html,body{overflow-x:hidden}
 .kjs-mobile-nav > li.current-menu-item > a,
 .kjs-mobile-nav > li.current-menu-ancestor > a,
 .kjs-mobile-nav > li.current-menu-parent > a{color:#c8a252;font-weight:600}
-.kjs-mobile-nav .sub-menu{list-style:none;margin:.1rem 0 .25rem .85rem;padding:.2rem;background:#fffdf9}
-.kjs-mobile-nav .sub-menu a{color:#7b1e26}
+.kjs-mobile-nav .sub-menu{display:none;list-style:none;margin:.1rem 0 .25rem .85rem;padding:.2rem;background:#fffdf9;border-radius:7px}
+.kjs-mobile-nav > li.is-open > .sub-menu{display:block}
+.kjs-mobile-nav .sub-menu a{color:#7b1e26;line-height:1.5}
 .kjs-mobile-nav .sub-menu a:hover{background:#7b1e26;color:#fff}
 .kjs-footer-nav{list-style:none;margin:0;padding:0}
 .kjs-footer-nav a{color:inherit;text-decoration:none}

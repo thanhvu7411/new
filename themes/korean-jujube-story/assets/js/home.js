@@ -571,6 +571,35 @@
     if (menu) menu.classList.toggle('hidden');
   };
 
+  function initMobileSubmenus() {
+    document.querySelectorAll('.kjs-mobile-nav > li.menu-item-has-children > a').forEach(function (link) {
+      if (link.getAttribute('data-kjs-submenu-bound') === '1') return;
+      link.setAttribute('data-kjs-submenu-bound', '1');
+      link.setAttribute('aria-expanded', 'false');
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var item = link.parentElement;
+        if (!item) return;
+        var open = !item.classList.contains('is-open');
+        item.parentElement.querySelectorAll(':scope > li.is-open').forEach(function (sib) {
+          if (sib !== item) {
+            sib.classList.remove('is-open');
+            var sibLink = sib.querySelector(':scope > a');
+            if (sibLink) sibLink.setAttribute('aria-expanded', 'false');
+          }
+        });
+        item.classList.toggle('is-open', open);
+        link.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileSubmenus);
+  } else {
+    initMobileSubmenus();
+  }
+
   window.showToast = function (message) {
     var container = document.getElementById('toast-container');
     if (!container) return;
