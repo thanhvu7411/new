@@ -418,7 +418,7 @@ function kjs_nav_link_attributes( array $atts, $item = null ): array {
 	$atts['onclick'] = $close;
 	return $atts;
 }
-add_filter( 'nav_menu_link_attributes', 'kjs_nav_link_attributes' );
+add_filter( 'nav_menu_link_attributes', 'kjs_nav_link_attributes', 10, 2 );
 
 function kjs_options_bootstrap(): void {
 	register_nav_menus(
@@ -1003,7 +1003,7 @@ function kjs_render_primary_nav( string $context = 'desktop' ): void {
 	$GLOBALS['kjs_nav_close_js'] = $close_js;
 
 	$menu_class = 'desktop' === $context
-		? 'flex items-center justify-center gap-10 min-h-11 text-sm font-medium tracking-wide kjs-primary-nav'
+		? 'flex items-center justify-center gap-10 h-11 text-sm font-medium tracking-wide kjs-primary-nav'
 		: 'kjs-mobile-nav space-y-2';
 
 	wp_nav_menu(
