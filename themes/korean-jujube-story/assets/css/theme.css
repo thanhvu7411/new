@@ -944,7 +944,7 @@ html,body{overflow-x:hidden}
 	.kjs-batch-trace__title{font-size:2rem}
 }
 .kjs-batch-trace__card{
-	background:#faf6f0;
+	background-color:#fff;
 	border:1px solid rgba(200,162,82,.3);
 	border-radius:1rem;
 	padding:1rem 1.1rem 1.05rem;
