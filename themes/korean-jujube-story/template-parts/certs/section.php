@@ -98,7 +98,7 @@ if ( 'mobile' === $layout ) :
 			<?php get_template_part( 'template-parts/certs/doc', 'card', array( 'doc' => $doc, 'trigger' => $trigger ) ); ?>
 		<?php endforeach; ?>
 	</div>
-</section>
+
 	<?php
 	get_template_part(
 		'template-parts/certs/batch',
@@ -108,6 +108,9 @@ if ( 'mobile' === $layout ) :
 			'layout' => $layout,
 		)
 	);
+	?>
+</section>
+	<?php
 	return;
 endif;
 ?>
@@ -171,13 +174,15 @@ endif;
 			<?php endforeach; ?>
 		</div>
 	</div>
+
+	<?php
+	get_template_part(
+		'template-parts/certs/batch',
+		'trace',
+		array(
+			'source' => $source,
+			'layout' => $layout,
+		)
+	);
+	?>
 </section>
-<?php
-get_template_part(
-	'template-parts/certs/batch',
-	'trace',
-	array(
-		'source' => $source,
-		'layout' => $layout,
-	)
-);

@@ -1,6 +1,6 @@
 <?php
 /**
- * Older lots band — lots 2 and 3 of the current certification batches.
+ * Older lots — last block inside the certifications section.
  *
  * @package Korean_Jujube_Story
  *
@@ -28,16 +28,18 @@ foreach ( array( 2, 3 ) as $index ) {
 if ( ! $older ) {
 	return;
 }
+
+$is_mobile = 'mobile' === $layout;
 ?>
-<section class="kjs-batch-trace<?php echo 'mobile' === $layout ? ' kjs-batch-trace--mobile' : ''; ?>" aria-label="<?php echo esc_attr__( 'Truy xuất nguồn gốc theo lô', 'korean-jujube-story' ); ?>">
-	<h2 class="kjs-batch-trace__title"><?php echo esc_html__( 'Truy xuất nguồn gốc theo lô', 'korean-jujube-story' ); ?></h2>
+<div class="kjs-batch-trace<?php echo $is_mobile ? ' kjs-batch-trace--mobile' : ''; ?>">
+	<h3 class="kjs-batch-trace__title"><?php echo esc_html__( 'Truy xuất nguồn gốc theo lô', 'korean-jujube-story' ); ?></h3>
 	<div class="kjs-batch-trace__grid">
 		<?php foreach ( $older as $batch ) : ?>
 		<article class="kjs-batch-trace__card">
 			<div class="kjs-batch-trace__head">
 				<span class="kjs-batch-trace__label">
-					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-					<?php echo esc_html__( 'Lô hàng hiện tại', 'korean-jujube-story' ); ?>
+					<i data-lucide="qr-code" class="<?php echo $is_mobile ? 'w-3.5 h-3.5' : 'w-4 h-4'; ?>"></i>
+					<?php echo esc_html__( 'Lô hàng', 'korean-jujube-story' ); ?>
 				</span>
 				<span class="kjs-batch-trace__status"><?php echo esc_html__( 'Đang lưu hành', 'korean-jujube-story' ); ?></span>
 			</div>
@@ -50,4 +52,4 @@ if ( ! $older ) {
 		</article>
 		<?php endforeach; ?>
 	</div>
-</section>
+</div>
