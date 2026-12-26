@@ -89,10 +89,18 @@ function kjs_home_meta_defaults(): array {
 		'certs_video_youtube' => '',
 		'certs_video_title'   => 'Giới thiệu vùng trồng táo đỏ tại Hàn Quốc | Korean Jujube Story',
 		'certs_video_note'    => 'Xem tư liệu vùng trồng thực tế (02:45)',
-		'certs_batch_code'    => 'KJS-KR26-09B',
-		'certs_batch_region'  => 'Boeun, Hàn Quốc',
-		'certs_batch_harvest' => '10/2026',
-		'certs_batch_import'  => '04/11/2026',
+		'certs_batch_1_code'    => 'KJS-KR26-09B',
+		'certs_batch_1_region'  => 'Boeun, Hàn Quốc',
+		'certs_batch_1_harvest' => '10/2026',
+		'certs_batch_1_import'  => '04/11/2026',
+		'certs_batch_2_code'    => 'KJS-KR26-09B',
+		'certs_batch_2_region'  => 'Boeun, Hàn Quốc',
+		'certs_batch_2_harvest' => '10/2026',
+		'certs_batch_2_import'  => '04/11/2026',
+		'certs_batch_3_code'    => 'KJS-KR26-09B',
+		'certs_batch_3_region'  => 'Boeun, Hàn Quốc',
+		'certs_batch_3_harvest' => '10/2026',
+		'certs_batch_3_import'  => '04/11/2026',
 		'certs_doc_1_title'   => 'Giấy CO',
 		'certs_doc_1_text'    => 'Giấy chứng nhận xuất xứ (C/O Form AK) và tờ khai hải quan thông quan cho lô táo đỏ sấy khô nhập khẩu chính ngạch.',
 		'certs_doc_1_issuer'  => 'Phòng Thương mại & Công nghiệp Hàn Quốc (KCCI) & Cục Hải quan TP.HCM',
@@ -157,6 +165,12 @@ function kjs_get_home_meta( ?int $post_id = null ): array {
 	}
 	$defaults = kjs_home_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
+	if ( empty( $stored['certs_batch_1_code'] ) && ! empty( $stored['certs_batch_code'] ) ) {
+		$out['certs_batch_1_code']    = (string) $stored['certs_batch_code'];
+		$out['certs_batch_1_region']  = (string) ( $stored['certs_batch_region'] ?? '' );
+		$out['certs_batch_1_harvest'] = (string) ( $stored['certs_batch_harvest'] ?? '' );
+		$out['certs_batch_1_import']  = (string) ( $stored['certs_batch_import'] ?? '' );
+	}
 	// Normalize types.
 	$out['hero_image_id']        = absint( $out['hero_image_id'] ?? 0 );
 	$out['hero_caption_img_id']  = absint( $out['hero_caption_img_id'] ?? 0 );
@@ -746,10 +760,13 @@ function kjs_render_homepage_metabox( $post ): void {
 					kjs_home_field_text( 'certs_video_youtube', (string) $m['certs_video_youtube'], __( 'YouTube URL hoặc ID', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'certs_video_title', (string) $m['certs_video_title'], __( 'Tiêu đề video', 'korean-jujube-story' ) );
 					kjs_home_field_text( 'certs_video_note', (string) $m['certs_video_note'], __( 'Ghi chú video', 'korean-jujube-story' ) );
-					kjs_home_field_text( 'certs_batch_code', (string) $m['certs_batch_code'], __( 'Mã lô', 'korean-jujube-story' ) );
-					kjs_home_field_text( 'certs_batch_region', (string) $m['certs_batch_region'], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
-					kjs_home_field_text( 'certs_batch_harvest', (string) $m['certs_batch_harvest'], __( 'Ngày thu hoạch', 'korean-jujube-story' ) );
-					kjs_home_field_text( 'certs_batch_import', (string) $m['certs_batch_import'], __( 'Ngày nhập khẩu', 'korean-jujube-story' ) );
+					for ( $b = 1; $b <= 3; $b++ ) {
+						echo '<p class="kjs-home-col__label">' . esc_html( sprintf( __( 'Lô hàng %d%s', 'korean-jujube-story' ), $b, 1 === $b ? ' — mới nhất' : '' ) ) . '</p>';
+						kjs_home_field_text( "certs_batch_{$b}_code", (string) $m[ "certs_batch_{$b}_code" ], __( 'Mã lô', 'korean-jujube-story' ) );
+						kjs_home_field_text( "certs_batch_{$b}_region", (string) $m[ "certs_batch_{$b}_region" ], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
+						kjs_home_field_text( "certs_batch_{$b}_harvest", (string) $m[ "certs_batch_{$b}_harvest" ], __( 'Thu hoạch', 'korean-jujube-story' ) );
+						kjs_home_field_text( "certs_batch_{$b}_import", (string) $m[ "certs_batch_{$b}_import" ], __( 'Nhập khẩu', 'korean-jujube-story' ) );
+					}
 					?>
 				</div>
 				<div class="kjs-home-col">

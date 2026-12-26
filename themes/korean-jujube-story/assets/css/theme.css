@@ -919,6 +919,85 @@ html,body{overflow-x:hidden}
 .kjs-products-certs .lg\:col-span-7{min-width:0}
 .kjs-cert-doc-card .kjs-doc-modal-images{margin-top:.15rem;padding-top:.5rem;border-top:1px solid rgba(200,162,82,.22)}
 .kjs-cert-doc-head,.kjs-cert-doc-head *{text-align:left}
+.kjs-batch-trace{
+	background:#e10600;
+	padding:2.75rem 1.25rem 3.25rem;
+	margin:0;
+}
+.kjs-batch-trace--mobile{padding:1.75rem 1rem 2rem}
+.kjs-post-shell .kjs-batch-trace{
+	margin-left:-1rem;
+	margin-right:-1rem;
+	width:calc(100% + 2rem);
+}
+.kjs-post-shell--mobile .kjs-batch-trace{
+	margin-left:-1rem;
+	margin-right:-1rem;
+	width:calc(100% + 2rem);
+}
+.kjs-batch-trace__title{
+	margin:0 0 1.75rem;
+	text-align:center;
+	color:#141414;
+	font-family:"Playfair Display",Georgia,"Times New Roman",serif;
+	font-size:clamp(1.85rem,4vw,3.15rem);
+	font-weight:800;
+	line-height:1.15;
+}
+.kjs-batch-trace--mobile .kjs-batch-trace__title{font-size:1.55rem;margin-bottom:1.1rem}
+.kjs-batch-trace__grid{
+	max-width:72rem;
+	margin:0 auto;
+	display:grid;
+	grid-template-columns:minmax(0,1fr);
+	gap:1.15rem;
+}
+@media (min-width:768px){
+	.kjs-batch-trace__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.35rem}
+}
+.kjs-batch-trace__card{
+	background:#fff;
+	border-radius:.85rem;
+	padding:1.15rem 1.25rem 1.2rem;
+	box-shadow:0 8px 24px rgba(80,0,0,.12);
+}
+.kjs-batch-trace__head{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:.75rem;
+	margin-bottom:.7rem;
+}
+.kjs-batch-trace__label{
+	display:inline-flex;
+	align-items:center;
+	gap:.4rem;
+	color:#1f6b45;
+	font-size:.72rem;
+	font-weight:800;
+	letter-spacing:.08em;
+	text-transform:uppercase;
+}
+.kjs-batch-trace__status{
+	flex:0 0 auto;
+	background:#1f6b45;
+	color:#fff;
+	font-size:.68rem;
+	font-weight:700;
+	border-radius:999px;
+	padding:.2rem .65rem;
+}
+.kjs-batch-trace__meta{
+	display:grid;
+	grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+	gap:.35rem .75rem;
+	font-size:.8rem;
+	color:#44403c;
+}
+.kjs-batch-trace__meta span{color:#78716c}
+.kjs-batch-trace__meta strong{font-weight:700;color:#1c1917}
+.kjs-batch-trace__code{color:#7b1e26}
+.kjs-batch-trace--mobile .kjs-batch-trace__meta{font-size:.72rem;grid-template-columns:minmax(0,1fr)}
 .kjs-doc-modal-images{
 	display:grid;
 	grid-template-columns:minmax(0,1fr);

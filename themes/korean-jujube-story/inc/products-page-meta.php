@@ -26,10 +26,18 @@ function kjs_products_page_meta_defaults(): array {
 		'video_youtube'      => '',
 		'video_title'        => 'Giới thiệu vùng trồng táo đỏ tại Hàn Quốc',
 		'video_note'         => 'Xem tư liệu vùng trồng thực tế',
-		'batch_code'         => 'KJS-KR26-09B',
-		'batch_region'       => 'Boeun, Hàn Quốc',
-		'batch_harvest'      => '10/2026',
-		'batch_import'       => '04/11/2026',
+		'batch_1_code'       => 'KJS-KR26-09B',
+		'batch_1_region'     => 'Boeun, Hàn Quốc',
+		'batch_1_harvest'    => '10/2026',
+		'batch_1_import'     => '04/11/2026',
+		'batch_2_code'       => 'KJS-KR26-09B',
+		'batch_2_region'     => 'Boeun, Hàn Quốc',
+		'batch_2_harvest'    => '10/2026',
+		'batch_2_import'     => '04/11/2026',
+		'batch_3_code'       => 'KJS-KR26-09B',
+		'batch_3_region'     => 'Boeun, Hàn Quốc',
+		'batch_3_harvest'    => '10/2026',
+		'batch_3_import'     => '04/11/2026',
 		'featured_badge'     => 'Danh mục chính ngạch',
 		'featured_title'     => 'Sản phẩm nổi bật',
 		'featured_desc'      => 'Táo đỏ Hàn Quốc Boeun nguyên bản và bộ quà tặng sức khỏe — minh bạch nguồn gốc trên từng bao bì.',
@@ -164,6 +172,12 @@ function kjs_get_products_page_meta( ?int $post_id = null ): array {
 	}
 	$defaults = kjs_products_page_meta_defaults();
 	$out      = array_merge( $defaults, $stored );
+	if ( empty( $stored['batch_1_code'] ) && ! empty( $stored['batch_code'] ) ) {
+		$out['batch_1_code']    = (string) $stored['batch_code'];
+		$out['batch_1_region']  = (string) ( $stored['batch_region'] ?? '' );
+		$out['batch_1_harvest'] = (string) ( $stored['batch_harvest'] ?? '' );
+		$out['batch_1_import']  = (string) ( $stored['batch_import'] ?? '' );
+	}
 	$out['video_cover_id'] = absint( $out['video_cover_id'] ?? 0 );
 	$out['featured_ids']   = function_exists( 'kjs_normalize_product_ids' )
 		? kjs_normalize_product_ids( $out['featured_ids'] ?? array() )
@@ -356,18 +370,31 @@ function kjs_render_products_page_metabox( $post ): void {
 				<div class="kjs-home-col kjs-home-col--visual">
 					<?php
 					kjs_pp_field_image( 'video_cover_id', (int) $m['video_cover_id'], __( 'Ảnh cover video', 'korean-jujube-story' ) );
-					kjs_pp_field_text( 'batch_code', (string) $m['batch_code'], __( 'Mã lô', 'korean-jujube-story' ) );
-					kjs_pp_field_text( 'batch_region', (string) $m['batch_region'], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
-					kjs_pp_field_text( 'batch_harvest', (string) $m['batch_harvest'], __( 'Ngày thu hoạch', 'korean-jujube-story' ) );
-					kjs_pp_field_text( 'batch_import', (string) $m['batch_import'], __( 'Ngày nhập khẩu', 'korean-jujube-story' ) );
 					?>
 				</div>
 			</div>
 		</section>
 
+		<section class="kjs-home-sec">
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">07</span><h3><?php echo esc_html__( 'Lô hàng', 'korean-jujube-story' ); ?></h3></header>
+			<div class="kjs-home-sec__grid kjs-home-sec__grid--3">
+				<?php for ( $b = 1; $b <= 3; $b++ ) : ?>
+				<div class="kjs-home-col">
+					<p class="kjs-home-col__label"><?php echo esc_html( sprintf( __( 'Lô hàng %d%s', 'korean-jujube-story' ), $b, 1 === $b ? ' — mới nhất' : '' ) ); ?></p>
+					<?php
+					kjs_pp_field_text( "batch_{$b}_code", (string) $m[ "batch_{$b}_code" ], __( 'Mã lô', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "batch_{$b}_region", (string) $m[ "batch_{$b}_region" ], __( 'Vùng nguyên liệu', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "batch_{$b}_harvest", (string) $m[ "batch_{$b}_harvest" ], __( 'Thu hoạch', 'korean-jujube-story' ) );
+					kjs_pp_field_text( "batch_{$b}_import", (string) $m[ "batch_{$b}_import" ], __( 'Nhập khẩu', 'korean-jujube-story' ) );
+					?>
+				</div>
+				<?php endfor; ?>
+			</div>
+		</section>
+
 		<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( (string) ( 6 + $i ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Hồ sơ chứng nhận %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num"><?php echo esc_html( sprintf( '%02d', 7 + $i ) ); ?></span><h3><?php echo esc_html( sprintf( __( 'Hồ sơ chứng nhận %d', 'korean-jujube-story' ), $i ) ); ?></h3></header>
 			<div class="kjs-home-sec__grid kjs-home-sec__grid--2">
 				<div class="kjs-home-col">
 					<?php
@@ -388,7 +415,7 @@ function kjs_render_products_page_metabox( $post ): void {
 		<?php endfor; ?>
 
 		<section class="kjs-home-sec">
-			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">11</span><h3><?php echo esc_html__( 'Sản phẩm nổi bật (cuối trang)', 'korean-jujube-story' ); ?></h3></header>
+			<header class="kjs-home-sec__head"><span class="kjs-home-sec__num">12</span><h3><?php echo esc_html__( 'Sản phẩm nổi bật (cuối trang)', 'korean-jujube-story' ); ?></h3></header>
 			<?php
 			kjs_pp_field_text( 'featured_badge', (string) $m['featured_badge'], __( 'Badge', 'korean-jujube-story' ) );
 			kjs_pp_field_text( 'featured_title', (string) $m['featured_title'], __( 'Tiêu đề', 'korean-jujube-story' ) );

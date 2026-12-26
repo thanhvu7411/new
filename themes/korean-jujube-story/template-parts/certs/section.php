@@ -100,6 +100,14 @@ if ( 'mobile' === $layout ) :
 	</div>
 </section>
 	<?php
+	get_template_part(
+		'template-parts/certs/batch',
+		'trace',
+		array(
+			'source' => $source,
+			'layout' => $layout,
+		)
+	);
 	return;
 endif;
 ?>
@@ -164,3 +172,12 @@ endif;
 		</div>
 	</div>
 </section>
+<?php
+get_template_part(
+	'template-parts/certs/batch',
+	'trace',
+	array(
+		'source' => $source,
+		'layout' => $layout,
+	)
+);

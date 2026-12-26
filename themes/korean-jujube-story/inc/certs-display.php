@@ -77,10 +77,11 @@ function kjs_get_cert_section_context( string $source ): array {
 			'video_note'    => (string) ( $m['video_note'] ?? '' ),
 			'video_cover'   => $cover,
 			'youtube_embed' => $yt,
-			'batch_code'    => (string) ( $m['batch_code'] ?? '' ),
-			'batch_region'  => (string) ( $m['batch_region'] ?? '' ),
-			'batch_harvest' => (string) ( $m['batch_harvest'] ?? '' ),
-			'batch_import'  => (string) ( $m['batch_import'] ?? '' ),
+			'batches'       => kjs_get_cert_batches_from_meta( $m, 'batch_' ),
+			'batch_code'    => (string) ( $m['batch_1_code'] ?? $m['batch_code'] ?? '' ),
+			'batch_region'  => (string) ( $m['batch_1_region'] ?? $m['batch_region'] ?? '' ),
+			'batch_harvest' => (string) ( $m['batch_1_harvest'] ?? $m['batch_harvest'] ?? '' ),
+			'batch_import'  => (string) ( $m['batch_1_import'] ?? $m['batch_import'] ?? '' ),
 		);
 	}
 
@@ -99,11 +100,56 @@ function kjs_get_cert_section_context( string $source ): array {
 		'video_note'    => (string) kjs_home( 'certs_video_note' ),
 		'video_cover'   => $cover,
 		'youtube_embed' => $yt,
-		'batch_code'    => (string) kjs_home( 'certs_batch_code' ),
-		'batch_region'  => (string) kjs_home( 'certs_batch_region' ),
-		'batch_harvest' => (string) kjs_home( 'certs_batch_harvest' ),
-		'batch_import'  => (string) kjs_home( 'certs_batch_import' ),
+		'batches'       => kjs_get_cert_batches_from_meta(
+			array(
+				'certs_batch_1_code'    => kjs_home( 'certs_batch_1_code' ),
+				'certs_batch_1_region'  => kjs_home( 'certs_batch_1_region' ),
+				'certs_batch_1_harvest' => kjs_home( 'certs_batch_1_harvest' ),
+				'certs_batch_1_import'  => kjs_home( 'certs_batch_1_import' ),
+				'certs_batch_2_code'    => kjs_home( 'certs_batch_2_code' ),
+				'certs_batch_2_region'  => kjs_home( 'certs_batch_2_region' ),
+				'certs_batch_2_harvest' => kjs_home( 'certs_batch_2_harvest' ),
+				'certs_batch_2_import'  => kjs_home( 'certs_batch_2_import' ),
+				'certs_batch_3_code'    => kjs_home( 'certs_batch_3_code' ),
+				'certs_batch_3_region'  => kjs_home( 'certs_batch_3_region' ),
+				'certs_batch_3_harvest' => kjs_home( 'certs_batch_3_harvest' ),
+				'certs_batch_3_import'  => kjs_home( 'certs_batch_3_import' ),
+			),
+			'certs_batch_'
+		),
+		'batch_code'    => (string) kjs_home( 'certs_batch_1_code' ),
+		'batch_region'  => (string) kjs_home( 'certs_batch_1_region' ),
+		'batch_harvest' => (string) kjs_home( 'certs_batch_1_harvest' ),
+		'batch_import'  => (string) kjs_home( 'certs_batch_1_import' ),
 	);
+}
+
+/**
+ * @param array<string,mixed> $meta   Meta.
+ * @param string              $prefix Key prefix including trailing underscore pattern: batch_ or certs_batch_.
+ * @return array<int,array{code:string,region:string,harvest:string,import:string}>
+ */
+function kjs_get_cert_batches_from_meta( array $meta, string $prefix ): array {
+	$batches = array();
+	for ( $i = 1; $i <= 3; $i++ ) {
+		$batches[ $i ] = array(
+			'code'    => (string) ( $meta[ $prefix . $i . '_code' ] ?? '' ),
+			'region'  => (string) ( $meta[ $prefix . $i . '_region' ] ?? '' ),
+			'harvest' => (string) ( $meta[ $prefix . $i . '_harvest' ] ?? '' ),
+			'import'  => (string) ( $meta[ $prefix . $i . '_import' ] ?? '' ),
+		);
+	}
+	return $batches;
+}
+
+/**
+ * @param array{code?:string,region?:string,harvest?:string,import?:string} $batch Batch.
+ */
+function kjs_cert_batch_has_data( array $batch ): bool {
+	return '' !== trim( (string) ( $batch['code'] ?? '' ) )
+		|| '' !== trim( (string) ( $batch['region'] ?? '' ) )
+		|| '' !== trim( (string) ( $batch['harvest'] ?? '' ) )
+		|| '' !== trim( (string) ( $batch['import'] ?? '' ) );
 }
 
 /**
