@@ -884,6 +884,30 @@ html,body{overflow-x:hidden}
 	font-size:1rem;
 	line-height:1.7;
 }
+@media (max-width:1023px){
+	.kjs-mobile p{
+		text-align:justify;
+		padding-left:10px;
+		padding-right:10px;
+		box-sizing:border-box;
+	}
+	.kjs-mobile .text-center,
+	.kjs-mobile .text-center p,
+	.kjs-mobile p.text-center,
+	.kjs-mobile .kjs-cart-empty,
+	.kjs-mobile .kjs-cart-empty p{
+		text-align:center;
+	}
+	.kjs-mobile .kjs-journey-step__copy{
+		padding-left:10px;
+		padding-right:10px;
+		box-sizing:border-box;
+	}
+	.kjs-mobile .kjs-journey-step__text{
+		padding-left:0;
+		padding-right:0;
+	}
+}
 .kjs-cert-doc-footer{width:100%}
 .kjs-cert-doc-card--list{
 	display:grid;
