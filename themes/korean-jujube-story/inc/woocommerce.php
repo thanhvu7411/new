@@ -105,6 +105,25 @@ function kjs_woocommerce_setup(): void {
 		}
 	);
 
+	// VND display: 282.800đ (symbol after amount, lowercase đ).
+	add_filter(
+		'woocommerce_currency_symbol',
+		static function ( $symbol, $currency ) {
+			if ( 'VND' === $currency ) {
+				return 'đ';
+			}
+			return $symbol;
+		},
+		10,
+		2
+	);
+	add_filter(
+		'woocommerce_price_format',
+		static function ( $format ) {
+			return '%2$s%1$s';
+		}
+	);
+
 	// Custom homepage-style cards own markup/hooks.
 	remove_action( 'woocommerce_before_shop_loop_item', 'woocommerce_template_loop_product_link_open', 10 );
 	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_product_link_close', 5 );
