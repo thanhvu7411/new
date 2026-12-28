@@ -13,7 +13,7 @@ get_header();
 ?>
 <main class="inner-page list-page">
 	<section class="section"><div class="container">
-		<div class="section-head"><h1><span class="accent">Tin Tức</span> &amp; Kiến Thức Ứng Dụng</h1></div>
+		<div class="section-head"><h1 class="title-blue">Tin Tức &amp; Kiến Thức Ứng Dụng</h1></div>
 		<?php if ( have_posts() ) : ?>
 			<div class="news3 news-list">
 				<?php

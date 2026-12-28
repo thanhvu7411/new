@@ -728,6 +728,7 @@ function sp_get_brand_quote_form_id(): int {
 function sp_ensure_brand_quote_form(): int {
 	$existing = sp_get_brand_quote_form_id();
 	if ( $existing > 0 ) {
+		sp_require_quote_email( $existing );
 		return $existing;
 	}
 	if ( ! class_exists( 'Lamda_Extra_Forms' ) || ! post_type_exists( 'lamda_form' ) ) {
@@ -744,6 +745,7 @@ function sp_ensure_brand_quote_form(): int {
 	);
 	if ( $found ) {
 		update_option( SP_BRAND_QUOTE_FORM_OPT, (int) $found[0], false );
+		sp_require_quote_email( (int) $found[0] );
 		return (int) $found[0];
 	}
 
@@ -813,7 +815,7 @@ function sp_ensure_brand_quote_form(): int {
 			'type'           => 'email',
 			'label'          => 'Email',
 			'name'           => 'email',
-			'required'       => false,
+			'required'       => true,
 			'placeholder'    => 'Email',
 			'label_position' => 'top',
 		),
@@ -836,7 +838,7 @@ function sp_ensure_brand_quote_form(): int {
 	$config['messages'] = array(
 		'success'    => 'Đã gửi yêu cầu báo giá. Chúng tôi sẽ liên hệ sớm.',
 		'error'      => 'Chưa gửi được. Vui lòng thử lại.',
-		'validation' => 'Kiểm tra họ tên và số điện thoại rồi gửi lại.',
+		'validation' => 'Kiểm tra họ tên, số điện thoại và email rồi gửi lại.',
 	);
 	$to = sp_get_option( 'email' );
 	if ( ! is_email( $to ) ) {
@@ -863,6 +865,7 @@ function sp_ensure_brand_quote_form(): int {
 	);
 	Lamda_Extra_Forms::save_form_config( (int) $form_id, $config );
 	update_option( SP_BRAND_QUOTE_FORM_OPT, (int) $form_id, false );
+	sp_require_quote_email( (int) $form_id );
 	return (int) $form_id;
 }
 add_action( 'wp_loaded', 'sp_ensure_brand_quote_form' );

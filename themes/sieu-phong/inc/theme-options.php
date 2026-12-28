@@ -27,12 +27,12 @@ function sp_default_options(): array {
 		'hotline_1'        => '0909 228 350',
 		'hotline_2'        => '0909 228 356',
 		'company_name'     => 'Công ty TNHH Thương mại XNK Siêu Phong',
-		'address_office'   => 'Văn phòng: 415 Vườn Lài, Phường Phú Thọ Hòa, TP.HCM',
+		'address_office'   => 'Trụ sở chính: 415 Vườn Lài, Phường Phú Thọ Hòa, TP.HCM',
 		'address_showroom' => 'Showroom: 396 Lý Thường Kiệt, P. Tân Sơn Nhất, TP.HCM',
 		'address_branch'   => 'Chi nhánh Đà Nẵng: 324 Phạm Hùng, Phường Hòa Xuân, TP. Đà Nẵng',
 		'footer_hotline'   => '0909 228 373 - 0909 228 359',
 		'email'            => 'sieuphongltd@gmail.com',
-		'zalo_list'        => "Lý: 0909 228 373\nChâu: 0909 228 350\nQuỳnh: 0909 228 356\nVân: 0909 228 359\nHải: 0909 228 323\nVõ: 0941 616 198\nH.Anh: 0901 185 785",
+		'zalo_list'        => "Lý: 0909 228 373\nChâu: 0909 228 350\nQuỳnh: 0909 228 356\nVân: 0909 228 359\nHoàng: 0936 987 911",
 		'copyright'        => '© 2026 CÔNG TY TNHH THƯƠNG MẠI XNK SIÊU PHONG. All Rights Reserved.',
 		'privacy_label'    => 'Chính sách bảo mật',
 		'privacy_url'      => '#',
@@ -185,14 +185,14 @@ function sp_render_options_page(): void {
 				<h2><?php echo esc_html__( 'Footer', 'sieu-phong' ); ?></h2>
 				<?php
 				sp_admin_text( 'company_name', 'Tên công ty', $opts['company_name'] );
-				sp_admin_text( 'address_office', 'Văn phòng', $opts['address_office'] );
+				sp_admin_text( 'address_office', 'Trụ sở chính', $opts['address_office'] );
 				sp_admin_text( 'address_showroom', 'Showroom', $opts['address_showroom'] );
 				sp_admin_text( 'address_branch', 'Chi nhánh', $opts['address_branch'] );
 				sp_admin_text( 'footer_hotline', 'Hotline footer', $opts['footer_hotline'] );
 				sp_admin_text( 'email', 'Email', $opts['email'] );
 				?>
 				<label class="sp-field">
-					<span class="sp-label"><?php echo esc_html__( 'Hotline Zalo Sale (mỗi dòng một người)', 'sieu-phong' ); ?></span>
+					<span class="sp-label"><?php echo esc_html__( 'HOTLINE | ZALO (mỗi dòng một người)', 'sieu-phong' ); ?></span>
 					<textarea name="<?php echo esc_attr( SP_OPTIONS_KEY ); ?>[zalo_list]" rows="8" class="large-text"><?php echo esc_textarea( $opts['zalo_list'] ); ?></textarea>
 				</label>
 				<?php

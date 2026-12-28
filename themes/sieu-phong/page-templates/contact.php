@@ -23,7 +23,7 @@ $map_url = sp_map_embed_url( sp_contact( 'map_url' ), $map_addr );
 $cards = array(
 	array(
 		'icon'  => 'location-dot',
-		'title' => 'Văn phòng',
+		'title' => 'Trụ sở chính',
 		'text'  => sp_get_option( 'address_office' ),
 		'href'  => '',
 	),
@@ -38,12 +38,6 @@ $cards = array(
 		'title' => 'Chi nhánh',
 		'text'  => sp_get_option( 'address_branch' ),
 		'href'  => '',
-	),
-	array(
-		'icon'  => 'phone',
-		'title' => 'Hotline',
-		'text'  => sp_get_option( 'footer_hotline' ),
-		'href'  => sp_tel_href( sp_get_option( 'hotline_1' ) ),
 	),
 	array(
 		'icon'  => 'envelope',
@@ -97,7 +91,7 @@ $cards = array(
 
 	<section class="section contact-main" style="padding-top:0"><div class="container contact-layout">
 		<div>
-			<h2>Hotline Zalo Sale</h2>
+			<h2>HOTLINE | ZALO</h2>
 			<ul class="zalo-list">
 				<?php foreach ( $zalo_lines as $line ) : ?>
 					<?php

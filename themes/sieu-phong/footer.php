@@ -40,7 +40,13 @@ $zalo_lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
 					)
 				);
 			} else {
-				echo '<ul><li>Máy bơm</li><li>Máy bơm tăng áp điện tử</li><li>Máy bơm tăng áp tự động</li></ul>';
+				$products_url = sp_page_url( 'san-pham' );
+				echo '<ul>';
+				echo '<li><a href="' . esc_url( $products_url . '#gia-dinh' ) . '">Máy bơm nước gia đình &amp; nhà phố</a></li>';
+				echo '<li><a href="' . esc_url( $products_url . '#biet-thu' ) . '">Máy bơm nước biệt thự &amp; khách sạn</a></li>';
+				echo '<li><a href="' . esc_url( $products_url . '#nong-nghiep' ) . '">Máy bơm nước nông nghiệp</a></li>';
+				echo '<li><a href="' . esc_url( $products_url . '#cong-nghiep' ) . '">Máy bơm nước công nghiệp &amp; PCCC</a></li>';
+				echo '</ul>';
 			}
 			?>
 		</div>
@@ -53,7 +59,7 @@ $zalo_lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
 			<?php if ( sp_get_option( 'email' ) ) : ?><p>Email: <a href="mailto:<?php echo esc_attr( sp_get_option( 'email' ) ); ?>"><?php echo esc_html( sp_get_option( 'email' ) ); ?></a></p><?php endif; ?>
 		</div>
 		<div>
-			<h3><?php echo esc_html__( 'Hotline Zalo Sale', 'sieu-phong' ); ?></h3>
+			<h3><?php echo esc_html__( 'HOTLINE | ZALO', 'sieu-phong' ); ?></h3>
 			<ul>
 				<?php foreach ( $zalo_lines as $line ) : ?>
 					<?php $line = trim( (string) $line ); ?>

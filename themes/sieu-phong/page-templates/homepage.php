@@ -91,7 +91,7 @@ get_header();
 <?php $home_news = sp_latest_posts( 'post', 6 ); ?>
 <?php if ( $home_news ) : ?>
 <section class="section" id="tin-tuc" style="padding-top:0"><div class="container">
-	<div class="section-head"><h2><span class="accent"><?php echo esc_html( sp_home( 'news_accent' ) ); ?></span> <?php echo esc_html( sp_home( 'news_rest' ) ); ?></h2></div>
+	<div class="section-head"><h2 class="title-blue"><?php echo esc_html( trim( sp_home( 'news_accent' ) . ' ' . sp_home( 'news_rest' ) ) ); ?></h2></div>
 	<div class="news-slider" data-news-slider>
 		<button class="news-slider-btn news-slider-prev" type="button" aria-label="Tin trước"><?php echo sp_icon( 'chevron-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 		<div class="news-slider-viewport">

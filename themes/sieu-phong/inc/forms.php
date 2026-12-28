@@ -51,6 +51,7 @@ function sp_get_quote_form_id(): int {
 function sp_ensure_quote_form(): int {
 	$existing = sp_get_quote_form_id();
 	if ( $existing > 0 ) {
+		sp_require_quote_email( $existing );
 		return $existing;
 	}
 
@@ -69,6 +70,7 @@ function sp_ensure_quote_form(): int {
 	);
 	if ( $found ) {
 		sp_store_quote_form_id( (int) $found[0] );
+		sp_require_quote_email( (int) $found[0] );
 		return (int) $found[0];
 	}
 
@@ -98,7 +100,7 @@ function sp_ensure_quote_form(): int {
 						'label'          => 'Họ & tên',
 						'name'           => 'hoten',
 						'required'       => true,
-						'placeholder'    => 'Họ & tên',
+						'placeholder'    => 'Họ & tên *',
 						'label_position' => 'hide',
 					),
 				),
@@ -120,8 +122,8 @@ function sp_ensure_quote_form(): int {
 			'type'           => 'email',
 			'label'          => 'Email',
 			'name'           => 'email',
-			'required'       => false,
-			'placeholder'    => 'Email',
+			'required'       => true,
+			'placeholder'    => 'Email *',
 			'label_position' => 'hide',
 		),
 		array(
@@ -130,7 +132,7 @@ function sp_ensure_quote_form(): int {
 			'label'          => 'Số điện thoại',
 			'name'           => 'phone',
 			'required'       => true,
-			'placeholder'    => 'Số điện thoại',
+			'placeholder'    => 'Số điện thoại *',
 			'label_position' => 'hide',
 		),
 		array(
@@ -152,7 +154,7 @@ function sp_ensure_quote_form(): int {
 	$config['messages'] = array(
 		'success'    => 'Đã gửi yêu cầu. Chúng tôi sẽ liên hệ sớm.',
 		'error'      => 'Chưa gửi được. Vui lòng thử lại.',
-		'validation' => 'Kiểm tra họ tên và số điện thoại rồi gửi lại.',
+		'validation' => 'Kiểm tra họ tên, số điện thoại và email rồi gửi lại.',
 	);
 	$to = sp_get_option( 'email' );
 	if ( ! is_email( $to ) ) {
@@ -181,9 +183,64 @@ function sp_ensure_quote_form(): int {
 	Lamda_Extra_Forms::save_form_config( (int) $form_id, $config );
 	sp_store_quote_form_id( (int) $form_id );
 
+	sp_require_quote_email( (int) $form_id );
+
 	return (int) $form_id;
 }
 add_action( 'wp_loaded', 'sp_ensure_quote_form' );
+
+/**
+ * Existing quote forms were created with email optional. Require it once.
+ */
+function sp_require_quote_email( int $form_id ): void {
+	if ( $form_id < 1 || ! class_exists( 'Lamda_Extra_Forms' ) ) {
+		return;
+	}
+	if ( '1' === (string) get_option( 'sp_quote_email_required_' . $form_id, '' ) ) {
+		return;
+	}
+
+	$config = Lamda_Extra_Forms::get_form_config( $form_id );
+	if ( empty( $config['fields'] ) || ! is_array( $config['fields'] ) ) {
+		return;
+	}
+
+	$changed = sp_mark_email_required( $config['fields'] );
+	if ( isset( $config['messages']['validation'] ) && false !== strpos( (string) $config['messages']['validation'], 'họ tên và số điện thoại' ) ) {
+		$config['messages']['validation'] = 'Kiểm tra họ tên, số điện thoại và email rồi gửi lại.';
+		$changed                          = true;
+	}
+	if ( $changed ) {
+		Lamda_Extra_Forms::save_form_config( $form_id, $config );
+	}
+	update_option( 'sp_quote_email_required_' . $form_id, '1', false );
+}
+
+/**
+ * @param array<int,mixed> $fields Form fields, including layout columns.
+ */
+function sp_mark_email_required( array &$fields ): bool {
+	$changed = false;
+	foreach ( $fields as &$field ) {
+		if ( ! is_array( $field ) ) {
+			continue;
+		}
+		if ( isset( $field['name'], $field['type'] ) && 'email' === $field['name'] && 'email' === $field['type'] && empty( $field['required'] ) ) {
+			$field['required'] = true;
+			$changed           = true;
+		}
+		if ( ! empty( $field['columns'] ) && is_array( $field['columns'] ) ) {
+			foreach ( $field['columns'] as &$column ) {
+				if ( is_array( $column ) && sp_mark_email_required( $column ) ) {
+					$changed = true;
+				}
+			}
+			unset( $column );
+		}
+	}
+	unset( $field );
+	return $changed;
+}
 
 /**
  * Persist the quote form ID in theme options.
