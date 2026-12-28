@@ -1065,6 +1065,23 @@ body.kjs-modal-open{
 #doc-sheet .kjs-doc-modal-images__item{
 	max-width:100%;
 }
+#doc-sheet-content,
+#doc-sheet .kjs-cert-doc-card{
+	display:flex;
+	flex-direction:column;
+	gap:.85rem;
+}
+#doc-sheet-content > *,
+#doc-sheet .kjs-cert-doc-card > *{
+	margin-top:0;
+	margin-bottom:0;
+	flex-shrink:0;
+}
+#doc-sheet .kjs-doc-modal-images{
+	order:-1;
+	padding-top:0;
+	border-top:0;
+}
 
 /* Popups / sheets / drawers — scrollable but no visible scrollbar */
 #doc-modal > .relative,
