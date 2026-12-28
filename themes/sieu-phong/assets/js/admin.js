@@ -88,6 +88,21 @@
       syncWhyMedia($(this).closest('[data-sp-why-media]'));
     });
 
+    $(document).on('click', '[data-sp-phone-add]', function (e) {
+      e.preventDefault();
+      var $rows = $(this).closest('[data-sp-phone-repeater]').find('[data-sp-phone-rows]');
+      $rows.append('<div class="sp-phone-row"><input type="text" name="sp_contact[hero_phones][]" value="" class="large-text"><button type="button" class="button-link-delete" data-sp-phone-remove>Xóa</button></div>');
+    });
+
+    $(document).on('click', '[data-sp-phone-remove]', function (e) {
+      e.preventDefault();
+      var $rows = $(this).closest('[data-sp-phone-rows]');
+      $(this).closest('.sp-phone-row').remove();
+      if (!$rows.children().length) {
+        $rows.append('<div class="sp-phone-row"><input type="text" name="sp_contact[hero_phones][]" value="" class="large-text"><button type="button" class="button-link-delete" data-sp-phone-remove>Xóa</button></div>');
+      }
+    });
+
     $(document).on('click', '[data-sp-image-clear]', function (e) {
       e.preventDefault();
       var $field = $(this).closest('[data-sp-image-field]');

@@ -599,6 +599,21 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .inner-hero h1{margin:10px 0 14px;text-transform:uppercase}
 .inner-lead{max-width:640px;font-size:18px;line-height:1.6;margin:0 0 26px}
 .inner-hero .actions{display:flex;gap:14px;flex-wrap:wrap}
+.contact-hero-phones a:nth-child(odd){background:linear-gradient(90deg,#1c8dc8 0%,#4aaee2 52%,#7bd2ff 100%);color:#fff}
+.contact-hero-phones a:nth-child(even){background:#fff;color:var(--blue2)}
+.contact-hero-phones a:nth-child(odd):hover,.contact-hero-phones a:nth-child(odd):focus-visible{background:linear-gradient(90deg,#7bd2ff 0%,#4aaee2 48%,#1c8dc8 100%)}
+.sp-float{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:10px}
+.sp-float a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0b9ddf;color:#fff;box-shadow:0 8px 20px rgba(7,90,134,.28);font-size:18px;font-weight:800}
+.sp-float a:hover,.sp-float a:focus-visible{background:#075a86}
+.sp-float-zalo{font-size:12px;letter-spacing:.02em}
+@media(max-width:1400px){
+	.container{width:min(1280px,calc(100% - 92px));margin-left:20px;margin-right:72px}
+}
+@media(max-width:680px){
+	.sp-float{right:10px;gap:8px}
+	.sp-float a{width:42px;height:42px;font-size:16px}
+	.container{width:calc(100% - 78px);margin-left:14px;margin-right:64px}
+}
 .about-story{display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:start}
 .about-story .about-text h2{margin:8px 0 6px}
 .inner-pillars{background:var(--bg)}

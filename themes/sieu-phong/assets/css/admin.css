@@ -21,6 +21,8 @@
 @media (max-width:782px){
 	.sp-brand-row{grid-template-columns:1fr}
 }
+.sp-phone-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.sp-phone-row input{flex:1}
 .sp-home-meta>p{margin-top:0}
 body.post-type-page:not(.sp-edit-home) #sp-homepage,
 body.post-type-page:not(.sp-edit-about) #sp-about,

@@ -37,6 +37,76 @@ function sp_tel_href( string $phone ): string {
 }
 
 /**
+ * Phone numbers shown as contact hero buttons.
+ *
+ * @return array<int,string>
+ */
+function sp_contact_hero_phones(): array {
+	$raw = sp_contact( 'hero_phones' );
+	if ( '' === trim( $raw ) ) {
+		$raw = (string) sp_contact_defaults()['hero_phones'];
+	}
+	$phones = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', $raw ) as $line ) {
+		$line = trim( (string) $line );
+		if ( '' !== $line ) {
+			$phones[] = $line;
+		}
+	}
+	return $phones;
+}
+
+/**
+ * First Zalo phone from theme options, as digits.
+ */
+function sp_zalo_digits(): string {
+	$lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
+	foreach ( $lines as $line ) {
+		$digits = preg_replace( '/\D+/', '', (string) $line );
+		if ( $digits ) {
+			return $digits;
+		}
+	}
+	return '';
+}
+
+/**
+ * Sticky contact icons on the right of every page.
+ */
+function sp_render_float_contacts(): void {
+	$hotline = sp_get_option( 'hotline_1' );
+	$quote   = sp_get_option( 'quote_url' );
+	$zalo    = sp_zalo_digits();
+	if ( '' === $hotline && '' === $quote && '' === $zalo ) {
+		return;
+	}
+	echo '<div class="sp-float" aria-label="' . esc_attr__( 'Liên hệ nhanh', 'sieu-phong' ) . '">';
+	if ( '' !== $hotline ) {
+		printf(
+			'<a class="sp-float-phone" href="%1$s" aria-label="%2$s">%3$s</a>',
+			esc_url( sp_tel_href( $hotline ) ),
+			esc_attr( 'Hotline ' . $hotline ),
+			sp_icon( 'phone' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		);
+	}
+	if ( '' !== $quote ) {
+		printf(
+			'<a class="sp-float-quote" href="%1$s" aria-label="%2$s">%3$s</a>',
+			esc_url( sp_home_link( $quote ) ),
+			esc_attr( sp_get_option( 'quote_label' ) ? sp_get_option( 'quote_label' ) : 'Yêu cầu báo giá' ),
+			sp_icon( 'file-lines' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		);
+	}
+	if ( '' !== $zalo ) {
+		printf(
+			'<a class="sp-float-zalo" href="%1$s" target="_blank" rel="noopener" aria-label="Zalo">Zalo</a>',
+			esc_url( 'https://zalo.me/' . $zalo )
+		);
+	}
+	echo '</div>';
+}
+
+/**
  * Pull a Google Maps URL out of an embed link or an iframe embed code.
  */
 function sp_map_embed_src( string $saved ): string {
@@ -154,6 +224,7 @@ function sp_contact_defaults(): array {
 		'hero_eyebrow'    => 'Liên hệ',
 		'hero_title'      => 'Kết nối với Siêu Phong',
 		'hero_text'       => 'Gọi hotline, nhắn Zalo hoặc để lại thông tin. Đội ngũ kỹ thuật sẽ tư vấn máy bơm và báo giá.',
+		'hero_phones'     => "0909 228 373\n0909 228 350\n0909 228 356\n0909 228 359\n0936 987 911",
 		'info_title'      => 'Thông tin liên hệ',
 		'form_title'      => 'Gửi yêu cầu',
 		'form_note'       => 'Chúng tôi sẽ liên hệ lại trong thời gian sớm nhất.',
@@ -467,6 +538,23 @@ function sp_render_contact_metabox( WP_Post $post ): void {
 		sp_inner_admin_text( 'sp_contact', 'hero_eyebrow', 'Nhãn nhỏ', $meta );
 		sp_inner_admin_text( 'sp_contact', 'hero_title', 'Tiêu đề', $meta );
 		sp_inner_admin_area( 'sp_contact', 'hero_text', 'Mô tả', $meta );
+		$phones = preg_split( '/\r\n|\r|\n/', (string) ( $meta['hero_phones'] ?? '' ) );
+		$phones = array_values( array_filter( array_map( 'trim', $phones ) ) );
+		if ( ! $phones ) {
+			$phones = sp_contact_hero_phones();
+		}
+		echo '<div class="sp-field" data-sp-phone-repeater>';
+		echo '<span class="sp-label">Số điện thoại trên nút hero</span>';
+		echo '<div data-sp-phone-rows>';
+		foreach ( $phones as $phone ) {
+			printf(
+				'<div class="sp-phone-row"><input type="text" name="sp_contact[hero_phones][]" value="%1$s" class="large-text"><button type="button" class="button-link-delete" data-sp-phone-remove>Xóa</button></div>',
+				esc_attr( $phone )
+			);
+		}
+		echo '</div>';
+		echo '<button type="button" class="button" data-sp-phone-add>Thêm số</button>';
+		echo '</div>';
 	} );
 
 	sp_home_admin_section( 'Nội dung', function () use ( $meta ) {
@@ -599,16 +687,28 @@ function sp_save_contact_meta( int $post_id ): void {
 	if ( ! isset( $_POST['sp_contact'] ) || ! is_array( $_POST['sp_contact'] ) ) {
 		return;
 	}
-	$raw = wp_unslash( $_POST['sp_contact'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$raw      = wp_unslash( $_POST['sp_contact'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$defaults = sp_contact_defaults();
+	unset( $defaults['hero_phones'] );
 	$out = sp_sanitize_inner_meta(
-		sp_contact_defaults(),
+		$defaults,
 		$raw,
 		array_keys( sp_contact_image_fallbacks() ),
 		array( 'hero_text' ),
 		array()
 	);
-	$map            = isset( $raw['map_url'] ) ? (string) $raw['map_url'] : '';
-	$out['map_url'] = sp_sanitize_map_embed( $map );
+	$phones = array();
+	if ( isset( $raw['hero_phones'] ) && is_array( $raw['hero_phones'] ) ) {
+		foreach ( $raw['hero_phones'] as $phone ) {
+			$phone = sanitize_text_field( (string) $phone );
+			if ( '' !== $phone ) {
+				$phones[] = $phone;
+			}
+		}
+	}
+	$out['hero_phones'] = implode( "\n", $phones );
+	$map                = isset( $raw['map_url'] ) ? (string) $raw['map_url'] : '';
+	$out['map_url']     = sp_sanitize_map_embed( $map );
 	update_post_meta( $post_id, SP_CONTACT_META_KEY, $out );
 }
 add_action( 'save_post_page', 'sp_save_contact_meta' );

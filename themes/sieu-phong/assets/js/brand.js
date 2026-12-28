@@ -89,4 +89,14 @@
       }
     });
   });
+
+  var toolbar = document.querySelector('.brand-price-toolbar');
+  if (toolbar) {
+    var syncPriceStick = function () {
+      var top = parseFloat(window.getComputedStyle(toolbar).top) || 0;
+      document.documentElement.style.setProperty('--sp-price-stick', (top + toolbar.offsetHeight) + 'px');
+    };
+    syncPriceStick();
+    window.addEventListener('resize', syncPriceStick);
+  }
 })();

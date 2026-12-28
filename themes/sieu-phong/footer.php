@@ -79,6 +79,7 @@ $zalo_lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
 		</span>
 	</div>
 </div></footer>
+<?php sp_render_float_contacts(); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

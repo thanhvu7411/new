@@ -58,13 +58,10 @@ $cards = array(
 			<?php if ( sp_contact( 'hero_text' ) ) : ?>
 				<p class="inner-lead"><?php echo esc_html( sp_contact( 'hero_text' ) ); ?></p>
 			<?php endif; ?>
-			<div class="actions">
-				<?php if ( sp_get_option( 'hotline_1' ) ) : ?>
-					<a class="btn btn-blue" href="<?php echo esc_url( sp_tel_href( sp_get_option( 'hotline_1' ) ) ); ?>"><?php echo esc_html( sp_get_option( 'hotline_1' ) ); ?></a>
-				<?php endif; ?>
-				<?php if ( sp_get_option( 'hotline_2' ) ) : ?>
-					<a class="btn btn-white" href="<?php echo esc_url( sp_tel_href( sp_get_option( 'hotline_2' ) ) ); ?>"><?php echo esc_html( sp_get_option( 'hotline_2' ) ); ?></a>
-				<?php endif; ?>
+			<div class="actions contact-hero-phones">
+				<?php foreach ( sp_contact_hero_phones() as $phone ) : ?>
+					<a class="btn" href="<?php echo esc_url( sp_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a>
+				<?php endforeach; ?>
 			</div>
 		</div>
 	</section>
