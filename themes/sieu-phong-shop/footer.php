@@ -124,6 +124,19 @@ $sps_social_icon = static function ( string $name ): string {
 		</span>
 	</div>
 </div></footer>
+<?php
+$float_phone = sps_get_option( 'hotline_1' );
+$float_zalo  = sps_zalo_href();
+?>
+<div class="sps-float" aria-label="Liên hệ nhanh">
+	<?php if ( $float_phone ) : ?>
+		<a class="sps-float-phone" href="<?php echo esc_url( sps_tel_href( $float_phone ) ); ?>" aria-label="<?php echo esc_attr( 'Hotline ' . $float_phone ); ?>"><?php echo sps_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+	<?php endif; ?>
+	<a class="sps-float-quote" href="#bao-gia" aria-label="Yêu cầu báo giá"><?php echo sps_icon( 'file-lines' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+	<?php if ( $float_zalo ) : ?>
+		<a class="sps-float-zalo" href="<?php echo esc_url( $float_zalo ); ?>" target="_blank" rel="noopener" aria-label="Zalo">Zalo</a>
+	<?php endif; ?>
+</div>
 <?php wp_footer(); ?>
 </body>
 </html>

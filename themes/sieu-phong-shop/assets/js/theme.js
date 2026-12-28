@@ -269,6 +269,14 @@
         body.append('attr[' + match[1] + '][]', checked.value);
       });
     });
+    var minPrice = form.querySelector('input[name="min_price"]');
+    var maxPrice = form.querySelector('input[name="max_price"]');
+    if (minPrice && minPrice.value) {
+      body.append('min_price', minPrice.value);
+    }
+    if (maxPrice && maxPrice.value) {
+      body.append('max_price', maxPrice.value);
+    }
     results.classList.add('is-loading');
     fetch(spsCatalog.ajax, { method: 'POST', body: body, credentials: 'same-origin' })
       .then(function (response) {
@@ -290,6 +298,12 @@
         Array.prototype.forEach.call(form.querySelectorAll('input[name^="attr["]:checked'), function (input) {
           params.append(input.name, input.value);
         });
+        if (minPrice && minPrice.value) {
+          params.set('min_price', minPrice.value);
+        }
+        if (maxPrice && maxPrice.value) {
+          params.set('max_price', maxPrice.value);
+        }
         if (page > 1) {
           params.set('paged', String(page));
         }
@@ -309,9 +323,33 @@
   form.addEventListener('change', function () {
     load(1);
   });
+  form.addEventListener('click', function (event) {
+    var more = event.target.closest('[data-sps-filter-more]');
+    if (!more) {
+      return;
+    }
+    var group = more.closest('[data-sps-filter-choices]');
+    if (!group) {
+      return;
+    }
+    var collapsed = group.classList.toggle('is-collapsed');
+    Array.prototype.forEach.call(group.querySelectorAll('label'), function (label, index) {
+      if (index >= 5) {
+        if (collapsed) {
+          label.setAttribute('hidden', '');
+        } else {
+          label.removeAttribute('hidden');
+        }
+      }
+    });
+    more.textContent = collapsed ? 'Xem thêm' : 'Thu gọn';
+  });
   form.querySelector('[data-sps-filter-reset]').addEventListener('click', function () {
     Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"]'), function (input) {
       input.checked = false;
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="min_price"], input[name="max_price"]'), function (input) {
+      input.value = '';
     });
     load(1);
   });

@@ -145,6 +145,139 @@ add_filter(
 	}
 );
 
+const SPS_PRODUCT_META_KEY = '_sps_product_tabs';
+
+/**
+ * @return array{highlights:string,applications:string,catalogue_id:string}
+ */
+function sps_product_tab_meta( int $product_id ): array {
+	$stored = get_post_meta( $product_id, SPS_PRODUCT_META_KEY, true );
+	if ( ! is_array( $stored ) ) {
+		$stored = array();
+	}
+	return array(
+		'highlights'   => isset( $stored['highlights'] ) ? (string) $stored['highlights'] : '',
+		'applications' => isset( $stored['applications'] ) ? (string) $stored['applications'] : '',
+		'catalogue_id' => isset( $stored['catalogue_id'] ) ? (string) absint( $stored['catalogue_id'] ) : '',
+	);
+}
+
+function sps_register_product_tabs_metabox(): void {
+	add_meta_box( 'sps-product-tabs', 'Tab sản phẩm', 'sps_render_product_tabs_metabox', 'product', 'normal', 'default' );
+}
+add_action( 'add_meta_boxes', 'sps_register_product_tabs_metabox' );
+
+function sps_render_product_tabs_metabox( WP_Post $post ): void {
+	$meta = sps_product_tab_meta( (int) $post->ID );
+	$file = $meta['catalogue_id'] ? get_attached_file( (int) $meta['catalogue_id'] ) : '';
+	wp_nonce_field( 'sps_product_tabs', 'sps_product_tabs_nonce' );
+	echo '<p><label>Đặc điểm nổi bật<br><textarea class="widefat" rows="5" name="sps_product_tabs[highlights]">' . esc_textarea( $meta['highlights'] ) . '</textarea></label></p>';
+	echo '<p><label>Ứng dụng<br><textarea class="widefat" rows="5" name="sps_product_tabs[applications]">' . esc_textarea( $meta['applications'] ) . '</textarea></label></p>';
+	echo '<div class="sps-catalogue-field" data-sps-file-field>';
+	echo '<p>Catalogue</p>';
+	echo '<input type="hidden" name="sps_product_tabs[catalogue_id]" value="' . esc_attr( $meta['catalogue_id'] ) . '" data-sps-file-id>';
+	echo '<p data-sps-file-name>' . esc_html( $file ? wp_basename( $file ) : 'Chưa chọn file' ) . '</p>';
+	echo '<button type="button" class="button" data-sps-file-pick>Chọn file</button> ';
+	echo '<button type="button" class="button-link" data-sps-file-clear>Bỏ file</button>';
+	echo '</div>';
+}
+
+function sps_save_product_tabs( int $post_id ): void {
+	if ( ! isset( $_POST['sps_product_tabs_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sps_product_tabs_nonce'] ) ), 'sps_product_tabs' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	$raw = isset( $_POST['sps_product_tabs'] ) && is_array( $_POST['sps_product_tabs'] ) ? wp_unslash( $_POST['sps_product_tabs'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	update_post_meta(
+		$post_id,
+		SPS_PRODUCT_META_KEY,
+		array(
+			'highlights'   => isset( $raw['highlights'] ) ? sanitize_textarea_field( (string) $raw['highlights'] ) : '',
+			'applications' => isset( $raw['applications'] ) ? sanitize_textarea_field( (string) $raw['applications'] ) : '',
+			'catalogue_id' => isset( $raw['catalogue_id'] ) ? (string) absint( $raw['catalogue_id'] ) : '',
+		)
+	);
+}
+add_action( 'save_post_product', 'sps_save_product_tabs' );
+
+function sps_product_admin_assets( string $hook ): void {
+	if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+		return;
+	}
+	$screen = get_current_screen();
+	if ( ! $screen || 'product' !== $screen->post_type ) {
+		return;
+	}
+	wp_enqueue_media();
+	wp_enqueue_script( 'sps-admin', SPS_THEME_URI . '/assets/js/admin.js', array( 'jquery' ), SPS_THEME_VERSION, true );
+}
+add_action( 'admin_enqueue_scripts', 'sps_product_admin_assets' );
+
+/**
+ * @param array<int,array{label:string,value:string}> $specs Specs.
+ */
+function sps_render_product_tabs( WC_Product $product, array $specs ): void {
+	$meta      = sps_product_tab_meta( $product->get_id() );
+	$catalogue = $meta['catalogue_id'] ? wp_get_attachment_url( (int) $meta['catalogue_id'] ) : '';
+	$tabs      = array(
+		'desc'         => 'Mô tả sản phẩm',
+		'specs'        => 'Thông số kỹ thuật',
+		'highlights'   => 'Đặc điểm nổi bật',
+		'applications' => 'Ứng dụng',
+		'catalogue'    => 'Catalogue',
+	);
+	?>
+	<div class="sps-desc sps-product-tabs">
+		<div class="sps-tab-head" data-sps-tabs>
+			<div class="tabs" role="tablist">
+				<?php $first = true; ?>
+				<?php foreach ( $tabs as $id => $label ) : ?>
+					<button type="button" role="tab" data-tab="<?php echo esc_attr( $id ); ?>" class="<?php echo $first ? 'is-active' : ''; ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>"><?php echo esc_html( $label ); ?></button>
+					<?php $first = false; ?>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<div class="sps-tab-panel" data-panel="desc">
+			<?php the_content(); ?>
+		</div>
+		<div class="sps-tab-panel" data-panel="specs" hidden>
+			<?php if ( $specs ) : ?>
+				<table>
+					<tbody>
+						<?php foreach ( $specs as $spec ) : ?>
+							<tr>
+								<th scope="row"><?php echo esc_html( $spec['label'] ); ?></th>
+								<td><?php echo esc_html( $spec['value'] ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php else : ?>
+				<p>Đang cập nhật.</p>
+			<?php endif; ?>
+		</div>
+		<div class="sps-tab-panel" data-panel="highlights" hidden>
+			<?php echo '' !== trim( $meta['highlights'] ) ? wp_kses_post( wpautop( $meta['highlights'] ) ) : '<p>Đang cập nhật.</p>'; ?>
+		</div>
+		<div class="sps-tab-panel" data-panel="applications" hidden>
+			<?php echo '' !== trim( $meta['applications'] ) ? wp_kses_post( wpautop( $meta['applications'] ) ) : '<p>Đang cập nhật.</p>'; ?>
+		</div>
+		<div class="sps-tab-panel" data-panel="catalogue" hidden>
+			<?php if ( $catalogue ) : ?>
+				<p><a href="<?php echo esc_url( $catalogue ); ?>" target="_blank" rel="noopener">Tải catalogue</a></p>
+			<?php else : ?>
+				<p>Đang cập nhật.</p>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
+
 add_filter(
 	'woocommerce_page_title',
 	static function ( $title ) {
@@ -156,13 +289,7 @@ add_filter(
 );
 
 function sps_render_product_hotlines(): void {
-	$phones = array();
-	foreach ( array( 'hotline_1', 'hotline_2' ) as $key ) {
-		$phone = trim( sps_get_option( $key ) );
-		if ( '' !== $phone ) {
-			$phones[] = $phone;
-		}
-	}
+	$phones = sps_header_hotlines();
 	if ( ! $phones ) {
 		return;
 	}

@@ -835,7 +835,20 @@ body.sps-lightbox-open{overflow:hidden}
 .sps-filters label{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;cursor:pointer}
 .sps-filters label span{flex:1}
 .sps-filters small{color:var(--muted)}
+.sps-filter-more{border:0;background:none;color:var(--blue2);padding:0;font:inherit;font-weight:700;cursor:pointer}
+.sps-price-filter label{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:8px}
+.sps-price-filter input{width:100%;border:1px solid #c9dce8;border-radius:8px;padding:8px 10px;font:inherit}
 .sps-filter-reset{border:1px solid #c9dce8;background:#fff;color:var(--blue2);border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.sps-product-tabs .sps-tab-panel table{width:100%;border-collapse:collapse}
+.sps-product-tabs .sps-tab-panel th,.sps-product-tabs .sps-tab-panel td{padding:10px 0;border-bottom:1px solid #e3eef5;text-align:left}
+.sps-float{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:10px}
+.sps-float a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0b9ddf;color:#fff;box-shadow:0 8px 20px rgba(7,90,134,.28);font-size:18px;font-weight:800}
+.sps-float a:hover,.sps-float a:focus-visible{background:#075a86}
+.sps-float-zalo{font-size:12px;letter-spacing:.02em}
+@media(max-width:680px){
+ .sps-float{right:10px;gap:8px}
+ .sps-float a{width:42px;height:42px;font-size:16px}
+}
 .sps-catalog-count{margin:0 0 14px;color:var(--muted);font-weight:600}
 .prod-row.sps-archive-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sps-catalog-main.is-loading{opacity:.55;pointer-events:none}

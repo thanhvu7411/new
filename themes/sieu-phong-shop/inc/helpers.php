@@ -142,6 +142,39 @@ function sps_product_spec_rows( WC_Product $product ): array {
 	return $rows;
 }
 
+/**
+ * Header hotlines, in the same order as the top menu.
+ *
+ * @return array<int,string>
+ */
+function sps_header_hotlines(): array {
+	$phones = array();
+	foreach ( array( 'hotline_1', 'hotline_2' ) as $key ) {
+		$phone = trim( sps_get_option( $key ) );
+		if ( '' !== $phone ) {
+			$phones[] = $phone;
+		}
+	}
+	return $phones;
+}
+
+function sps_zalo_href(): string {
+	$lines = preg_split( '/\r\n|\r|\n/', sps_get_option( 'zalo_list' ) );
+	$phone = '';
+	if ( is_array( $lines ) ) {
+		foreach ( $lines as $line ) {
+			$phone = preg_replace( '/\D+/', '', (string) $line );
+			if ( $phone ) {
+				break;
+			}
+		}
+	}
+	if ( ! $phone ) {
+		$phone = preg_replace( '/\D+/', '', sps_get_option( 'hotline_1' ) );
+	}
+	return $phone ? 'https://zalo.me/' . $phone : '';
+}
+
 function sps_term_url( string $slug ): string {
 	$term = get_term_by( 'slug', $slug, 'product_cat' );
 	if ( $term && ! is_wp_error( $term ) ) {

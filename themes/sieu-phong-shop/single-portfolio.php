@@ -78,7 +78,14 @@ while ( have_posts() ) :
 					<?php if ( $place ) : ?>
 						<li><span>Địa điểm</span><b><?php echo esc_html( $place ); ?></b></li>
 					<?php endif; ?>
-					<li><span>Hotline</span><b><a href="<?php echo esc_url( sps_tel_href( sps_get_option( 'hotline_1' ) ) ); ?>"><?php echo esc_html( sps_get_option( 'hotline_1' ) ); ?></a></b></li>
+					<?php if ( sps_header_hotlines() ) : ?>
+						<li><span>Hotline</span><b>
+							<?php foreach ( sps_header_hotlines() as $index => $phone ) : ?>
+								<?php echo $index ? '<br>' : ''; ?>
+								<a href="<?php echo esc_url( sps_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a>
+							<?php endforeach; ?>
+						</b></li>
+					<?php endif; ?>
 				</ul>
 				<a class="btn btn-blue" href="<?php echo esc_url( sps_page_url( 'lien-he' ) ); ?>">Yêu cầu tư vấn</a>
 			</div>

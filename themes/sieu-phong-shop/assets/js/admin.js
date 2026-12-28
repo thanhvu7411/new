@@ -2,6 +2,29 @@
   'use strict';
 
   $(function () {
+    $(document).on('click', '[data-sps-file-pick]', function (e) {
+      e.preventDefault();
+      var $field = $(this).closest('[data-sps-file-field]');
+      var frame = wp.media({
+        title: 'Chọn catalogue',
+        button: { text: 'Dùng file này' },
+        multiple: false
+      });
+      frame.on('select', function () {
+        var attachment = frame.state().get('selection').first().toJSON();
+        $field.find('[data-sps-file-id]').val(attachment.id);
+        $field.find('[data-sps-file-name]').text(attachment.filename || attachment.title || 'Đã chọn file');
+      });
+      frame.open();
+    });
+
+    $(document).on('click', '[data-sps-file-clear]', function (e) {
+      e.preventDefault();
+      var $field = $(this).closest('[data-sps-file-field]');
+      $field.find('[data-sps-file-id]').val('');
+      $field.find('[data-sps-file-name]').text('Chưa chọn file');
+    });
+
     $(document).on('click', '[data-sp-image-pick]', function (e) {
       e.preventDefault();
       var $field = $(this).closest('[data-sp-image-field]');

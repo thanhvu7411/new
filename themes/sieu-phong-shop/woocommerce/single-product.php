@@ -113,10 +113,7 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</div>
 			</div>
-			<div class="sps-desc">
-				<h2>Mô tả sản phẩm</h2>
-				<?php the_content(); ?>
-			</div>
+			<?php sps_render_product_tabs( $product, $product ? sps_product_spec_rows( $product ) : array() ); ?>
 			<div class="sps-product-reviews">
 				<?php comments_template(); ?>
 			</div>

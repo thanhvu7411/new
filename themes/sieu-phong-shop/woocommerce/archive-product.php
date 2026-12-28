@@ -9,9 +9,10 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-$request    = sps_catalog_request( wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$brands     = sps_product_brands( true );
-$attributes = sps_filter_attributes();
+$request      = sps_catalog_request( wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$brands       = sps_product_brands( true );
+$attributes   = sps_filter_attributes();
+$price_bounds = sps_catalog_price_bounds();
 ?>
 <main class="sps-archive">
 	<section class="section"><div class="container">
@@ -29,28 +30,49 @@ $attributes = sps_filter_attributes();
 					<?php if ( $brands ) : ?>
 						<fieldset>
 							<legend>Thương hiệu</legend>
-							<?php foreach ( $brands as $brand ) : ?>
-								<label>
-									<input type="checkbox" name="brand[]" value="<?php echo esc_attr( $brand->slug ); ?>" <?php checked( in_array( $brand->slug, $request['brands'], true ) ); ?>>
-									<span><?php echo esc_html( $brand->name ); ?></span>
-									<small><?php echo esc_html( (string) $brand->count ); ?></small>
-								</label>
-							<?php endforeach; ?>
+							<?php
+							$brand_choices = array();
+							foreach ( $brands as $brand ) {
+								$brand_choices[] = array(
+									'value'   => $brand->slug,
+									'label'   => $brand->name,
+									'count'   => (string) $brand->count,
+									'checked' => in_array( $brand->slug, $request['brands'], true ),
+								);
+							}
+							sps_render_filter_choices( 'brand[]', $brand_choices );
+							?>
 						</fieldset>
 					<?php endif; ?>
 					<?php foreach ( $attributes as $group ) : ?>
 						<fieldset>
 							<legend><?php echo esc_html( $group['label'] ); ?></legend>
-							<?php foreach ( $group['terms'] as $term ) : ?>
-								<?php $selected = isset( $request['attrs'][ $group['taxonomy'] ] ) ? $request['attrs'][ $group['taxonomy'] ] : array(); ?>
-								<label>
-									<input type="checkbox" name="attr[<?php echo esc_attr( $group['taxonomy'] ); ?>][]" value="<?php echo esc_attr( $term->slug ); ?>" <?php checked( in_array( $term->slug, $selected, true ) ); ?>>
-									<span><?php echo esc_html( $term->name ); ?></span>
-									<small><?php echo esc_html( (string) $term->count ); ?></small>
-								</label>
-							<?php endforeach; ?>
+							<?php
+							$selected      = isset( $request['attrs'][ $group['taxonomy'] ] ) ? $request['attrs'][ $group['taxonomy'] ] : array();
+							$attr_choices  = array();
+							foreach ( $group['terms'] as $term ) {
+								$attr_choices[] = array(
+									'value'   => $term->slug,
+									'label'   => $term->name,
+									'count'   => (string) $term->count,
+									'checked' => in_array( $term->slug, $selected, true ),
+								);
+							}
+							sps_render_filter_choices( 'attr[' . $group['taxonomy'] . '][]', $attr_choices );
+							?>
 						</fieldset>
 					<?php endforeach; ?>
+					<fieldset class="sps-price-filter">
+						<legend>Khoảng giá</legend>
+						<label>
+							<span>Từ</span>
+							<input type="number" name="min_price" min="0" step="1000" inputmode="numeric" placeholder="<?php echo esc_attr( $price_bounds['min'] ? (string) (int) $price_bounds['min'] : '0' ); ?>" value="<?php echo esc_attr( $request['min_price'] ); ?>">
+						</label>
+						<label>
+							<span>Đến</span>
+							<input type="number" name="max_price" min="0" step="1000" inputmode="numeric" placeholder="<?php echo esc_attr( $price_bounds['max'] ? (string) (int) $price_bounds['max'] : '0' ); ?>" value="<?php echo esc_attr( $request['max_price'] ); ?>">
+						</label>
+					</fieldset>
 					<button type="button" class="sps-filter-reset" data-sps-filter-reset>Xóa lọc</button>
 				</form>
 			</aside>

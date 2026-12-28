@@ -240,8 +240,67 @@ function sps_catalog_slugs( $raw ): array {
 }
 
 /**
+ * @param mixed $raw Raw price.
+ */
+function sps_catalog_price( $raw ): string {
+	if ( is_array( $raw ) || '' === trim( (string) $raw ) ) {
+		return '';
+	}
+	$price = (float) wc_format_decimal( (string) $raw );
+	return $price > 0 ? (string) $price : '';
+}
+
+/**
+ * @return array{min:float,max:float}
+ */
+function sps_catalog_price_bounds(): array {
+	global $wpdb;
+	$min = (float) $wpdb->get_var( "SELECT MIN(CAST(meta_value AS DECIMAL(20,2))) FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_price' AND pm.meta_value <> '' AND p.post_type = 'product' AND p.post_status = 'publish'" );
+	$max = (float) $wpdb->get_var( "SELECT MAX(CAST(meta_value AS DECIMAL(20,2))) FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_price' AND pm.meta_value <> '' AND p.post_type = 'product' AND p.post_status = 'publish'" );
+	return array(
+		'min' => $min,
+		'max' => $max,
+	);
+}
+
+/**
+ * Render up to 5 filter choices, with the rest behind Xem thêm.
+ *
+ * @param array<int,array{value:string,label:string,count:string,checked:bool}> $choices Choices.
+ */
+function sps_render_filter_choices( string $name, array $choices ): void {
+	$limit = 5;
+	$extra = count( $choices ) > $limit;
+	$open  = false;
+	foreach ( $choices as $index => $choice ) {
+		if ( $index >= $limit && ! empty( $choice['checked'] ) ) {
+			$open = true;
+			break;
+		}
+	}
+	echo '<div class="sps-filter-choices' . ( $extra && ! $open ? ' is-collapsed' : '' ) . '" data-sps-filter-choices>';
+	foreach ( $choices as $index => $choice ) {
+		$hidden = $extra && ! $open && $index >= $limit;
+		echo '<label' . ( $hidden ? ' hidden' : '' ) . '>';
+		printf(
+			'<input type="checkbox" name="%1$s" value="%2$s" %3$s>',
+			esc_attr( $name ),
+			esc_attr( $choice['value'] ),
+			checked( ! empty( $choice['checked'] ), true, false )
+		);
+		echo '<span>' . esc_html( $choice['label'] ) . '</span>';
+		echo '<small>' . esc_html( $choice['count'] ) . '</small>';
+		echo '</label>';
+	}
+	if ( $extra ) {
+		echo '<button type="button" class="sps-filter-more" data-sps-filter-more>' . ( $open ? 'Thu gọn' : 'Xem thêm' ) . '</button>';
+	}
+	echo '</div>';
+}
+
+/**
  * @param array<string,mixed> $source Request source.
- * @return array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string}
+ * @return array{brands:array<int,string>,attrs:array<string,array<int,string>>,paged:int,context:string,term:string,min_price:string,max_price:string}
  */
 function sps_catalog_request( array $source ): array {
 	$attrs = array();
@@ -272,12 +331,21 @@ function sps_catalog_request( array $source ): array {
 	if ( ! $brands && 'product_brand' === $context && '' !== $term && empty( $source['filtered'] ) ) {
 		$brands = array( $term );
 	}
+	$min_price = isset( $source['min_price'] ) ? sps_catalog_price( $source['min_price'] ) : '';
+	$max_price = isset( $source['max_price'] ) ? sps_catalog_price( $source['max_price'] ) : '';
+	if ( '' !== $min_price && '' !== $max_price && (float) $min_price > (float) $max_price ) {
+		$swap      = $min_price;
+		$min_price = $max_price;
+		$max_price = $swap;
+	}
 	return array(
-		'brands'  => $brands,
-		'attrs'   => $attrs,
-		'paged'   => isset( $source['paged'] ) ? max( 1, absint( $source['paged'] ) ) : max( 1, (int) get_query_var( 'paged' ) ),
-		'context' => $context,
-		'term'    => $term,
+		'brands'    => $brands,
+		'attrs'     => $attrs,
+		'paged'     => isset( $source['paged'] ) ? max( 1, absint( $source['paged'] ) ) : max( 1, (int) get_query_var( 'paged' ) ),
+		'context'   => $context,
+		'term'      => $term,
+		'min_price' => $min_price,
+		'max_price' => $max_price,
 	);
 }
 
@@ -324,6 +392,25 @@ function sps_catalog_query_args( array $request ): array {
 	if ( count( $tax_query ) > 1 ) {
 		$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 	}
+	$min_price = isset( $request['min_price'] ) ? (string) $request['min_price'] : '';
+	$max_price = isset( $request['max_price'] ) ? (string) $request['max_price'] : '';
+	if ( '' !== $min_price || '' !== $max_price ) {
+		$price_query = array(
+			'key'  => '_price',
+			'type' => 'NUMERIC',
+		);
+		if ( '' !== $min_price && '' !== $max_price ) {
+			$price_query['value']   = array( (float) $min_price, (float) $max_price );
+			$price_query['compare'] = 'BETWEEN';
+		} elseif ( '' !== $min_price ) {
+			$price_query['value']   = (float) $min_price;
+			$price_query['compare'] = '>=';
+		} else {
+			$price_query['value']   = (float) $max_price;
+			$price_query['compare'] = '<=';
+		}
+		$args['meta_query'] = array( $price_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+	}
 	return $args;
 }
 
@@ -355,6 +442,12 @@ function sps_catalog_page_url( array $request, int $page ): string {
 		if ( $slugs ) {
 			$args[ 'attr_' . $taxonomy ] = implode( ',', $slugs );
 		}
+	}
+	if ( ! empty( $request['min_price'] ) ) {
+		$args['min_price'] = $request['min_price'];
+	}
+	if ( ! empty( $request['max_price'] ) ) {
+		$args['max_price'] = $request['max_price'];
 	}
 	if ( $page > 1 ) {
 		$args['paged'] = $page;

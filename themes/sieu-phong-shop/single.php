@@ -26,7 +26,7 @@ while ( have_posts() ) :
 	$next     = get_next_post();
 	$category = get_the_category( $post_id );
 	$cat_name = $category ? $category[0]->name : 'Tin tức';
-	$phone_1  = sps_get_option( 'hotline_1' );
+	$phones   = sps_header_hotlines();
 	?>
 <main class="inner-page post-single">
 	<section class="inner-hero post-hero">
@@ -92,9 +92,9 @@ while ( have_posts() ) :
 			<div class="project-info-card">
 				<h2>Cần tư vấn?</h2>
 				<p class="post-aside-note">Siêu Phong hỗ trợ chọn máy bơm theo nhu cầu thực tế của công trình.</p>
-				<?php if ( $phone_1 ) : ?>
-					<p class="post-aside-phone"><a href="<?php echo esc_url( sps_tel_href( $phone_1 ) ); ?>"><?php echo esc_html( $phone_1 ); ?></a></p>
-				<?php endif; ?>
+				<?php foreach ( $phones as $phone ) : ?>
+					<p class="post-aside-phone"><a href="<?php echo esc_url( sps_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></p>
+				<?php endforeach; ?>
 				<a class="btn btn-blue" href="<?php echo esc_url( sps_page_url( 'lien-he' ) ); ?>">Liên hệ tư vấn</a>
 			</div>
 		</aside>
