@@ -73,6 +73,9 @@ function sps_render_product_card( WC_Product $product ): void {
 				<a class="cart-btn" href="<?php echo esc_url( $link ); ?>" aria-label="<?php echo esc_attr( $product->get_name() ); ?>"><?php echo sps_icon( 'cart-shopping' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 			<?php endif; ?>
 		</div>
+		<?php if ( '' !== $price ) : ?>
+			<span class="price-vat">(Giá chưa bao gồm VAT)</span>
+		<?php endif; ?>
 	</article>
 	<?php
 }
@@ -134,3 +137,42 @@ function sps_review_form_args( array $args ): array {
 	return $args;
 }
 add_filter( 'woocommerce_product_review_comment_form_args', 'sps_review_form_args' );
+
+add_filter(
+	'woocommerce_price_format',
+	static function () {
+		return '%2$s%1$s';
+	}
+);
+
+add_filter(
+	'woocommerce_page_title',
+	static function ( $title ) {
+		if ( function_exists( 'is_shop' ) && is_shop() && 'Cửa hàng' === $title ) {
+			return 'Sản phẩm';
+		}
+		return $title;
+	}
+);
+
+function sps_render_product_hotlines(): void {
+	$phones = array();
+	foreach ( array( 'hotline_1', 'hotline_2' ) as $key ) {
+		$phone = trim( sps_get_option( $key ) );
+		if ( '' !== $phone ) {
+			$phones[] = $phone;
+		}
+	}
+	if ( ! $phones ) {
+		return;
+	}
+	echo '<div class="sps-product-hotlines"><span>Hotline</span>';
+	foreach ( $phones as $phone ) {
+		printf(
+			'<a href="%1$s">%2$s</a>',
+			esc_url( sps_tel_href( $phone ) ),
+			esc_html( $phone )
+		);
+	}
+	echo '</div>';
+}

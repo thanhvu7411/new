@@ -12,7 +12,7 @@ ul{list-style:none}
 .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--blue2)}
 h1{font-size:clamp(34px,4.6vw,62px);line-height:1.08}
 h2{font-size:clamp(28px,3.4vw,44px);line-height:1.15}
-h2 .accent,h1 .accent{color:var(--blue)}
+h1:has(.accent),h2:has(.accent),h1 .accent,h2 .accent{color:var(--blue)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:8px;font-weight:700;border:1px solid transparent;cursor:pointer;font-size:15px}
 .btn-blue{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff}
 .btn-white{background:#fff;color:var(--blue2)}
@@ -588,11 +588,14 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .consult .lamda-form,.consult form.lamda-form.lamda-form--themed{display:block!important;margin:0;width:100%;max-width:none;padding:0;background:transparent!important;border:0!important;box-shadow:none}
 .consult .lamda-form__fields{display:flex!important;flex-direction:column;gap:14px;width:100%}
-.consult .lamda-form__row,.consult .lamda-form__row--12-12{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.consult .lamda-form__row{display:grid!important;grid-template-columns:1fr;gap:16px;width:100%}
+.consult .lamda-form__row--12-12{grid-template-columns:1fr 1fr}
 .consult .lamda-form__col{min-width:0;width:100%}
 .consult .lamda-form__control,
 .consult form.lamda-form.lamda-form--themed .lamda-form__control{width:100%!important;height:48px;padding:0 20px!important;border:0!important;border-radius:999px!important;background:#fff!important;color:#3a3a3a!important;font:inherit}
 .consult .lamda-form__control::placeholder{color:#8a8a8a}
+.consult textarea.lamda-form__control,
+.consult form.lamda-form.lamda-form--themed textarea.lamda-form__control{height:auto;min-height:96px;padding:14px 20px!important;border-radius:18px!important;resize:vertical}
 .consult .lamda-form__submit,
 .consult form.lamda-form.lamda-form--themed .lamda-form__submit,
 .consult .lamda-form button[type="submit"]{width:100%;height:48px;background:#1a96d4!important;border:0!important;border-radius:999px!important;color:#fff!important;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
@@ -620,8 +623,16 @@ h2{font-size:48px;line-height:58px;font-weight:600}
 .sps-lightbox-prev{left:18px}
 .sps-lightbox-next{right:18px}
 body.sps-lightbox-open{overflow:hidden}
-.sps-product-info .price{margin:12px 0 16px}
+.sps-product-info .price{margin:12px 0 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .sps-product-info .price b{font-size:28px;color:var(--red)}
+.price-vat{color:var(--muted);font-size:13px;font-weight:600}
+.product .price-vat{display:block;margin-top:6px;font-size:12px;line-height:1.35}
+.sps-buy-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:18px 0}
+.sps-buy-row .cart{margin:0}
+.sps-product-hotlines{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;color:var(--deep)}
+.sps-product-hotlines a{color:var(--blue)}
+.footer-license{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.moit-logo img{display:block;height:46px;width:auto}
 .sps-specs{margin:18px 0 8px}
 .sps-specs h2{font-size:18px;line-height:1.3;margin:0 0 10px;color:var(--deep)}
 .sps-specs table{width:100%;border-collapse:collapse;background:transparent;border:0}
@@ -630,7 +641,7 @@ body.sps-lightbox-open{overflow:hidden}
 .sps-specs th{width:48%;padding-right:16px;font-weight:700;color:var(--deep)}
 .sps-specs td{color:var(--ink);font-weight:600}
 .sps-crumb{margin-bottom:22px;color:var(--muted);font-size:14px}
-.sps-single .cart{display:flex;gap:12px;align-items:center;margin:18px 0}
+.sps-single .cart{display:flex;gap:12px;align-items:center;margin:0}
 .sps-single .single_add_to_cart_button{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:700;cursor:pointer}
 .sps-single .qty{width:72px;padding:10px;border:1px solid var(--line);border-radius:8px}
 .sps-pagination{margin-top:28px}

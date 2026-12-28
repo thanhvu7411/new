@@ -42,7 +42,7 @@ while ( have_posts() ) :
 	?>
 	<main class="sps-single">
 		<section class="section"><div class="container">
-			<nav class="sps-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> / <a href="<?php echo esc_url( sps_shop_url() ); ?>">Cửa hàng</a> / <span><?php the_title(); ?></span></nav>
+			<nav class="sps-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> / <a href="<?php echo esc_url( sps_shop_url() ); ?>">Sản phẩm</a> / <span><?php the_title(); ?></span></nav>
 			<div class="sps-product">
 				<div class="sps-product-media">
 					<?php if ( $product && sps_product_badge( $product ) ) : ?>
@@ -84,9 +84,15 @@ while ( have_posts() ) :
 							<del><?php echo wp_kses_post( wc_price( $product->get_regular_price() ) ); ?></del>
 						<?php endif; ?>
 						<b><?php echo $product && '' !== $product->get_price() ? wp_kses_post( wc_price( $product->get_price() ) ) : 'Liên hệ'; ?></b>
+						<?php if ( $product && '' !== $product->get_price() ) : ?>
+							<span class="price-vat">(Giá chưa bao gồm VAT)</span>
+						<?php endif; ?>
 					</div>
 					<div class="sps-excerpt"><?php echo wp_kses_post( wpautop( $product ? $product->get_short_description() : '' ) ); ?></div>
-					<?php woocommerce_template_single_add_to_cart(); ?>
+					<div class="sps-buy-row">
+						<?php woocommerce_template_single_add_to_cart(); ?>
+						<?php sps_render_product_hotlines(); ?>
+					</div>
 					<?php
 					$specs = $product ? sps_product_spec_rows( $product ) : array();
 					if ( $specs ) :

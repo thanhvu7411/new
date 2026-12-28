@@ -20,7 +20,7 @@ function sps_default_options(): array {
 		'logo_id'        => '',
 		'brand_small'    => 'Công ty TNHH TM XNK',
 		'brand_name'     => 'SIÊU PHONG',
-		'slogan'         => 'Thời Gian Mở Cửa: T2 - Cn, Từ 9:00 Sáng -5:30 Chiều',
+		'slogan'         => 'Thời gian làm việc: 8h Sáng - 5h Chiều',
 		'quote_label'    => 'Yêu Cầu Báo Giá',
 		'quote_url'      => '#bao-gia',
 		'hotline_label'  => 'HOTLINE 24/7',
@@ -44,6 +44,7 @@ function sps_default_options(): array {
 		'terms_label'    => 'Điều khoản sử dụng',
 		'terms_url'      => '#',
 		'quote_form_id'  => '',
+		'moit_logo_id'   => '',
 		'zalo_list'      => "Lý: 0909 228 373\nChâu: 0909 228 350\nQuỳnh: 0909 228 356\nVân: 0909 228 359\nHải: 0909 228 323\nVõ: 0941 616 198\nH.Anh: 0901 185 785",
 	);
 }
@@ -120,7 +121,7 @@ function sps_sanitize_options( $input ): array {
 	$out      = array();
 	foreach ( $defaults as $key => $default ) {
 		$raw = isset( $input[ $key ] ) ? (string) $input[ $key ] : $default;
-		if ( 'logo_id' === $key || 'quote_form_id' === $key ) {
+		if ( 'logo_id' === $key || 'quote_form_id' === $key || 'moit_logo_id' === $key ) {
 			$out[ $key ] = (string) absint( $raw );
 		} elseif ( 'email' === $key ) {
 			$out[ $key ] = sanitize_email( $raw );
@@ -164,6 +165,19 @@ function sps_render_options_page(): void {
 					</div>
 					<button type="button" class="button" data-sp-image-pick>Chọn ảnh</button>
 					<button type="button" class="button-link" data-sp-image-clear>Ảnh mặc định</button>
+				</div>
+				<?php
+				$moit_id  = absint( $opts['moit_logo_id'] );
+				$moit_url = $moit_id ? wp_get_attachment_image_url( $moit_id, 'medium' ) : '';
+				?>
+				<div class="sp-field" data-sp-image-field data-sp-image-optional>
+					<span class="sp-label">Logo đã thông báo Bộ Công Thương</span>
+					<input type="hidden" name="<?php echo esc_attr( SPS_OPTIONS_KEY ); ?>[moit_logo_id]" value="<?php echo esc_attr( $opts['moit_logo_id'] ); ?>" data-sp-image-id>
+					<div class="sp-image-preview" data-sp-image-preview>
+						<?php if ( $moit_url ) : ?><img src="<?php echo esc_url( $moit_url ); ?>" alt=""><?php endif; ?>
+					</div>
+					<button type="button" class="button" data-sp-image-pick>Chọn ảnh</button>
+					<button type="button" class="button-link" data-sp-image-clear>Bỏ ảnh</button>
 				</div>
 				<?php
 				$fields = array(

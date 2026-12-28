@@ -96,8 +96,8 @@ function sps_home_defaults(): array {
 		'stat_2_label'     => 'Dòng Sản Phẩm Thương Hiệu Máy Bơm',
 		'stat_3_num'       => '+10.000',
 		'stat_3_label'     => 'Sản Phẩm Đã Bàn Giao',
-		'consult_title'    => 'Liên Hệ Tư Vấn',
-		'consult_text'     => 'Để lại họ tên và số điện thoại, Siêu Phong sẽ liên hệ tư vấn sản phẩm và báo giá phù hợp với nhu cầu của bạn.',
+		'consult_title'    => 'Yêu Cầu Báo Giá',
+		'consult_text'     => 'Để lại thông tin, đội ngũ Siêu Phong sẽ liên hệ tư vấn và báo giá trong thời gian sớm nhất.',
 		'categories'       => sps_default_categories(),
 		'brands'           => array(
 			array( 'image' => 'ban-hang-anh-035-image-35', 'image_id' => '', 'alt' => 'Logo thương hiệu' ),

@@ -20,10 +20,9 @@ $map_addr   = sps_get_option( 'showroom' );
 $map_url    = sps_map_embed_url( $map_addr, sps_contact( 'map_url' ) );
 
 $cards = array(
-	array( 'icon' => 'location-dot', 'title' => 'Văn phòng', 'text' => sps_get_option( 'office' ), 'href' => '' ),
+	array( 'icon' => 'location-dot', 'title' => 'Trụ sở chính', 'text' => sps_get_option( 'office' ), 'href' => '' ),
 	array( 'icon' => 'store', 'title' => 'Showroom', 'text' => sps_get_option( 'showroom' ), 'href' => '' ),
 	array( 'icon' => 'map-location-dot', 'title' => 'Chi nhánh', 'text' => sps_get_option( 'branch' ), 'href' => '' ),
-	array( 'icon' => 'phone', 'title' => 'Hotline', 'text' => sps_get_option( 'footer_hotline' ), 'href' => sps_tel_href( sps_get_option( 'hotline_1' ) ) ),
 	array( 'icon' => 'envelope', 'title' => 'Email', 'text' => sps_get_option( 'email' ), 'href' => sps_get_option( 'email' ) ? 'mailto:' . sps_get_option( 'email' ) : '' ),
 );
 ?>
@@ -69,7 +68,7 @@ $cards = array(
 
 	<section class="section contact-main" style="padding-top:0"><div class="container contact-layout">
 		<div>
-			<h2>Hotline Zalo Sale</h2>
+			<h2>HOTLINE | ZALO</h2>
 			<ul class="zalo-list">
 				<?php foreach ( $zalo_lines as $line ) : ?>
 					<?php

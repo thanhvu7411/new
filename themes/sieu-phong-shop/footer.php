@@ -37,11 +37,11 @@ $sps_social_icon = static function ( string $name ): string {
 	<div class="contact-strip">
 		<div class="contact-item">
 			<span class="contact-ico"><?php echo sps_icon( 'location-dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			<div><h3>Showroom Cửa Hàng</h3><p><?php echo $sps_footer_lines( (string) sps_get_option( 'showroom' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p></div>
+			<div><h3>Trụ Sở Chính</h3><p><?php echo $sps_footer_lines( (string) sps_get_option( 'office' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p></div>
 		</div>
 		<div class="contact-item">
 			<span class="contact-ico"><?php echo sps_icon( 'location-dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-			<div><h3>Trụ Sở Chính</h3><p><?php echo $sps_footer_lines( (string) sps_get_option( 'office' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p></div>
+			<div><h3>Showroom Cửa Hàng</h3><p><?php echo $sps_footer_lines( (string) sps_get_option( 'showroom' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p></div>
 		</div>
 		<div class="contact-item">
 			<span class="contact-ico"><?php echo sps_icon( 'location-dot' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
@@ -67,7 +67,7 @@ $sps_social_icon = static function ( string $name ): string {
 		<div><h3>THÔNG TIN</h3><ul>
 			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a></li>
 			<li><a href="<?php echo esc_url( sps_page_url( 'gioi-thieu' ) ); ?>">Giới thiệu</a></li>
-			<li><a href="<?php echo esc_url( sps_shop_url() ); ?>">Cửa hàng</a></li>
+			<li><a href="<?php echo esc_url( sps_shop_url() ); ?>">Sản phẩm</a></li>
 			<li><a href="<?php echo esc_url( sps_page_url( 'lien-he' ) ); ?>">Liên hệ</a></li>
 			<li><a href="<?php echo esc_url( sps_page_url( 'lien-he' ) ); ?>">Câu hỏi thường gặp</a></li>
 		</ul></div>
@@ -108,7 +108,16 @@ $sps_social_icon = static function ( string $name ): string {
 		<button class="back-top" type="button" data-sps-top aria-label="Lên đầu trang"><?php echo sps_icon( 'arrow-up' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 	</div>
 	<div class="footer-bottom">
-		<span><?php echo esc_html( sps_get_option( 'license' ) ); ?></span>
+		<span class="footer-license">
+			<?php
+			$moit_id  = absint( sps_get_option( 'moit_logo_id' ) );
+			$moit_url = $moit_id ? wp_get_attachment_image_url( $moit_id, 'medium' ) : '';
+			?>
+			<?php if ( $moit_url ) : ?>
+				<span class="moit-logo"><img src="<?php echo esc_url( $moit_url ); ?>" alt="Đã thông báo Bộ Công Thương"></span>
+			<?php endif; ?>
+			<span><?php echo esc_html( sps_get_option( 'license' ) ); ?></span>
+		</span>
 		<span class="footer-legal">
 			<a href="<?php echo esc_url( sps_link( sps_get_option( 'privacy_url' ) ) ); ?>"><?php echo esc_html( sps_get_option( 'privacy_label' ) ); ?></a>
 			<a href="<?php echo esc_url( sps_link( sps_get_option( 'terms_url' ) ) ); ?>"><?php echo esc_html( sps_get_option( 'terms_label' ) ); ?></a>

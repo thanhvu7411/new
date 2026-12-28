@@ -84,48 +84,9 @@ function sps_ensure_quote_form(): int {
 	if ( is_wp_error( $form_id ) || ! $form_id ) {
 		return 0;
 	}
-	$config           = Lamda_Extra_Forms::get_default_form_config();
-	$config['fields'] = array(
-		array(
-			'id'      => 'f_row',
-			'type'    => 'layout_12_12',
-			'columns' => array(
-				array(
-					array(
-						'id'             => 'f_name',
-						'type'           => 'text',
-						'label'          => 'Họ tên',
-						'name'           => 'hoten',
-						'required'       => true,
-						'placeholder'    => 'Họ tên',
-						'label_position' => 'hide',
-					),
-				),
-				array(
-					array(
-						'id'             => 'f_phone',
-						'type'           => 'tel',
-						'label'          => 'Số điện thoại',
-						'name'           => 'phone',
-						'required'       => true,
-						'placeholder'    => 'Số điện thoại',
-						'label_position' => 'hide',
-					),
-				),
-			),
-		),
-		array(
-			'id'    => 'f_submit',
-			'type'  => 'submit',
-			'label' => 'Liên Hệ Ngay',
-			'name'  => 'submit',
-		),
-	);
-	$config['messages'] = array(
-		'success'    => 'Đã gửi thông tin. Chúng tôi sẽ liên hệ sớm.',
-		'error'      => 'Chưa gửi được. Vui lòng thử lại.',
-		'validation' => 'Kiểm tra họ tên và số điện thoại rồi gửi lại.',
-	);
+	$config             = Lamda_Extra_Forms::get_default_form_config();
+	$config['fields']   = sps_quote_form_fields();
+	$config['messages'] = sps_quote_form_messages();
 	$to = sps_get_option( 'email' );
 	if ( ! is_email( $to ) ) {
 		$to = (string) get_option( 'admin_email' );
@@ -133,7 +94,7 @@ function sps_ensure_quote_form(): int {
 	$config['mail'] = array(
 		'to'       => $to,
 		'subject'  => 'Liên hệ tư vấn — Siêu Phong Shop',
-		'body'     => "Họ tên: {hoten}\nĐiện thoại: {phone}\n",
+		'body'     => sps_quote_form_mail_body(),
 		'from'     => '',
 		'reply_to' => '',
 	);
@@ -154,6 +115,148 @@ function sps_ensure_quote_form(): int {
 	return (int) $form_id;
 }
 add_action( 'wp_loaded', 'sps_ensure_quote_form' );
+add_action( 'wp_loaded', 'sps_upgrade_quote_form', 20 );
+
+/**
+ * Quote fields matching the intro-site request form.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function sps_quote_form_fields(): array {
+	return array(
+		array(
+			'id'      => 'f_row',
+			'type'    => 'layout_12_12',
+			'columns' => array(
+				array(
+					array(
+						'id'             => 'f_name',
+						'type'           => 'text',
+						'label'          => 'Họ & tên',
+						'name'           => 'hoten',
+						'required'       => true,
+						'placeholder'    => 'Họ & tên *',
+						'label_position' => 'hide',
+					),
+				),
+				array(
+					array(
+						'id'             => 'f_company',
+						'type'           => 'text',
+						'label'          => 'Tên công ty',
+						'name'           => 'congty',
+						'required'       => false,
+						'placeholder'    => 'Tên công ty',
+						'label_position' => 'hide',
+					),
+				),
+			),
+		),
+		array(
+			'id'             => 'f_email',
+			'type'           => 'email',
+			'label'          => 'Email',
+			'name'           => 'email',
+			'required'       => true,
+			'placeholder'    => 'Email *',
+			'label_position' => 'hide',
+		),
+		array(
+			'id'             => 'f_phone',
+			'type'           => 'tel',
+			'label'          => 'Số điện thoại',
+			'name'           => 'phone',
+			'required'       => true,
+			'placeholder'    => 'Số điện thoại *',
+			'label_position' => 'hide',
+		),
+		array(
+			'id'             => 'f_need',
+			'type'           => 'textarea',
+			'label'          => 'Nhu cầu',
+			'name'           => 'nhucau',
+			'required'       => false,
+			'placeholder'    => 'Bạn đang có nhu cầu ...',
+			'label_position' => 'hide',
+		),
+		array(
+			'id'    => 'f_submit',
+			'type'  => 'submit',
+			'label' => 'GỬI YÊU CẦU',
+			'name'  => 'submit',
+		),
+	);
+}
+
+/**
+ * @return array<string,string>
+ */
+function sps_quote_form_messages(): array {
+	return array(
+		'success'    => 'Đã gửi thông tin. Chúng tôi sẽ liên hệ sớm.',
+		'error'      => 'Chưa gửi được. Vui lòng thử lại.',
+		'validation' => 'Kiểm tra họ tên, email và số điện thoại rồi gửi lại.',
+	);
+}
+
+function sps_quote_form_mail_body(): string {
+	return "Họ tên: {hoten}\nCông ty: {congty}\nEmail: {email}\nĐiện thoại: {phone}\nNhu cầu:\n{nhucau}\n";
+}
+
+/**
+ * Collect input names from a saved Lamda form config.
+ *
+ * @param array<int,array<string,mixed>> $fields Fields.
+ * @return array<int,string>
+ */
+function sps_quote_form_names( array $fields ): array {
+	$names = array();
+	foreach ( $fields as $field ) {
+		if ( ! empty( $field['columns'] ) && is_array( $field['columns'] ) ) {
+			foreach ( $field['columns'] as $column ) {
+				if ( ! is_array( $column ) ) {
+					continue;
+				}
+				foreach ( $column as $child ) {
+					if ( is_array( $child ) && ! empty( $child['name'] ) ) {
+						$names[] = (string) $child['name'];
+					}
+				}
+			}
+			continue;
+		}
+		if ( ! empty( $field['name'] ) && 'submit' !== ( $field['type'] ?? '' ) ) {
+			$names[] = (string) $field['name'];
+		}
+	}
+	return $names;
+}
+
+function sps_upgrade_quote_form(): void {
+	if ( ! class_exists( 'Lamda_Extra_Forms' ) ) {
+		return;
+	}
+	$form_id = sps_get_quote_form_id();
+	if ( $form_id < 1 ) {
+		return;
+	}
+	$config = get_post_meta( $form_id, '_lamda_form_config', true );
+	if ( ! is_array( $config ) || empty( $config['fields'] ) || ! is_array( $config['fields'] ) ) {
+		return;
+	}
+	$names = sps_quote_form_names( $config['fields'] );
+	sort( $names );
+	if ( array( 'hoten', 'phone' ) !== $names ) {
+		return;
+	}
+	$config['fields']   = sps_quote_form_fields();
+	$config['messages'] = sps_quote_form_messages();
+	if ( ! isset( $config['mail'] ) || ! is_array( $config['mail'] ) ) {
+		$config['mail'] = array();
+	}
+	$config['mail']['body'] = sps_quote_form_mail_body();
+	Lamda_Extra_Forms::save_form_config( $form_id, $config );
+}
 
 function sps_render_quote_form(): string {
 	$form_id = sps_ensure_quote_form();
