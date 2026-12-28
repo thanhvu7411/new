@@ -1056,13 +1056,56 @@ body.kjs-modal-open{
 }
 #doc-sheet{
 	z-index:1000;
+	justify-content:flex-start;
+	box-sizing:border-box;
+	height:100vh;
+	height:100dvh;
+	padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
 }
 #doc-sheet > .relative{
-	max-height:82vh;
-	max-height:82dvh;
+	display:flex;
+	flex-direction:column;
+	gap:12px;
+	box-sizing:border-box;
+	width:100%;
+	max-width:560px;
+	max-height:100%;
+	min-height:0;
+	margin:0 auto;
+	padding:16px;
+	border-radius:1.5rem;
+	overflow:hidden;
+}
+#doc-sheet > .relative > *{
+	margin:0;
+}
+#doc-sheet > .relative > div:first-child{
+	margin:0 auto;
+}
+#doc-sheet > .relative > :not(#doc-sheet-content){
+	flex-shrink:0;
+}
+#doc-sheet #doc-sheet-content{
+	flex:1 1 auto;
+	min-height:0;
+	overflow-y:auto;
 	overscroll-behavior:contain;
+	-webkit-overflow-scrolling:touch;
+	scrollbar-width:none;
+}
+#doc-sheet #doc-sheet-content::-webkit-scrollbar{
+	display:none;
+}
+#doc-sheet .kjs-doc-modal-images__item img{
+	width:auto;
+	max-width:100%;
+	max-height:50vh;
+	max-height:50dvh;
+	margin:0 auto;
+	object-fit:contain;
 }
 #doc-sheet .kjs-doc-modal-images__item{
+	width:fit-content;
 	max-width:100%;
 }
 #doc-sheet-content,
