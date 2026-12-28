@@ -1049,9 +1049,21 @@ body.kjs-modal-open{
 	overscroll-behavior:none;
 }
 /* Mobile shell grows with page content, so overlays must track the viewport. */
-#cart-sheet{
+#cart-sheet,
+#doc-sheet{
 	position:fixed;
 	inset:0;
+}
+#doc-sheet{
+	z-index:1000;
+}
+#doc-sheet > .relative{
+	max-height:82vh;
+	max-height:82dvh;
+	overscroll-behavior:contain;
+}
+#doc-sheet .kjs-doc-modal-images__item{
+	max-width:100%;
 }
 
 /* Popups / sheets / drawers — scrollable but no visible scrollbar */

@@ -266,7 +266,7 @@
           src +
           '" alt="' +
           alt +
-          '" loading="lazy" decoding="async">' +
+          '" loading="eager" decoding="async">' +
           '</a>';
       });
       html += '</div>';
@@ -360,6 +360,15 @@
     var titleEl = document.getElementById('doc-modal-title');
     var bodyEl = document.getElementById('doc-modal-body');
     var modal = document.getElementById('doc-modal');
+    // The desktop modal is hidden on mobile; use the mobile certificate sheet there.
+    var desktopWrapper = modal && modal.closest('.kjs-desktop');
+    if (
+      (!modal || (desktopWrapper && window.getComputedStyle(desktopWrapper).display === 'none')) &&
+      document.getElementById('doc-sheet')
+    ) {
+      window.openDocBottomSheet(type);
+      return;
+    }
     if (!titleEl || !bodyEl || !modal) return;
 
     var certDocs = window.kjsCertDocs || null;
