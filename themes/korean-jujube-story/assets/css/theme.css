@@ -1529,3 +1529,13 @@ body.kjs-modal-open{
 .kjs-b2b-section__text{margin:0 0 1.25rem;color:#57534e;line-height:1.65;font-size:.95rem}
 .kjs-b2b-section__cta{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.35rem;border-radius:999px;border:0;background:#7b1e26;color:#fff;font-weight:600;font-size:.9rem;cursor:pointer;transition:transform .15s ease,background .15s ease}
 .kjs-b2b-section__cta:hover{background:#5f151c;transform:translateY(-1px)}
+
+/* Mobile certificate viewer ends at the document code. */
+#doc-sheet .kjs-cert-doc-head{
+	padding-bottom:0;
+	border-bottom:0;
+}
+#doc-sheet .kjs-cert-doc-head ~ p,
+#doc-sheet .kjs-cert-doc-footer{
+	display:none;
+}
