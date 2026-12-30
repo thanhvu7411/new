@@ -1,3 +1,5 @@
+#sps-cat-editor .wp-editor-wrap{max-width:100%}
+.term-description-wrap textarea[hidden]{display:none}
 .sp-admin-wrap{max-width:920px}
 .sp-admin-card,.sp-home-sec{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:16px 18px;margin:16px 0}
 .sp-admin-card h2,.sp-home-sec h3{margin-top:0}

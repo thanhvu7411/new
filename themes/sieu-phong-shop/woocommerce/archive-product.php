@@ -80,6 +80,7 @@ $price_bounds = sps_catalog_price_bounds();
 				<?php sps_render_catalog_results( $request ); ?>
 			</div>
 		</div>
+		<?php sps_render_category_description(); ?>
 	</div></section>
 </main>
 <?php

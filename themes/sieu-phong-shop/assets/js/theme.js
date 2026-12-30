@@ -499,6 +499,37 @@
     });
   }
 
+  var catDesc = document.querySelector('[data-sps-cat-desc]');
+  if (catDesc) {
+    var catBody = catDesc.querySelector('.sps-cat-desc-body');
+    var catMore = catDesc.querySelector('[data-sps-cat-desc-more]');
+    var fitCatDesc = function () {
+      if (!catBody || !catMore || catDesc.classList.contains('is-open')) {
+        return;
+      }
+      var tall = catBody.scrollHeight > 200;
+      catDesc.classList.toggle('is-collapsed', tall);
+      catMore.hidden = !tall;
+      if (!tall) {
+        catMore.textContent = 'Xem thêm';
+      }
+    };
+    fitCatDesc();
+    window.addEventListener('load', fitCatDesc);
+    Array.prototype.forEach.call(catBody ? catBody.querySelectorAll('img') : [], function (img) {
+      if (!img.complete) {
+        img.addEventListener('load', fitCatDesc);
+      }
+    });
+    if (catMore) {
+      catMore.addEventListener('click', function () {
+        var open = catDesc.classList.toggle('is-open');
+        catDesc.classList.toggle('is-collapsed', !open);
+        catMore.textContent = open ? 'Thu gọn' : 'Xem thêm';
+      });
+    }
+  }
+
   var tabs = document.querySelector('[data-sps-tabs]');
   if (tabs) {
     tabs.addEventListener('click', function () {

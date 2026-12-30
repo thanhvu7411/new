@@ -181,6 +181,34 @@ function sps_category_card( WP_Term $term, array $home ): array {
 	);
 }
 
+function sps_product_parent_category_slug(): string {
+	$product_id = get_the_ID();
+	if ( $product_id < 1 ) {
+		return '';
+	}
+	$terms = wp_get_post_terms( $product_id, 'product_cat' );
+	if ( ! is_array( $terms ) ) {
+		return '';
+	}
+	foreach ( $terms as $term ) {
+		if ( ! $term instanceof WP_Term || 'chua-phan-loai' === $term->slug ) {
+			continue;
+		}
+		$parent = $term;
+		while ( $parent instanceof WP_Term && (int) $parent->parent > 0 ) {
+			$next = get_term( (int) $parent->parent, 'product_cat' );
+			if ( ! $next instanceof WP_Term ) {
+				break;
+			}
+			$parent = $next;
+		}
+		if ( $parent instanceof WP_Term ) {
+			return $parent->slug;
+		}
+	}
+	return '';
+}
+
 function sps_category_grid_parent_id(): int {
 	if ( ! is_product_category() ) {
 		return 0;
@@ -203,6 +231,136 @@ function sps_category_grid_parent_id(): int {
 	return 0;
 }
 
+function sps_product_cat_admin_screen(): bool {
+	if ( ! is_admin() || ! function_exists( 'get_current_screen' ) ) {
+		return false;
+	}
+	$screen = get_current_screen();
+	return $screen && 'edit-product_cat' === $screen->id;
+}
+
+function sps_product_cat_description_kses( string $description, string $taxonomy = '' ): string {
+	if ( 'product_cat' === $taxonomy ) {
+		return wp_kses_post( $description );
+	}
+	return wp_filter_kses( $description );
+}
+remove_filter( 'pre_term_description', 'wp_filter_kses' );
+add_filter( 'pre_term_description', 'sps_product_cat_description_kses', 10, 2 );
+
+function sps_product_cat_admin_assets( string $hook ): void {
+	if ( ! in_array( $hook, array( 'edit-tags.php', 'term.php' ), true ) || ! sps_product_cat_admin_screen() ) {
+		return;
+	}
+	wp_enqueue_editor();
+	wp_enqueue_media();
+	wp_enqueue_style( 'sps-admin', SPS_THEME_URI . '/assets/css/admin.css', array(), SPS_THEME_VERSION );
+}
+add_action( 'admin_enqueue_scripts', 'sps_product_cat_admin_assets' );
+
+function sps_render_product_cat_editor(): void {
+	if ( ! sps_product_cat_admin_screen() ) {
+		return;
+	}
+	$content = '';
+	$term_id = isset( $_GET['tag_ID'] ) ? absint( $_GET['tag_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $term_id > 0 ) {
+		$term = get_term( $term_id, 'product_cat' );
+		if ( $term instanceof WP_Term ) {
+			$content = (string) $term->description;
+		}
+	}
+	echo '<div id="sps-cat-editor" hidden>';
+	wp_editor(
+		$content,
+		'spscatdescription',
+		array(
+			'textarea_name' => 'description',
+			'textarea_rows' => 12,
+			'media_buttons' => true,
+			'teeny'         => false,
+			'quicktags'     => true,
+		)
+	);
+	echo '</div>';
+	?>
+	<script>
+	(function () {
+		var host = document.getElementById('sps-cat-editor');
+		var wrap = document.querySelector('.term-description-wrap');
+		if (!host || !wrap) {
+			return;
+		}
+		var plain = wrap.querySelector('textarea[name="description"]');
+		if (plain) {
+			plain.removeAttribute('name');
+			plain.hidden = true;
+		}
+		var cell = wrap.querySelector('td') || wrap;
+		cell.insertBefore(host, cell.firstChild);
+		host.hidden = false;
+		function saveEditor() {
+			if (window.tinymce) {
+				window.tinymce.triggerSave();
+			}
+		}
+		document.addEventListener('submit', function (event) {
+			if (event.target && (event.target.id === 'edittag' || event.target.id === 'addtag')) {
+				saveEditor();
+			}
+		}, true);
+		if (window.jQuery) {
+			window.jQuery(document).ajaxSuccess(function (event, xhr, settings) {
+				var data = settings && settings.data ? String(settings.data) : '';
+				if (data.indexOf('action=add-tag') === -1 || data.indexOf('taxonomy=product_cat') === -1) {
+					return;
+				}
+				var editor = window.tinymce && window.tinymce.get('spscatdescription');
+				if (editor) {
+					editor.setContent('');
+				}
+				var area = document.getElementById('spscatdescription');
+				if (area) {
+					area.value = '';
+				}
+			});
+		}
+	})();
+	</script>
+	<?php
+}
+add_action( 'admin_footer', 'sps_render_product_cat_editor' );
+
+function sps_category_description_html( WP_Term $term ): string {
+	$raw = trim( (string) $term->description );
+	if ( '' === $raw ) {
+		return '';
+	}
+	$html = wp_kses_post( $raw );
+	if ( $html === wp_strip_all_tags( $html ) ) {
+		$html = wpautop( $html );
+	}
+	return $html;
+}
+
+function sps_render_category_description(): void {
+	if ( ! is_product_category() ) {
+		return;
+	}
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) {
+		return;
+	}
+	$html = sps_category_description_html( $term );
+	if ( '' === $html ) {
+		return;
+	}
+	echo '<section class="sps-cat-desc" data-sps-cat-desc>';
+	echo '<div class="sps-cat-desc-body">' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<button type="button" class="sps-cat-desc-more" data-sps-cat-desc-more hidden>Xem thêm</button>';
+	echo '</section>';
+}
+
 function sps_render_shop_category_grid(): void {
 	$parent_id = sps_category_grid_parent_id();
 	$cards     = sps_category_cards_for_parent( $parent_id );
@@ -219,6 +377,8 @@ function sps_render_shop_category_grid(): void {
 				$skip = $term->slug;
 			}
 		}
+	} elseif ( is_product() ) {
+		$current = sps_product_parent_category_slug();
 	}
 	echo '<div class="sps-shop-cats">';
 	echo '<div class="cat-grid">';

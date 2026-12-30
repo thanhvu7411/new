@@ -43,6 +43,7 @@ while ( have_posts() ) :
 	<main class="sps-single">
 		<section class="section"><div class="container">
 			<nav class="sps-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> / <a href="<?php echo esc_url( sps_shop_url() ); ?>">Sản phẩm</a> / <span><?php the_title(); ?></span></nav>
+			<?php sps_render_shop_category_grid(); ?>
 			<div class="sps-product">
 				<div class="sps-product-media">
 					<?php if ( $product && sps_product_badge( $product ) ) : ?>
