@@ -37,11 +37,12 @@
         'page-templates/homepage.php': 'sp-homepage',
         'page-templates/about.php': 'sp-about',
         'page-templates/contact.php': 'sp-contact',
-        'page-templates/products.php': 'sp-products'
+        'page-templates/products.php': 'sp-products',
+        'page-templates/product-service.php': 'sp-product-service'
       };
       var show = map[pageTemplate()] || '';
       var body = document.body;
-      body.classList.remove('sp-edit-home', 'sp-edit-about', 'sp-edit-contact', 'sp-edit-products');
+      body.classList.remove('sp-edit-home', 'sp-edit-about', 'sp-edit-contact', 'sp-edit-products', 'sp-edit-product-service');
       if (show === 'sp-homepage') {
         body.classList.add('sp-edit-home');
       } else if (show === 'sp-about') {
@@ -50,8 +51,10 @@
         body.classList.add('sp-edit-contact');
       } else if (show === 'sp-products') {
         body.classList.add('sp-edit-products');
+      } else if (show === 'sp-product-service') {
+        body.classList.add('sp-edit-product-service');
       }
-      ['sp-homepage', 'sp-about', 'sp-contact', 'sp-products'].forEach(function (id) {
+      ['sp-homepage', 'sp-about', 'sp-contact', 'sp-products', 'sp-product-service'].forEach(function (id) {
         var $box = $('#' + id);
         var on = id === show;
         var $check = $('#' + id + '-hide');

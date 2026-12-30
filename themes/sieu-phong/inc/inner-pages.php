@@ -429,7 +429,7 @@ function sp_show_page_content_metaboxes( $hidden ) {
 	if ( ! is_array( $hidden ) ) {
 		return $hidden;
 	}
-	return array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products' ) ) );
+	return array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products', 'sp-product-service' ) ) );
 }
 add_filter( 'hidden_meta_boxes', 'sp_show_page_content_metaboxes' );
 
@@ -445,7 +445,7 @@ function sp_unhide_page_content_metaboxes(): void {
 	if ( ! is_array( $hidden ) ) {
 		return;
 	}
-	$clean = array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products' ) ) );
+	$clean = array_values( array_diff( $hidden, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products', 'sp-product-service' ) ) );
 	if ( $clean !== array_values( $hidden ) ) {
 		update_user_meta( $user_id, 'metaboxhidden_page', $clean );
 	}
@@ -462,7 +462,7 @@ function sp_open_page_content_metaboxes( $closed ) {
 	if ( ! is_array( $closed ) ) {
 		return $closed;
 	}
-	return array_values( array_diff( $closed, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products' ) ) );
+	return array_values( array_diff( $closed, array( 'sp-homepage', 'sp-about', 'sp-contact', 'sp-products', 'sp-product-service' ) ) );
 }
 add_filter( 'get_user_option_closedpostboxes_page', 'sp_open_page_content_metaboxes' );
 
@@ -722,7 +722,7 @@ function sp_hide_inner_page_editor(): void {
 		return;
 	}
 	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id && ( sp_is_about_template( $post_id ) || sp_is_contact_template( $post_id ) || ( function_exists( 'sp_is_products_template' ) && sp_is_products_template( $post_id ) ) ) ) {
+	if ( $post_id && ( sp_is_about_template( $post_id ) || sp_is_contact_template( $post_id ) || ( function_exists( 'sp_is_products_template' ) && sp_is_products_template( $post_id ) ) || ( function_exists( 'sp_is_product_service_template' ) && sp_is_product_service_template( $post_id ) ) ) ) {
 		remove_post_type_support( 'page', 'editor' );
 	}
 }

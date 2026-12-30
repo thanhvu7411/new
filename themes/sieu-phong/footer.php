@@ -40,12 +40,11 @@ $zalo_lines = preg_split( '/\r\n|\r|\n/', sp_get_option( 'zalo_list' ) );
 					)
 				);
 			} else {
-				$products_url = sp_page_url( 'san-pham' );
 				echo '<ul>';
-				echo '<li><a href="' . esc_url( $products_url . '#gia-dinh' ) . '">Máy bơm nước gia đình &amp; nhà phố</a></li>';
-				echo '<li><a href="' . esc_url( $products_url . '#biet-thu' ) . '">Máy bơm nước biệt thự &amp; khách sạn</a></li>';
-				echo '<li><a href="' . esc_url( $products_url . '#nong-nghiep' ) . '">Máy bơm nước nông nghiệp</a></li>';
-				echo '<li><a href="' . esc_url( $products_url . '#cong-nghiep' ) . '">Máy bơm nước công nghiệp &amp; PCCC</a></li>';
+				echo '<li><a href="' . esc_url( function_exists( 'sp_product_service_url' ) ? sp_product_service_url( 1 ) : sp_page_url( 'san-pham' ) ) . '">Máy bơm nước gia đình &amp; nhà phố</a></li>';
+				echo '<li><a href="' . esc_url( function_exists( 'sp_product_service_url' ) ? sp_product_service_url( 2 ) : sp_page_url( 'san-pham' ) ) . '">Máy bơm nước biệt thự &amp; khách sạn</a></li>';
+				echo '<li><a href="' . esc_url( function_exists( 'sp_product_service_url' ) ? sp_product_service_url( 3 ) : sp_page_url( 'san-pham' ) ) . '">Máy bơm nước nông nghiệp</a></li>';
+				echo '<li><a href="' . esc_url( function_exists( 'sp_product_service_url' ) ? sp_product_service_url( 4 ) : sp_page_url( 'san-pham' ) ) . '">Máy bơm nước công nghiệp &amp; PCCC</a></li>';
 				echo '</ul>';
 			}
 			?>

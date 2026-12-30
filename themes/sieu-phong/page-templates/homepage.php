@@ -59,12 +59,8 @@ get_header();
 	<div class="section-head"><h2><span class="accent"><?php echo esc_html( sp_home( 'solutions_accent' ) ); ?></span> <?php echo esc_html( sp_home( 'solutions_rest' ) ); ?></h2></div>
 	<div class="cards4">
 		<?php
-		$sol_anchors = function_exists( 'sp_product_section_anchors' ) ? sp_product_section_anchors() : array();
 		for ( $i = 1; $i <= 4; $i++ ) :
-			$sol_href = sp_page_url( 'san-pham' );
-			if ( isset( $sol_anchors[ $i ] ) ) {
-				$sol_href .= '#' . $sol_anchors[ $i ];
-			}
+			$sol_href = function_exists( 'sp_product_service_url' ) ? sp_product_service_url( $i ) : sp_page_url( 'san-pham' );
 			?>
 			<a class="sol-card-link" href="<?php echo esc_url( $sol_href ); ?>">
 				<figure class="sol-card">

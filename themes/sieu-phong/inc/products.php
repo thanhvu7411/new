@@ -9,8 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SP_PRODUCTS_META_KEY = '_sp_products';
-const SP_PRODUCTS_TEMPLATE = 'page-templates/products.php';
+const SP_PRODUCTS_META_KEY          = '_sp_products';
+const SP_PRODUCTS_TEMPLATE          = 'page-templates/products.php';
+const SP_PRODUCT_SERVICE_TEMPLATE   = 'page-templates/product-service.php';
+const SP_PRODUCT_SERVICE_META_KEY   = '_sp_product_service';
 
 /**
  * @return array<int,string>
@@ -22,6 +24,26 @@ function sp_product_section_anchors(): array {
 		3 => 'nong-nghiep',
 		4 => 'cong-nghiep',
 	);
+}
+
+/**
+ * Default page titles when a service title has not been saved yet.
+ *
+ * @return array<int,string>
+ */
+function sp_product_service_default_titles(): array {
+	return array(
+		1 => 'Máy bơm nước gia đình & nhà phố',
+		2 => 'Máy bơm nước biệt thự & khách sạn',
+		3 => 'Máy bơm nước nông nghiệp',
+		4 => 'Máy bơm nước công nghiệp & PCCC',
+	);
+}
+
+function sp_product_plain_title( string $title ): string {
+	$title = wp_strip_all_tags( str_replace( array( "\r\n", "\n", "\r" ), ' ', $title ) );
+	$title = preg_replace( '/\s+/', ' ', $title );
+	return trim( (string) $title );
 }
 
 /**
@@ -83,11 +105,95 @@ function sp_is_products_template( int $post_id ): bool {
 	return SP_PRODUCTS_TEMPLATE === get_page_template_slug( $post_id );
 }
 
+function sp_is_product_service_template( int $post_id ): bool {
+	return SP_PRODUCT_SERVICE_TEMPLATE === get_page_template_slug( $post_id );
+}
+
+/**
+ * Service number for a detail page, or 0 when the page is not one of the four services.
+ */
+function sp_product_service_index_from_page( int $post_id ): int {
+	$stored = absint( get_post_meta( $post_id, SP_PRODUCT_SERVICE_META_KEY, true ) );
+	if ( $stored >= 1 && $stored <= 4 ) {
+		return $stored;
+	}
+	$slug  = (string) get_post_field( 'post_name', $post_id );
+	$flip  = array_flip( sp_product_section_anchors() );
+	return isset( $flip[ $slug ] ) ? (int) $flip[ $slug ] : 0;
+}
+
+function sp_find_product_service_page( int $index ): int {
+	$anchors = sp_product_section_anchors();
+	if ( ! isset( $anchors[ $index ] ) ) {
+		return 0;
+	}
+	$slug = $anchors[ $index ];
+
+	$by_meta = get_posts(
+		array(
+			'post_type'              => 'page',
+			'post_status'            => array( 'publish', 'draft', 'pending', 'private' ),
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'meta_key'               => SP_PRODUCT_SERVICE_META_KEY,
+			'meta_value'             => (string) $index,
+		)
+	);
+	if ( $by_meta ) {
+		return (int) $by_meta[0];
+	}
+
+	$parent = sp_products_page_id();
+	if ( $parent > 0 ) {
+		$child = get_page_by_path( 'san-pham/' . $slug );
+		if ( $child ) {
+			return (int) $child->ID;
+		}
+	}
+	$page = get_page_by_path( $slug );
+	return $page ? (int) $page->ID : 0;
+}
+
+function sp_product_service_page_id( int $index ): int {
+	static $cache = array();
+	if ( isset( $cache[ $index ] ) ) {
+		return $cache[ $index ];
+	}
+	$cache[ $index ] = sp_find_product_service_page( $index );
+	return $cache[ $index ];
+}
+
+function sp_product_service_url( int $index ): string {
+	$page_id = sp_product_service_page_id( $index );
+	if ( $page_id > 0 ) {
+		$link = get_permalink( $page_id );
+		if ( $link ) {
+			return $link;
+		}
+	}
+	$anchors = sp_product_section_anchors();
+	if ( isset( $anchors[ $index ] ) ) {
+		return home_url( '/' . $anchors[ $index ] . '/' );
+	}
+	return sp_page_url( 'san-pham' );
+}
+
+function sp_product_service_url_by_anchor( string $anchor ): string {
+	$flip = array_flip( sp_product_section_anchors() );
+	if ( ! isset( $flip[ $anchor ] ) ) {
+		return '';
+	}
+	return sp_product_service_url( (int) $flip[ $anchor ] );
+}
+
 /**
  * @return array<string,mixed>
  */
 function sp_get_products_meta( int $post_id = 0 ): array {
-	if ( $post_id < 1 ) {
+	if ( $post_id < 1 || sp_is_product_service_template( $post_id ) ) {
 		$post_id = sp_products_page_id();
 	}
 	$defaults = sp_products_defaults();
@@ -173,6 +279,126 @@ function sp_assign_products_template(): void {
 }
 add_action( 'init', 'sp_assign_products_template', 31 );
 
+/**
+ * Create or reuse one published page per service and keep the detail template assigned.
+ */
+function sp_ensure_product_service_pages(): void {
+	$anchors  = sp_product_section_anchors();
+	$defaults = sp_product_service_default_titles();
+	$meta     = sp_get_products_meta();
+	$parent   = sp_products_page_id();
+	$created  = false;
+
+	foreach ( $anchors as $index => $slug ) {
+		$page_id = sp_find_product_service_page( (int) $index );
+		$title   = sp_product_plain_title( (string) $meta['sections'][ $index ]['title'] );
+		if ( '' === $title ) {
+			$title = $defaults[ $index ];
+		}
+
+		if ( $page_id < 1 ) {
+			$inserted = wp_insert_post(
+				array(
+					'post_title'  => $title,
+					'post_name'   => $slug,
+					'post_status' => 'publish',
+					'post_type'   => 'page',
+					'post_parent' => $parent,
+					'post_content'=> '',
+				),
+				true
+			);
+			if ( is_wp_error( $inserted ) || ! $inserted ) {
+				continue;
+			}
+			$page_id = (int) $inserted;
+			$created = true;
+		} else {
+			$page = get_post( $page_id );
+			if ( $page && 'publish' !== $page->post_status ) {
+				wp_update_post(
+					array(
+						'ID'          => $page_id,
+						'post_status' => 'publish',
+					)
+				);
+			}
+		}
+
+		update_post_meta( $page_id, '_wp_page_template', SP_PRODUCT_SERVICE_TEMPLATE );
+		update_post_meta( $page_id, SP_PRODUCT_SERVICE_META_KEY, (string) $index );
+	}
+
+	if ( $created ) {
+		flush_rewrite_rules( false );
+	}
+}
+add_action( 'init', 'sp_ensure_product_service_pages', 32 );
+
+/**
+ * Point the footer product menu at the service pages instead of the old anchors.
+ */
+function sp_sync_footer_product_service_links(): void {
+	$locations = get_nav_menu_locations();
+	$menu_id   = isset( $locations['footer_products'] ) ? (int) $locations['footer_products'] : 0;
+	if ( $menu_id < 1 ) {
+		return;
+	}
+	$items = wp_get_nav_menu_items( $menu_id );
+	if ( ! is_array( $items ) ) {
+		return;
+	}
+
+	$anchors = sp_product_section_anchors();
+	foreach ( $items as $item ) {
+		$url   = (string) $item->url;
+		$index = 0;
+		foreach ( $anchors as $i => $anchor ) {
+			if ( false !== strpos( $url, '#' . $anchor ) || preg_match( '#/' . preg_quote( $anchor, '#' ) . '/?$#', $url ) ) {
+				$index = (int) $i;
+				break;
+			}
+		}
+		if ( $index < 1 ) {
+			continue;
+		}
+		$page_id = sp_product_service_page_id( $index );
+		if ( $page_id < 1 ) {
+			continue;
+		}
+		if ( 'post_type' === $item->type && 'page' === $item->object && (int) $item->object_id === $page_id ) {
+			continue;
+		}
+		wp_update_nav_menu_item(
+			$menu_id,
+			(int) $item->ID,
+			array(
+				'menu-item-title'     => $item->post_title ? $item->post_title : wp_specialchars_decode( (string) $item->title ),
+				'menu-item-object'    => 'page',
+				'menu-item-object-id' => $page_id,
+				'menu-item-type'      => 'post_type',
+				'menu-item-status'    => 'publish',
+				'menu-item-parent-id' => (int) $item->menu_item_parent,
+				'menu-item-position'  => (int) $item->menu_order,
+			)
+		);
+	}
+}
+add_action( 'init', 'sp_sync_footer_product_service_links', 33 );
+
+/**
+ * Send old products-page anchors to the matching service page.
+ *
+ * @param array<string,string> $urls Service URLs keyed by anchor.
+ */
+function sp_product_anchor_redirect_map(): array {
+	$map = array();
+	foreach ( sp_product_section_anchors() as $index => $anchor ) {
+		$map[ $anchor ] = sp_product_service_url( (int) $index );
+	}
+	return $map;
+}
+
 function sp_register_products_metabox(): void {
 	add_meta_box(
 		'sp-products',
@@ -190,7 +416,7 @@ function sp_render_products_metabox( WP_Post $post ): void {
 	$brands = function_exists( 'sp_published_brands' ) ? sp_published_brands() : array();
 	wp_nonce_field( 'sp_save_products', 'sp_products_nonce' );
 	echo '<div class="sp-home-meta">';
-	echo '<p>Các field này hiện khi trang dùng template <strong>Sản phẩm Siêu Phong</strong>. Ảnh lấy từ Thư viện Media. Tiêu đề và mô tả để trống sẽ lấy từ mục Giải pháp trên trang chủ.</p>';
+	echo '<p>Các field này hiện khi trang dùng template <strong>Sản phẩm Siêu Phong</strong>. Trang Sản phẩm hiện 4 ảnh dịch vụ; mỗi ảnh mở trang chi tiết của dịch vụ đó. Nội dung từng dịch vụ vẫn chỉnh tại đây. Ảnh lấy từ Thư viện Media. Tiêu đề và mô tả để trống sẽ lấy từ mục Giải pháp trên trang chủ.</p>';
 
 	sp_home_admin_section(
 		'Đầu trang',
@@ -339,8 +565,52 @@ function sp_hide_products_editor(): void {
 		return;
 	}
 	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id && sp_is_products_template( $post_id ) ) {
+	if ( $post_id && ( sp_is_products_template( $post_id ) || sp_is_product_service_template( $post_id ) ) ) {
 		remove_post_type_support( 'page', 'editor' );
 	}
 }
 add_action( 'add_meta_boxes', 'sp_hide_products_editor', 20 );
+
+function sp_register_product_service_metabox(): void {
+	add_meta_box(
+		'sp-product-service',
+		__( 'Nội dung dịch vụ', 'sieu-phong' ),
+		'sp_render_product_service_metabox',
+		'page',
+		'normal',
+		'high'
+	);
+}
+add_action( 'add_meta_boxes', 'sp_register_product_service_metabox' );
+
+function sp_render_product_service_metabox( WP_Post $post ): void {
+	$index = sp_product_service_index_from_page( (int) $post->ID );
+	$edit  = sp_products_page_id();
+	$link  = $edit > 0 ? get_edit_post_link( $edit, 'raw' ) : '';
+	echo '<div class="sp-home-meta">';
+	if ( $index < 1 ) {
+		echo '<p>Trang này chưa gắn với một dịch vụ. Gán template <strong>Chi tiết dịch vụ Siêu Phong</strong> cho một trong bốn trang dịch vụ.</p>';
+	} else {
+		$meta  = sp_get_products_meta();
+		$title = sp_product_plain_title( (string) $meta['sections'][ $index ]['title'] );
+		echo '<p>Trang này hiện nội dung dịch vụ <strong>' . esc_html( $title ) . '</strong>: ảnh, tiêu đề, mô tả, thương hiệu, ảnh sản phẩm và nút tư vấn.</p>';
+		echo '<p>Nội dung được lấy từ các field trang Sản phẩm, nên phần đã nhập trước đó vẫn giữ nguyên.</p>';
+	}
+	if ( $link ) {
+		echo '<p><a class="button button-primary" href="' . esc_url( $link ) . '">Sửa nội dung trên trang Sản phẩm</a></p>';
+	}
+	echo '</div>';
+}
+
+function sp_product_service_admin_body_class( string $classes ): string {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'page' !== $screen->id ) {
+		return $classes;
+	}
+	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $post_id && sp_is_product_service_template( $post_id ) ) {
+		$classes .= ' sp-edit-product-service';
+	}
+	return $classes;
+}
+add_filter( 'admin_body_class', 'sp_product_service_admin_body_class' );
