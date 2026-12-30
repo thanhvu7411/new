@@ -713,6 +713,32 @@ html,body{overflow-x:hidden}
 .kjs-product-slider--mobile .kjs-product-slider__nav--prev{left:0}
 .kjs-product-slider--mobile .kjs-product-slider__nav--next{right:0}
 
+/* Certification / products pages — one featured product on the mobile shell */
+.kjs-mobile .kjs-products-featured .kjs-product-slider{
+	padding:0 1.7rem;
+}
+.kjs-mobile .kjs-products-featured .kjs-product-slider__track{
+	gap:0;
+	padding:0.15rem 0 0.35rem;
+}
+.kjs-mobile .kjs-products-featured .kjs-product-slider__track > li.product,
+.kjs-mobile .kjs-products-featured .kjs-product-slider__track > li.kjs-home-product{
+	flex:0 0 100% !important;
+	width:100% !important;
+	max-width:none !important;
+	scroll-snap-align:start;
+}
+.kjs-mobile .kjs-products-featured .kjs-product-slider__nav{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	top:38%;
+	width:2.15rem;
+	height:2.15rem;
+}
+.kjs-mobile .kjs-products-featured .kjs-product-slider__nav--prev{left:0}
+.kjs-mobile .kjs-products-featured .kjs-product-slider__nav--next{right:0}
+
 /* Mobile homepage — 4 compact product cards (no Quy cách / Đặc điểm) */
 .kjs-mobile .kjs-home-products-mobile-list > li.product,
 .kjs-mobile .kjs-home-products-mobile-list > li.kjs-home-product{
