@@ -931,22 +931,25 @@
 	align-items: center;
 	gap: 0.65rem;
 }
-.woocommerce div.product form.cart .kjs-buy-now {
+.woocommerce div.product form.cart .kjs-buy-now,
+.woocommerce div.product form.cart button.kjs-buy-now.button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	padding: 0.7rem 1.15rem;
-	border: 0;
+	border: 1.5px solid #7b1e26 !important;
 	border-radius: 999px;
-	background: #fff;
+	background: #fff !important;
 	color: #7b1e26 !important;
 	font-weight: 600;
-	box-shadow: inset 0 0 0 1.5px #7b1e26;
+	box-shadow: none;
 	cursor: pointer;
 }
-.woocommerce div.product form.cart .kjs-buy-now:hover {
-	background: #7b1e26;
+.woocommerce div.product form.cart .kjs-buy-now:hover,
+.woocommerce div.product form.cart button.kjs-buy-now.button:hover {
+	background: #7b1e26 !important;
 	color: #fff !important;
+	border-color: #7b1e26 !important;
 }
 
 .woocommerce .quantity .qty {
