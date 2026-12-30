@@ -952,11 +952,22 @@
 	border-color: #7b1e26 !important;
 }
 
-@media (max-width: 480px) {
-	.kjs-mobile div.product form.cart .kjs-buy-now,
-	.kjs-mobile div.product form.cart button.kjs-buy-now.button {
-		flex: 1 0 100%;
-	}
+/* Flexslider can size the mobile gallery from the full image, which pushes the buy row off screen. */
+.kjs-single-product__hero > * {
+	min-width: 0;
+	max-width: 100%;
+}
+
+.kjs-mobile .woocommerce-product-gallery,
+.kjs-mobile .woocommerce-product-gallery .flex-viewport,
+.kjs-mobile .woocommerce-product-gallery__image {
+	max-width: 100% !important;
+}
+
+.kjs-mobile .woocommerce-product-gallery__image,
+.kjs-mobile .woocommerce-product-gallery__image img {
+	width: 100% !important;
+	height: auto !important;
 }
 
 .woocommerce .quantity .qty {
