@@ -91,53 +91,135 @@ function sps_brand_logo_id( WP_Term $term ): int {
  * @return array<int,array{label:string,slug:string,image:string}>
  */
 function sps_shop_category_cards(): array {
-	$cards = array();
-	$seen  = array();
-	$home  = function_exists( 'sps_home' ) ? sps_home( 'categories', array() ) : array();
-	if ( is_array( $home ) ) {
-		foreach ( $home as $cat ) {
-			if ( ! is_array( $cat ) ) {
-				continue;
-			}
-			$slug = isset( $cat['slug'] ) ? sanitize_title( (string) $cat['slug'] ) : '';
-			if ( '' === $slug || isset( $seen[ $slug ] ) ) {
-				continue;
-			}
+	return sps_category_cards_for_parent( 0 );
+}
+
+/**
+ * @return array<string,array{label:string,image:string}>
+ */
+function sps_home_category_lookup(): array {
+	$lookup = array();
+	$home   = function_exists( 'sps_home' ) ? sps_home( 'categories', array() ) : array();
+	if ( ! is_array( $home ) ) {
+		return $lookup;
+	}
+	foreach ( $home as $cat ) {
+		if ( ! is_array( $cat ) ) {
+			continue;
+		}
+		$slug = isset( $cat['slug'] ) ? sanitize_title( (string) $cat['slug'] ) : '';
+		if ( '' === $slug || isset( $lookup[ $slug ] ) ) {
+			continue;
+		}
+		$lookup[ $slug ] = array(
+			'label' => isset( $cat['label'] ) ? trim( (string) $cat['label'] ) : '',
+			'image' => sps_image_url( isset( $cat['image_id'] ) ? $cat['image_id'] : 0, isset( $cat['image'] ) ? (string) $cat['image'] : '' ),
+		);
+	}
+	return $lookup;
+}
+
+/**
+ * @return array<int,array{label:string,slug:string,image:string}>
+ */
+function sps_category_cards_for_parent( int $parent_id ): array {
+	$lookup = sps_home_category_lookup();
+	$cards  = array();
+	if ( 0 === $parent_id && $lookup ) {
+		foreach ( $lookup as $slug => $home ) {
 			$term = get_term_by( 'slug', $slug, 'product_cat' );
 			if ( ! $term instanceof WP_Term ) {
 				continue;
 			}
-			$image = sps_image_url( isset( $cat['image_id'] ) ? $cat['image_id'] : 0, isset( $cat['image'] ) ? (string) $cat['image'] : '' );
-			if ( '' === $image ) {
-				$thumb = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
-				$image = $thumb ? (string) wp_get_attachment_image_url( $thumb, 'medium' ) : '';
-			}
-			$cards[]      = array(
-				'label' => isset( $cat['label'] ) && '' !== trim( (string) $cat['label'] ) ? (string) $cat['label'] : $term->name,
-				'slug'  => $slug,
-				'image' => $image,
-			);
-			$seen[ $slug ] = true;
+			$cards[] = sps_category_card( $term, $home );
 		}
+		return $cards;
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => false,
+			'parent'     => $parent_id,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+	if ( ! is_array( $terms ) ) {
+		return array();
+	}
+	foreach ( $terms as $term ) {
+		if ( ! $term instanceof WP_Term || 'chua-phan-loai' === $term->slug ) {
+			continue;
+		}
+		$home    = isset( $lookup[ $term->slug ] ) ? $lookup[ $term->slug ] : array( 'label' => '', 'image' => '' );
+		$cards[] = sps_category_card( $term, $home );
 	}
 	return $cards;
 }
 
+/**
+ * @param array{label:string,image:string} $home Homepage card overrides.
+ * @return array{label:string,slug:string,image:string}
+ */
+function sps_category_card( WP_Term $term, array $home ): array {
+	$image = isset( $home['image'] ) ? (string) $home['image'] : '';
+	if ( '' === $image ) {
+		$thumb = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
+		$image = $thumb ? (string) wp_get_attachment_image_url( $thumb, 'medium' ) : '';
+	}
+	$label = isset( $home['label'] ) && '' !== $home['label'] ? (string) $home['label'] : $term->name;
+	return array(
+		'label' => $label,
+		'slug'  => $term->slug,
+		'image' => $image,
+	);
+}
+
+function sps_category_grid_parent_id(): int {
+	if ( ! is_product_category() ) {
+		return 0;
+	}
+	$term = get_queried_object();
+	if ( ! $term instanceof WP_Term ) {
+		return 0;
+	}
+	$children = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => false,
+			'parent'     => (int) $term->term_id,
+			'fields'     => 'ids',
+		)
+	);
+	if ( is_array( $children ) && $children ) {
+		return (int) $term->term_id;
+	}
+	return 0;
+}
+
 function sps_render_shop_category_grid(): void {
-	$cards = sps_shop_category_cards();
+	$parent_id = sps_category_grid_parent_id();
+	$cards     = sps_category_cards_for_parent( $parent_id );
 	if ( ! $cards ) {
 		return;
 	}
 	$current = '';
+	$skip    = '';
 	if ( is_product_category() ) {
 		$term = get_queried_object();
 		if ( $term instanceof WP_Term ) {
 			$current = $term->slug;
+			if ( 0 === $parent_id ) {
+				$skip = $term->slug;
+			}
 		}
 	}
 	echo '<div class="sps-shop-cats">';
 	echo '<div class="cat-grid">';
 	foreach ( $cards as $card ) {
+		if ( '' !== $skip && $skip === $card['slug'] ) {
+			continue;
+		}
 		$active = $current === $card['slug'] ? ' is-active' : '';
 		echo '<a class="cat-item' . esc_attr( $active ) . '" href="' . esc_url( sps_term_url( $card['slug'] ) ) . '">';
 		if ( '' !== $card['image'] ) {
