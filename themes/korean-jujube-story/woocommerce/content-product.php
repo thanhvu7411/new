@@ -98,6 +98,7 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				}
 				?>
 			</div>
+			<div class="kjs-home-product__actions">
 			<?php
 			printf(
 				'<a href="%1$s" data-quantity="1" class="%2$s" data-product_id="%3$d" data-product_sku="%4$s" aria-label="%5$s" rel="nofollow"><i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i><span>%6$s</span></a>',
@@ -108,7 +109,15 @@ if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				esc_attr( $product->add_to_cart_description() ),
 				esc_html__( 'Thêm giỏ', 'korean-jujube-story' )
 			);
+			if ( $product->is_purchasable() && $product->is_in_stock() && $product->is_type( 'simple' ) ) {
+				printf(
+					'<button type="button" class="kjs-buy-now-card" data-product_id="%1$d">%2$s</button>',
+					(int) $product->get_id(),
+					esc_html__( 'Mua nhanh', 'korean-jujube-story' )
+				);
+			}
 			?>
+			</div>
 		</div>
 	</article>
 </li>

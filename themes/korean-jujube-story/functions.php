@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KJS_THEME_VERSION', '1.10.76' );
+define( 'KJS_THEME_VERSION', '1.10.77' );
 define( 'KJS_THEME_DIR', get_template_directory() );
 define( 'KJS_THEME_URI', get_template_directory_uri() );
 define( 'KJS_FONTAWESOME_VERSION', '7.3.1' );
@@ -36,8 +36,10 @@ add_action(
 			return;
 		}
 		require_once KJS_THEME_DIR . '/inc/woocommerce.php';
+		require_once KJS_THEME_DIR . '/inc/quick-buy.php';
 		require_once KJS_THEME_DIR . '/inc/woocommerce-demo.php';
 		kjs_woocommerce_setup();
+		kjs_quick_buy_setup();
 	},
 	5
 );

@@ -142,70 +142,25 @@ function kjs_woocommerce_setup(): void {
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
 	add_action( 'woocommerce_after_single_product_summary', 'kjs_output_product_detail_sections', 10 );
 
-	add_action( 'woocommerce_before_add_to_cart_button', 'kjs_buy_now_hidden_fields' );
 	add_action( 'woocommerce_after_add_to_cart_button', 'kjs_render_buy_now_button' );
 }
 
 /**
- * Hidden fields so Buy now still posts add-to-cart + nonce.
- */
-function kjs_buy_now_hidden_fields(): void {
-	global $product;
-	if ( ! $product instanceof WC_Product ) {
-		return;
-	}
-	echo '<input type="hidden" name="add-to-cart" value="' . esc_attr( (string) $product->get_id() ) . '">';
-	wp_nonce_field( 'kjs_buy_now', 'kjs_buy_now_nonce' );
-}
-
-/**
- * Buy-now button on single product — checkout with this product only.
+ * Buy-now button on single product — opens the quick-buy popup.
+ * The previous flow emptied the cart and redirected to checkout; the popup
+ * leaves the shopper cart unchanged.
  */
 function kjs_render_buy_now_button(): void {
 	global $product;
 	if ( ! $product instanceof WC_Product || ! $product->is_purchasable() || ! $product->is_in_stock() ) {
 		return;
 	}
-	echo '<button type="submit" name="kjs_buy_now" value="1" class="kjs-buy-now button">' . esc_html__( 'Mua nhanh', 'korean-jujube-story' ) . '</button>';
+	printf(
+		'<button type="button" class="kjs-buy-now button" data-product_id="%1$d">%2$s</button>',
+		(int) $product->get_id(),
+		esc_html__( 'Mua nhanh', 'korean-jujube-story' )
+	);
 }
-
-/**
- * @return bool
- */
-function kjs_is_buy_now_request(): bool {
-	if ( empty( $_REQUEST['kjs_buy_now'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return false;
-	}
-	$nonce = isset( $_REQUEST['kjs_buy_now_nonce'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['kjs_buy_now_nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	return (bool) wp_verify_nonce( $nonce, 'kjs_buy_now' );
-}
-
-/**
- * Empty cart before Woo adds the buy-now item so checkout is for this product only.
- */
-function kjs_buy_now_prepare_cart(): void {
-	if ( ! kjs_is_buy_now_request() ) {
-		return;
-	}
-	if ( function_exists( 'WC' ) && WC()->cart ) {
-		WC()->cart->empty_cart();
-	}
-}
-add_action( 'wp_loaded', 'kjs_buy_now_prepare_cart', 15 );
-
-/**
- * @param string $url Redirect URL after add to cart.
- */
-function kjs_buy_now_redirect_checkout( $url ) {
-	if ( ! kjs_is_buy_now_request() ) {
-		return $url;
-	}
-	if ( function_exists( 'WC' ) && WC()->cart && ! WC()->cart->is_empty() ) {
-		return wc_get_checkout_url();
-	}
-	return $url;
-}
-add_filter( 'woocommerce_add_to_cart_redirect', 'kjs_buy_now_redirect_checkout' );
 
 /**
  * Enqueue WooCommerce styles.
