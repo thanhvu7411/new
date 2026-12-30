@@ -952,6 +952,13 @@
 	border-color: #7b1e26 !important;
 }
 
+@media (max-width: 480px) {
+	.kjs-mobile .woocommerce div.product form.cart .kjs-buy-now,
+	.kjs-mobile .woocommerce div.product form.cart button.kjs-buy-now.button {
+		flex: 1 0 100%;
+	}
+}
+
 .woocommerce .quantity .qty {
 	border: 1px solid rgba(200, 162, 82, 0.45);
 	border-radius: 0.75rem;
