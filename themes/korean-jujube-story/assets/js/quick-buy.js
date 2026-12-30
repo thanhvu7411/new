@@ -16,8 +16,33 @@
     max: 99,
     unitPrice: 0,
     unitHtml: '',
-    wards: []
+    wards: [],
+    placing: false
   };
+
+  function showThanks() {
+    var thanks = $('[data-kjs-quick-buy-thanks]');
+    var form = $('[data-kjs-quick-buy-form]');
+    var product = $('[data-kjs-quick-buy-product]');
+    if (form) {
+      form.hidden = true;
+    }
+    if (product) {
+      product.hidden = true;
+    }
+    if (thanks) {
+      thanks.hidden = false;
+      thanks.textContent = cfg.i18n.thanks;
+    }
+    showStatus('');
+  }
+
+  function hideThanks() {
+    var thanks = $('[data-kjs-quick-buy-thanks]');
+    if (thanks) {
+      thanks.hidden = true;
+    }
+  }
 
   function $(sel, scope) {
     return (scope || root || document).querySelector(sel);
@@ -223,6 +248,8 @@
     fillProvinces();
     fillChoices();
     clearErrors();
+    hideThanks();
+    state.placing = false;
     showStatus(cfg.i18n.loading);
     $('[data-kjs-quick-buy-product]').hidden = true;
     $('[data-kjs-quick-buy-form]').hidden = true;
@@ -368,6 +395,9 @@
       return;
     }
     event.preventDefault();
+    if (state.placing) {
+      return;
+    }
     clearErrors();
 
     var wardSelect = form.querySelector('select[name="ward_code"]');
@@ -376,6 +406,7 @@
     var payment = form.querySelector('input[name="payment_method"]:checked');
     var terms = form.querySelector('input[name="terms"]');
     var submit = form.querySelector('.kjs-quick-buy__submit');
+    state.placing = true;
     if (submit) {
       submit.disabled = true;
       submit.textContent = cfg.i18n.submitting;
@@ -399,7 +430,8 @@
       terms: terms && terms.checked ? '1' : ''
     }).then(function (res) {
       if (res.json && res.json.success && res.json.data && res.json.data.redirect) {
-        window.location.href = res.json.data.redirect;
+        showThanks();
+        window.location.replace(res.json.data.redirect);
         return;
       }
       var data = res.json && res.json.data ? res.json.data : {};
@@ -418,6 +450,10 @@
         formError.textContent = cfg.i18n.orderError;
       }
     }).then(function () {
+      if (state.placing && root && $('[data-kjs-quick-buy-thanks]') && !$('[data-kjs-quick-buy-thanks]').hidden) {
+        return;
+      }
+      state.placing = false;
       if (submit) {
         submit.disabled = false;
         submit.textContent = cfg.i18n.submit;

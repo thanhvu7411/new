@@ -73,6 +73,7 @@ function kjs_quick_buy_assets(): void {
 				'shipping'       => __( 'Vận chuyển', 'korean-jujube-story' ),
 				'submit'         => __( 'Đặt hàng', 'korean-jujube-story' ),
 				'submitting'     => __( 'Đang đặt hàng…', 'korean-jujube-story' ),
+				'thanks'         => __( 'Cảm ơn bạn đã đặt hàng!', 'korean-jujube-story' ),
 				'close'          => __( 'Đóng', 'korean-jujube-story' ),
 				'loading'        => __( 'Đang tải sản phẩm…', 'korean-jujube-story' ),
 				'loadError'      => __( 'Không tải được sản phẩm. Vui lòng thử lại.', 'korean-jujube-story' ),

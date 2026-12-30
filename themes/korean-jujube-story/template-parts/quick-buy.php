@@ -44,6 +44,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
+			<p class="kjs-quick-buy__thanks" data-kjs-quick-buy-thanks hidden><?php echo esc_html__( 'Cảm ơn bạn đã đặt hàng!', 'korean-jujube-story' ); ?></p>
+
 			<form class="kjs-quick-buy__form" data-kjs-quick-buy-form novalidate hidden>
 				<h3><?php echo esc_html__( 'Thông tin mua hàng', 'korean-jujube-story' ); ?></h3>
 				<div class="kjs-quick-buy__grid">

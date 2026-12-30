@@ -87,6 +87,20 @@
 	min-height: 0;
 }
 
+.kjs-quick-buy__thanks {
+	margin: 0.4rem 0 0.2rem;
+	padding: 1.1rem 0.9rem;
+	border-radius: 1rem;
+	background: #fff;
+	border: 1px solid rgba(200, 162, 82, 0.35);
+	color: #7b1e26;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.35;
+	text-align: center;
+}
+
 .kjs-quick-buy__status,
 .kjs-quick-buy__form-error {
 	margin: 0 0 0.75rem;
