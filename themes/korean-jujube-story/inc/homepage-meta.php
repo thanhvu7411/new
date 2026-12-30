@@ -405,7 +405,7 @@ function kjs_is_homepage_edit_screen( $post = null ): bool {
  *
  * @return WP_Term[]
  */
-function kjs_home_product_filter_terms(): array {
+function kjs_home_product_filter_terms( string $context = 'desktop' ): array {
 	$meta = kjs_get_home_meta();
 	$ids  = $meta['products_cat_ids'];
 	$args = array(
@@ -419,7 +419,39 @@ function kjs_home_product_filter_terms(): array {
 		$args['hide_empty'] = false;
 	}
 	$terms = get_terms( $args );
-	return ( ! is_wp_error( $terms ) && is_array( $terms ) ) ? $terms : array();
+	if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+		return array();
+	}
+	if ( 'mobile' === $context ) {
+		$terms = kjs_home_product_filter_terms_mobile_order( $terms );
+	}
+	return $terms;
+}
+
+/**
+ * Mobile homepage tabs: dried jujube first, then combo, then gift boxes.
+ *
+ * @param WP_Term[] $terms Category terms.
+ * @return WP_Term[]
+ */
+function kjs_home_product_filter_terms_mobile_order( array $terms ): array {
+	$rank = array(
+		'tao-do-say-kho'  => 0,
+		'combo-suc-khoe'  => 1,
+		'hop-qua-cao-cap' => 2,
+	);
+	usort(
+		$terms,
+		static function ( $a, $b ) use ( $rank ): int {
+			$a_rank = $rank[ $a->slug ] ?? 100;
+			$b_rank = $rank[ $b->slug ] ?? 100;
+			if ( $a_rank === $b_rank ) {
+				return strcasecmp( (string) $a->name, (string) $b->name );
+			}
+			return $a_rank <=> $b_rank;
+		}
+	);
+	return $terms;
 }
 
 /**

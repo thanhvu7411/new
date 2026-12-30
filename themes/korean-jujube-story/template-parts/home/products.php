@@ -18,7 +18,7 @@ if ( ! function_exists( 'wc_get_product' ) ) {
 
 $context = isset( $kjs_home_products_context ) ? (string) $kjs_home_products_context : 'desktop';
 $query   = kjs_home_products_query();
-$terms   = kjs_home_product_filter_terms();
+$terms   = kjs_home_product_filter_terms( $context );
 $badge   = (string) kjs_home( 'products_badge' );
 $title   = (string) kjs_home( 'products_title' );
 $desc    = (string) kjs_home( 'products_desc' );
