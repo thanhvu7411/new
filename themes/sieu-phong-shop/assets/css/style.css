@@ -735,7 +735,7 @@ body.sps-lightbox-open{overflow:hidden}
 .inner-cta-row{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .inner-cta h2{margin-bottom:8px}
 .inner-cta p{max-width:640px;color:#e7f6ff}
-.contact-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.contact-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .contact-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:var(--shadow)}
 .contact-card .fa-solid{color:var(--blue);font-size:22px;margin-bottom:12px}
 .contact-card h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
