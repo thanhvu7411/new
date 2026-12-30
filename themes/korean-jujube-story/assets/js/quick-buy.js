@@ -431,7 +431,11 @@
     }).then(function (res) {
       if (res.json && res.json.success && res.json.data && res.json.data.redirect) {
         showThanks();
-        window.location.replace(res.json.data.redirect);
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            window.location.replace(res.json.data.redirect);
+          });
+        });
         return;
       }
       var data = res.json && res.json.data ? res.json.data : {};
