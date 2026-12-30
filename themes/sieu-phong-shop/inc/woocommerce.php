@@ -46,6 +46,7 @@ function sps_render_product_card( WC_Product $product ): void {
 	$reviews = (int) $product->get_review_count();
 	$regular = $product->get_regular_price();
 	$price   = $product->get_price();
+	$specs   = array_slice( sps_product_spec_rows( $product ), 0, 3 );
 	?>
 	<article class="product">
 		<?php if ( $badge ) : ?><span class="badge"><?php echo esc_html( $badge ); ?></span><?php endif; ?>
@@ -58,6 +59,13 @@ function sps_render_product_card( WC_Product $product ): void {
 			<span>Reviews (<?php echo esc_html( (string) $reviews ); ?>)</span>
 		</div>
 		<h3><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
+		<?php if ( $specs ) : ?>
+			<ul class="product-specs">
+				<?php foreach ( $specs as $spec ) : ?>
+					<li><?php echo esc_html( $spec['label'] . ': ' . $spec['value'] ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		<?php endif; ?>
 		<div class="price-row">
 			<div class="price">
 				<?php if ( $product->is_on_sale() && '' !== $regular ) : ?>

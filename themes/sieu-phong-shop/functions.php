@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SPS_THEME_VERSION', '1.0.33' );
+define( 'SPS_THEME_VERSION', '1.0.34' );
 define( 'SPS_THEME_DIR', get_template_directory() );
 define( 'SPS_THEME_URI', get_template_directory_uri() );
 

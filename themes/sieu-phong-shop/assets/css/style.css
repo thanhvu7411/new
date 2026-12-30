@@ -146,7 +146,9 @@ h1:has(.accent),h2:has(.accent),h1 .accent,h2 .accent{color:var(--blue)}
 .badge{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 9px;border-radius:5px;z-index:2}
 .stars{color:#ffb400;font-size:14px;letter-spacing:2px}
 .stars span{color:var(--muted);letter-spacing:0;font-size:12.5px}
-.product h3{font-size:15px;line-height:1.45;margin:7px 0 12px;font-weight:600}
+.product h3{font-size:15px;line-height:1.45;margin:7px 0 8px;font-weight:600}
+.product-specs{margin:0 0 12px;padding:0;list-style:none;color:#3c5263;font-size:13px;line-height:1.45}
+.product-specs li{margin:0}
 .price-row{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:8px}
 .price del{display:block;color:#93a7b4;font-size:13.5px}
 .price b{color:var(--red);font-size:18px}
@@ -456,7 +458,7 @@ h2{font-size:42px;font-weight:800}
 .product .thumb{height:168px;margin-bottom:10px}
 .product .thumb img{max-height:168px}
 .badge{top:10px;left:10px;font-size:12.5px;padding:3px 8px;border-radius:4px}
-.product h3{font-size:14.5px;margin:6px 0 10px}
+.product h3{font-size:14.5px;margin:6px 0 8px}
 .price b{font-size:17.5px}
 .cart-btn{width:38px;height:38px}
 .promo-banner img{min-height:0;height:100%}
