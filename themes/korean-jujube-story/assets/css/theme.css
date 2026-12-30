@@ -714,9 +714,8 @@ html,body{overflow-x:hidden}
 .kjs-mobile .kjs-home-product__footer{padding:0 1rem 0.75rem}
 .kjs-mobile .kjs-home-product__card .aspect-\[4\/3\]{aspect-ratio:16/9}
 .kjs-mobile .kjs-home-products-mobile-list .kjs-home-product__footer a{font-size:0.65rem;padding:0.45rem 0.65rem}
-.kjs-mobile .kjs-home-products-mobile-list .kjs-home-product__footer a span:last-child{display:none}
 .kjs-mobile .kjs-home-product__footer{align-items:flex-end}
-.kjs-mobile .kjs-home-product__actions{min-width:5.6rem}
+.kjs-mobile .kjs-home-product__actions{min-width:6.6rem}
 
 .kjs-product-slider__nav{
 	display:none;
