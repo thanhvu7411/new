@@ -159,7 +159,7 @@ function sps_category_cards_for_parent( int $parent_id ): array {
 
 /**
  * @param array{label:string,image:string} $home Homepage card overrides.
- * @return array{label:string,slug:string,image:string}
+ * @return array{label:string,slug:string,image:string,logo:bool}
  */
 function sps_category_card( WP_Term $term, array $home ): array {
 	$image = isset( $home['image'] ) ? (string) $home['image'] : '';
@@ -167,11 +167,17 @@ function sps_category_card( WP_Term $term, array $home ): array {
 		$thumb = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
 		$image = $thumb ? (string) wp_get_attachment_image_url( $thumb, 'medium' ) : '';
 	}
+	$logo = false;
+	if ( '' === $image && function_exists( 'sps_logo_url' ) ) {
+		$image = sps_logo_url();
+		$logo  = '' !== $image;
+	}
 	$label = isset( $home['label'] ) && '' !== $home['label'] ? (string) $home['label'] : $term->name;
 	return array(
 		'label' => $label,
 		'slug'  => $term->slug,
 		'image' => $image,
+		'logo'  => $logo,
 	);
 }
 
@@ -223,7 +229,8 @@ function sps_render_shop_category_grid(): void {
 		$active = $current === $card['slug'] ? ' is-active' : '';
 		echo '<a class="cat-item' . esc_attr( $active ) . '" href="' . esc_url( sps_term_url( $card['slug'] ) ) . '">';
 		if ( '' !== $card['image'] ) {
-			echo '<img src="' . esc_url( $card['image'] ) . '" alt="' . esc_attr( $card['label'] ) . '">';
+			$img_class = ! empty( $card['logo'] ) ? ' class="is-logo"' : '';
+			echo '<img' . $img_class . ' src="' . esc_url( $card['image'] ) . '" alt="' . esc_attr( $card['label'] ) . '">';
 		}
 		echo '<span>' . esc_html( $card['label'] ) . '</span>';
 		echo '</a>';
