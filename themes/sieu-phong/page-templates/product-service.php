@@ -12,23 +12,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$index = sp_product_service_index_from_page( (int) get_the_ID() );
-$meta  = sp_get_products_meta();
+$page_id = (int) get_the_ID();
+$section = sp_get_product_service_meta( $page_id );
+$index   = sp_product_service_index_from_page( $page_id );
+$content = (string) get_post_field( 'post_content', $page_id );
 ?>
 <main class="inner-page products-page product-service-page">
-	<?php if ( $index < 1 || empty( $meta['sections'][ $index ] ) ) : ?>
+	<?php if ( $index < 1 ) : ?>
 		<section class="section"><div class="container">
 			<p>Không tìm thấy nội dung dịch vụ.</p>
 			<p><a class="btn btn-blue" href="<?php echo esc_url( sp_page_url( 'san-pham' ) ); ?>">Xem các dịch vụ</a></p>
 		</div></section>
 	<?php else : ?>
 		<?php
-		$section   = $meta['sections'][ $index ];
 		$image_url = sp_products_image_url( $section['image'] );
 		if ( '' === $image_url ) {
 			$image_url = sp_home_image( "sol_{$index}_image" );
 		}
-		$title = (string) $section['title'];
+		$title      = (string) $section['title'];
+		$short_text = trim( (string) $section['text'] );
+		$plain      = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $content ) ) );
+		$show_lead  = '' !== $short_text && $plain !== $short_text;
+		$show_body  = '' !== trim( $content );
 		?>
 		<section class="product-service">
 			<div class="container">
@@ -41,7 +46,9 @@ $meta  = sp_get_products_meta();
 					</div>
 					<div class="product-service-copy">
 						<h1><?php echo nl2br( esc_html( $title ) ); ?></h1>
-						<p><?php echo esc_html( (string) $section['text'] ); ?></p>
+						<?php if ( $show_lead ) : ?>
+							<p><?php echo esc_html( $short_text ); ?></p>
+						<?php endif; ?>
 						<a class="btn btn-blue" href="<?php echo esc_url( sp_home_link( (string) sp_get_option( 'quote_url' ) ) ); ?>">Liên hệ tư vấn</a>
 					</div>
 				</div>
@@ -88,6 +95,12 @@ $meta  = sp_get_products_meta();
 						<?php endforeach; ?>
 					</div>
 				</div>
+
+				<?php if ( $show_body ) : ?>
+					<div class="product-block product-service-content entry-content">
+						<?php echo apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
+				<?php endif; ?>
 			</div>
 		</section>
 	<?php endif; ?>

@@ -722,7 +722,7 @@ function sp_hide_inner_page_editor(): void {
 		return;
 	}
 	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id && ( sp_is_about_template( $post_id ) || sp_is_contact_template( $post_id ) || ( function_exists( 'sp_is_products_template' ) && sp_is_products_template( $post_id ) ) || ( function_exists( 'sp_is_product_service_template' ) && sp_is_product_service_template( $post_id ) ) ) ) {
+	if ( $post_id && ( sp_is_about_template( $post_id ) || sp_is_contact_template( $post_id ) || ( function_exists( 'sp_is_products_template' ) && sp_is_products_template( $post_id ) ) ) ) {
 		remove_post_type_support( 'page', 'editor' );
 	}
 }

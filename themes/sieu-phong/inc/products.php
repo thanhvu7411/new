@@ -9,10 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SP_PRODUCTS_META_KEY          = '_sp_products';
-const SP_PRODUCTS_TEMPLATE          = 'page-templates/products.php';
-const SP_PRODUCT_SERVICE_TEMPLATE   = 'page-templates/product-service.php';
-const SP_PRODUCT_SERVICE_META_KEY   = '_sp_product_service';
+const SP_PRODUCTS_META_KEY              = '_sp_products';
+const SP_PRODUCTS_TEMPLATE              = 'page-templates/products.php';
+const SP_PRODUCT_SERVICE_TEMPLATE       = 'page-templates/product-service.php';
+const SP_PRODUCT_SERVICE_META_KEY       = '_sp_product_service';
+const SP_PRODUCT_SERVICE_FIELDS_KEY     = '_sp_product_service_fields';
+const SP_PRODUCT_SERVICE_FIELDS_MIGRATED = 'sp_product_service_fields_migrated';
 
 /**
  * @return array<int,string>
@@ -193,7 +195,7 @@ function sp_product_service_url_by_anchor( string $anchor ): string {
  * @return array<string,mixed>
  */
 function sp_get_products_meta( int $post_id = 0 ): array {
-	if ( $post_id < 1 || sp_is_product_service_template( $post_id ) ) {
+	if ( $post_id < 1 ) {
 		$post_id = sp_products_page_id();
 	}
 	$defaults = sp_products_defaults();
@@ -256,6 +258,192 @@ function sp_get_products_meta( int $post_id = 0 ): array {
 	}
 
 	return $meta;
+}
+
+/**
+ * Empty service-page fields before saved values or fallbacks are applied.
+ *
+ * @return array<string,mixed>
+ */
+function sp_product_service_field_defaults(): array {
+	return array(
+		'image'     => '0',
+		'title'     => '',
+		'text'      => '',
+		'brand_ids' => array(),
+		'images'    => array( '0', '0', '0', '0' ),
+	);
+}
+
+/**
+ * Service detail fields stored on that service page.
+ *
+ * Does not read the products page metabox.
+ *
+ * @return array<string,mixed>
+ */
+function sp_get_product_service_meta( int $post_id ): array {
+	$index     = sp_product_service_index_from_page( $post_id );
+	$defaults  = sp_product_service_field_defaults();
+	$stored    = $post_id > 0 ? get_post_meta( $post_id, SP_PRODUCT_SERVICE_FIELDS_KEY, true ) : array();
+	$fallbacks = sp_products_section_fallbacks();
+	if ( ! is_array( $stored ) ) {
+		$stored = array();
+	}
+
+	$meta          = $defaults;
+	$meta['title'] = ( isset( $stored['title'] ) && '' !== trim( (string) $stored['title'] ) ) ? (string) $stored['title'] : '';
+	if ( '' === $meta['title'] && $index >= 1 ) {
+		$meta['title'] = (string) sp_home( "sol_{$index}_title" );
+	}
+	if ( '' === trim( $meta['title'] ) && $post_id > 0 ) {
+		$meta['title'] = (string) get_the_title( $post_id );
+	}
+
+	$meta['text'] = ( isset( $stored['text'] ) && '' !== trim( (string) $stored['text'] ) ) ? (string) $stored['text'] : '';
+	if ( '' === $meta['text'] && $index >= 1 ) {
+		$meta['text'] = (string) sp_home( "sol_{$index}_text" );
+	}
+
+	$image_id = isset( $stored['image'] ) ? absint( $stored['image'] ) : 0;
+	if ( $image_id < 1 && $index >= 1 ) {
+		$image_id = absint( sp_home( "sol_{$index}_image", 0 ) );
+	}
+	$meta['image'] = (string) $image_id;
+
+	$brand_ids = array();
+	if ( ! empty( $stored['brand_ids'] ) && is_array( $stored['brand_ids'] ) ) {
+		foreach ( $stored['brand_ids'] as $brand_id ) {
+			$brand_id = absint( $brand_id );
+			if ( $brand_id > 0 && 'brand' === get_post_type( $brand_id ) && 'publish' === get_post_status( $brand_id ) ) {
+				$brand_ids[] = $brand_id;
+			}
+		}
+	}
+	if ( ! $brand_ids && $index >= 1 && isset( $fallbacks[ $index ] ) ) {
+		foreach ( $fallbacks[ $index ]['brands'] as $slug ) {
+			$brand_id = sp_brand_id_by_slug( $slug );
+			if ( $brand_id > 0 ) {
+				$brand_ids[] = $brand_id;
+			}
+		}
+	}
+	$meta['brand_ids'] = array_values( array_unique( $brand_ids ) );
+
+	$images        = array();
+	$stored_images = isset( $stored['images'] ) && is_array( $stored['images'] ) ? $stored['images'] : array();
+	for ( $n = 0; $n < 4; $n++ ) {
+		$shot_id = isset( $stored_images[ $n ] ) ? absint( $stored_images[ $n ] ) : 0;
+		if ( $shot_id < 1 && $index >= 1 && isset( $fallbacks[ $index ]['images'][ $n ] ) ) {
+			$shot_id = sp_media_id_by_slug( $fallbacks[ $index ]['images'][ $n ] );
+		}
+		$images[] = (string) $shot_id;
+	}
+	$meta['images'] = $images;
+
+	return $meta;
+}
+
+/**
+ * Listing card image and title for one service.
+ *
+ * Prefers that service page's own fields, then the products page card, then the homepage.
+ *
+ * @return array{image:string,title:string}
+ */
+function sp_product_service_listing_card( int $index ): array {
+	$page_id = sp_product_service_page_id( $index );
+	if ( $page_id > 0 ) {
+		$stored = get_post_meta( $page_id, SP_PRODUCT_SERVICE_FIELDS_KEY, true );
+		if ( is_array( $stored ) && ( absint( $stored['image'] ?? 0 ) > 0 || '' !== trim( (string) ( $stored['title'] ?? '' ) ) ) ) {
+			$meta = sp_get_product_service_meta( $page_id );
+			return array(
+				'image' => (string) $meta['image'],
+				'title' => (string) $meta['title'],
+			);
+		}
+	}
+
+	$products = sp_get_products_meta();
+	$section  = isset( $products['sections'][ $index ] ) ? $products['sections'][ $index ] : array();
+	return array(
+		'image' => (string) ( $section['image'] ?? '0' ),
+		'title' => (string) ( $section['title'] ?? '' ),
+	);
+}
+
+/**
+ * Normalize one service field row for storage.
+ *
+ * @param array<string,mixed> $row Raw row.
+ * @return array<string,mixed>
+ */
+function sp_sanitize_product_service_fields( array $row ): array {
+	$out              = sp_product_service_field_defaults();
+	$out['image']     = (string) absint( $row['image'] ?? 0 );
+	$out['title']     = sanitize_textarea_field( (string) ( $row['title'] ?? '' ) );
+	$out['text']      = sanitize_textarea_field( (string) ( $row['text'] ?? '' ) );
+	$brand_ids        = array();
+	if ( ! empty( $row['brand_ids'] ) && is_array( $row['brand_ids'] ) ) {
+		foreach ( $row['brand_ids'] as $brand_id ) {
+			$brand_id = absint( $brand_id );
+			if ( $brand_id > 0 ) {
+				$brand_ids[] = $brand_id;
+			}
+		}
+	}
+	$out['brand_ids'] = array_values( array_unique( $brand_ids ) );
+	$images           = array();
+	$raw_images       = isset( $row['images'] ) && is_array( $row['images'] ) ? $row['images'] : array();
+	for ( $n = 0; $n < 4; $n++ ) {
+		$images[] = (string) absint( $raw_images[ $n ] ?? 0 );
+	}
+	$out['images'] = $images;
+	return $out;
+}
+
+/**
+ * Copy the current products-page service values onto each service page once.
+ */
+function sp_migrate_product_service_fields(): void {
+	if ( get_option( SP_PRODUCT_SERVICE_FIELDS_MIGRATED ) ) {
+		return;
+	}
+
+	$products = sp_get_products_meta();
+	$ready    = true;
+	foreach ( sp_product_section_anchors() as $index => $slug ) {
+		$page_id = sp_find_product_service_page( (int) $index );
+		if ( $page_id < 1 ) {
+			$ready = false;
+			continue;
+		}
+
+		$existing = get_post_meta( $page_id, SP_PRODUCT_SERVICE_FIELDS_KEY, true );
+		if ( ! is_array( $existing ) || ! $existing ) {
+			$section = isset( $products['sections'][ $index ] ) && is_array( $products['sections'][ $index ] ) ? $products['sections'][ $index ] : array();
+			update_post_meta( $page_id, SP_PRODUCT_SERVICE_FIELDS_KEY, sp_sanitize_product_service_fields( $section ) );
+		}
+
+		$page  = get_post( $page_id );
+		$text  = '';
+		$saved = get_post_meta( $page_id, SP_PRODUCT_SERVICE_FIELDS_KEY, true );
+		if ( is_array( $saved ) && isset( $saved['text'] ) ) {
+			$text = trim( (string) $saved['text'] );
+		}
+		if ( $page && '' === trim( (string) $page->post_content ) && '' !== $text ) {
+			wp_update_post(
+				array(
+					'ID'           => $page_id,
+					'post_content' => wp_kses_post( wpautop( $text ) ),
+				)
+			);
+		}
+	}
+
+	if ( $ready ) {
+		update_option( SP_PRODUCT_SERVICE_FIELDS_MIGRATED, '1', false );
+	}
 }
 
 function sp_products_image_url( $image_id ): string {
@@ -332,6 +520,8 @@ function sp_ensure_product_service_pages(): void {
 	if ( $created ) {
 		flush_rewrite_rules( false );
 	}
+
+	sp_migrate_product_service_fields();
 }
 add_action( 'init', 'sp_ensure_product_service_pages', 32 );
 
@@ -399,7 +589,28 @@ function sp_product_anchor_redirect_map(): array {
 	return $map;
 }
 
+function sp_admin_editing_page_id(): int {
+	if ( isset( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return absint( $_GET['post'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
+	if ( isset( $_POST['post_ID'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return absint( $_POST['post_ID'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
+	return 0;
+}
+
+function sp_admin_is_new_page(): bool {
+	return sp_admin_editing_page_id() < 1;
+}
+
 function sp_register_products_metabox(): void {
+	$post_id = sp_admin_editing_page_id();
+	if ( $post_id > 0 && ! sp_is_products_template( $post_id ) ) {
+		return;
+	}
+	if ( $post_id < 1 && ! sp_admin_is_new_page() ) {
+		return;
+	}
 	add_meta_box(
 		'sp-products',
 		__( 'Nội dung trang sản phẩm', 'sieu-phong' ),
@@ -416,7 +627,7 @@ function sp_render_products_metabox( WP_Post $post ): void {
 	$brands = function_exists( 'sp_published_brands' ) ? sp_published_brands() : array();
 	wp_nonce_field( 'sp_save_products', 'sp_products_nonce' );
 	echo '<div class="sp-home-meta">';
-	echo '<p>Các field này hiện khi trang dùng template <strong>Sản phẩm Siêu Phong</strong>. Trang Sản phẩm hiện 4 ảnh dịch vụ; mỗi ảnh mở trang chi tiết của dịch vụ đó. Nội dung từng dịch vụ vẫn chỉnh tại đây. Ảnh lấy từ Thư viện Media. Tiêu đề và mô tả để trống sẽ lấy từ mục Giải pháp trên trang chủ.</p>';
+	echo '<p>Các field này hiện khi trang dùng template <strong>Sản phẩm Siêu Phong</strong>. Trang Sản phẩm hiện 4 ảnh dịch vụ; mỗi ảnh mở trang chi tiết của dịch vụ đó. Ảnh và tiêu đề trên danh sách lấy từ field của từng trang dịch vụ khi đã lưu. Nội dung chi tiết từng dịch vụ chỉnh trên trang dịch vụ đó. Ảnh lấy từ Thư viện Media. Tiêu đề và mô tả để trống sẽ lấy từ mục Giải pháp trên trang chủ.</p>';
 
 	sp_home_admin_section(
 		'Đầu trang',
@@ -565,13 +776,20 @@ function sp_hide_products_editor(): void {
 		return;
 	}
 	$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( $post_id && ( sp_is_products_template( $post_id ) || sp_is_product_service_template( $post_id ) ) ) {
+	if ( $post_id && sp_is_products_template( $post_id ) ) {
 		remove_post_type_support( 'page', 'editor' );
 	}
 }
 add_action( 'add_meta_boxes', 'sp_hide_products_editor', 20 );
 
 function sp_register_product_service_metabox(): void {
+	$post_id = sp_admin_editing_page_id();
+	if ( $post_id > 0 && ! sp_is_product_service_template( $post_id ) ) {
+		return;
+	}
+	if ( $post_id < 1 && ! sp_admin_is_new_page() ) {
+		return;
+	}
 	add_meta_box(
 		'sp-product-service',
 		__( 'Nội dung dịch vụ', 'sieu-phong' ),
@@ -583,24 +801,109 @@ function sp_register_product_service_metabox(): void {
 }
 add_action( 'add_meta_boxes', 'sp_register_product_service_metabox' );
 
+function sp_product_service_field_name( string $key ): string {
+	$parts = preg_split( '/\[|\]/', $key, -1, PREG_SPLIT_NO_EMPTY );
+	$name  = 'sp_product_service';
+	if ( ! is_array( $parts ) ) {
+		return $name;
+	}
+	foreach ( $parts as $part ) {
+		$name .= '[' . $part . ']';
+	}
+	return $name;
+}
+
+function sp_product_service_admin_text( string $key, string $label, string $value ): void {
+	printf(
+		'<label class="sp-field"><span class="sp-label">%1$s</span><input type="text" class="large-text" name="%2$s" value="%3$s"></label>',
+		esc_html( $label ),
+		esc_attr( sp_product_service_field_name( $key ) ),
+		esc_attr( $value )
+	);
+}
+
+function sp_product_service_admin_area( string $key, string $label, string $value ): void {
+	printf(
+		'<label class="sp-field"><span class="sp-label">%1$s</span><textarea class="large-text" rows="3" name="%2$s">%3$s</textarea></label>',
+		esc_html( $label ),
+		esc_attr( sp_product_service_field_name( $key ) ),
+		esc_textarea( $value )
+	);
+}
+
+function sp_product_service_admin_image( string $key, string $label, string $image_id ): void {
+	$url = sp_products_image_url( $image_id );
+	?>
+	<div class="sp-field" data-sp-image-field>
+		<span class="sp-label"><?php echo esc_html( $label ); ?></span>
+		<input type="hidden" name="<?php echo esc_attr( sp_product_service_field_name( $key ) ); ?>" value="<?php echo esc_attr( (string) absint( $image_id ) ); ?>" data-sp-image-id>
+		<div class="sp-image-preview" data-sp-image-preview>
+			<?php if ( $url ) : ?>
+				<img src="<?php echo esc_url( $url ); ?>" alt="">
+			<?php endif; ?>
+		</div>
+		<button type="button" class="button" data-sp-image-pick><?php echo esc_html__( 'Chọn ảnh', 'sieu-phong' ); ?></button>
+		<button type="button" class="button-link" data-sp-image-clear><?php echo esc_html__( 'Ảnh mặc định', 'sieu-phong' ); ?></button>
+	</div>
+	<?php
+}
+
 function sp_render_product_service_metabox( WP_Post $post ): void {
-	$index = sp_product_service_index_from_page( (int) $post->ID );
-	$edit  = sp_products_page_id();
-	$link  = $edit > 0 ? get_edit_post_link( $edit, 'raw' ) : '';
+	$meta   = sp_get_product_service_meta( (int) $post->ID );
+	$brands = function_exists( 'sp_published_brands' ) ? sp_published_brands() : array();
+	wp_nonce_field( 'sp_save_product_service', 'sp_product_service_nonce' );
 	echo '<div class="sp-home-meta">';
-	if ( $index < 1 ) {
-		echo '<p>Trang này chưa gắn với một dịch vụ. Gán template <strong>Chi tiết dịch vụ Siêu Phong</strong> cho một trong bốn trang dịch vụ.</p>';
-	} else {
-		$meta  = sp_get_products_meta();
-		$title = sp_product_plain_title( (string) $meta['sections'][ $index ]['title'] );
-		echo '<p>Trang này hiện nội dung dịch vụ <strong>' . esc_html( $title ) . '</strong>: ảnh, tiêu đề, mô tả, thương hiệu, ảnh sản phẩm và nút tư vấn.</p>';
-		echo '<p>Nội dung được lấy từ các field trang Sản phẩm, nên phần đã nhập trước đó vẫn giữ nguyên.</p>';
-	}
-	if ( $link ) {
-		echo '<p><a class="button button-primary" href="' . esc_url( $link ) . '">Sửa nội dung trên trang Sản phẩm</a></p>';
-	}
+	echo '<p>Các field này chỉ dùng cho trang dịch vụ này. Ảnh, tiêu đề, mô tả ngắn, thương hiệu và ảnh sản phẩm lưu trên trang này. Phần nội dung WordPress bên dưới hiện dưới gallery ảnh sản phẩm.</p>';
+
+	sp_home_admin_section(
+		'Chi tiết dịch vụ',
+		function () use ( $meta, $brands ) {
+			sp_product_service_admin_image( 'image', 'Hình ảnh', (string) $meta['image'] );
+			sp_product_service_admin_area( 'title', 'Tiêu đề', (string) $meta['title'] );
+			sp_product_service_admin_area( 'text', 'Mô tả ngắn', (string) $meta['text'] );
+			echo '<div class="sp-field"><span class="sp-label">Thương hiệu</span><div class="sp-brand-picks">';
+			foreach ( $brands as $brand ) {
+				printf(
+					'<label><input type="checkbox" name="sp_product_service[brand_ids][]" value="%1$d" %2$s> %3$s</label>',
+					(int) $brand->ID,
+					checked( in_array( (int) $brand->ID, $meta['brand_ids'], true ), true, false ),
+					esc_html( get_the_title( $brand ) )
+				);
+			}
+			if ( ! $brands ) {
+				echo '<p>Chưa có thương hiệu.</p>';
+			}
+			echo '</div></div>';
+			for ( $n = 0; $n < 4; $n++ ) {
+				sp_product_service_admin_image( "images[{$n}]", 'Ảnh sản phẩm ' . ( $n + 1 ), (string) $meta['images'][ $n ] );
+			}
+		}
+	);
+
 	echo '</div>';
 }
+
+function sp_save_product_service_meta( int $post_id ): void {
+	if ( ! isset( $_POST['sp_product_service_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sp_product_service_nonce'] ) ), 'sp_save_product_service' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_page', $post_id ) ) {
+		return;
+	}
+	if ( ! sp_is_product_service_template( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['sp_product_service'] ) || ! is_array( $_POST['sp_product_service'] ) ) {
+		return;
+	}
+
+	$raw = wp_unslash( $_POST['sp_product_service'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	update_post_meta( $post_id, SP_PRODUCT_SERVICE_FIELDS_KEY, sp_sanitize_product_service_fields( is_array( $raw ) ? $raw : array() ) );
+}
+add_action( 'save_post_page', 'sp_save_product_service_meta' );
 
 function sp_product_service_admin_body_class( string $classes ): string {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;

@@ -36,12 +36,12 @@ $redirect = function_exists( 'sp_product_anchor_redirect_map' ) ? sp_product_anc
 			<div class="cards4">
 				<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
 					<?php
-					$section   = $meta['sections'][ $i ];
-					$image_url = sp_products_image_url( $section['image'] );
+					$card      = function_exists( 'sp_product_service_listing_card' ) ? sp_product_service_listing_card( $i ) : $meta['sections'][ $i ];
+					$image_url = sp_products_image_url( $card['image'] );
 					if ( '' === $image_url ) {
 						$image_url = sp_home_image( "sol_{$i}_image" );
 					}
-					$title = sp_product_plain_title( (string) $section['title'] );
+					$title = sp_product_plain_title( (string) $card['title'] );
 					$url   = sp_product_service_url( $i );
 					?>
 					<a class="sol-card-link" href="<?php echo esc_url( $url ); ?>">
