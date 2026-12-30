@@ -953,8 +953,8 @@
 }
 
 @media (max-width: 480px) {
-	.kjs-mobile .woocommerce div.product form.cart .kjs-buy-now,
-	.kjs-mobile .woocommerce div.product form.cart button.kjs-buy-now.button {
+	.kjs-mobile div.product form.cart .kjs-buy-now,
+	.kjs-mobile div.product form.cart button.kjs-buy-now.button {
 		flex: 1 0 100%;
 	}
 }
