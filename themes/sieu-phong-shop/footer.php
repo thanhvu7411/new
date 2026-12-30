@@ -134,7 +134,7 @@ $float_zalo  = sps_zalo_href();
 	<?php endif; ?>
 	<a class="sps-float-quote" href="#bao-gia" aria-label="Yêu cầu báo giá"><?php echo sps_icon( 'file-lines' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 	<?php if ( $float_zalo ) : ?>
-		<a class="sps-float-zalo" href="<?php echo esc_url( $float_zalo ); ?>" target="_blank" rel="noopener" aria-label="Zalo">Zalo</a>
+		<a class="sps-float-zalo" href="<?php echo esc_url( $float_zalo ); ?>" target="_blank" rel="noopener" aria-label="Zalo"><img src="<?php echo esc_url( SPS_THEME_URI . '/assets/images/zalo.svg' ); ?>" alt="" width="48" height="48"></a>
 	<?php endif; ?>
 </div>
 <?php wp_footer(); ?>

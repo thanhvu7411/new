@@ -847,7 +847,9 @@ body.sps-lightbox-open{overflow:hidden}
 .sps-float{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:10px}
 .sps-float a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0b9ddf;color:#fff;box-shadow:0 8px 20px rgba(7,90,134,.28);font-size:18px;font-weight:800}
 .sps-float a:hover,.sps-float a:focus-visible{background:#075a86}
-.sps-float-zalo{font-size:12px;letter-spacing:.02em}
+.sps-float a.sps-float-zalo{background:transparent;border-radius:22%;box-shadow:0 8px 20px rgba(0,104,255,.28);overflow:hidden}
+.sps-float-zalo img{width:100%;height:100%;display:block}
+.sps-float a.sps-float-zalo:hover,.sps-float a.sps-float-zalo:focus-visible{background:transparent}
 @media(max-width:680px){
  .sps-float{right:10px;gap:8px}
  .sps-float a{width:42px;height:42px;font-size:16px}
