@@ -31,14 +31,6 @@ $redirect = function_exists( 'sp_product_anchor_redirect_map' ) ? sp_product_anc
 		</div>
 	</section>
 
-	<nav class="product-jump" aria-label="Dịch vụ">
-		<div class="container product-jump-row">
-			<?php for ( $i = 1; $i <= 4; $i++ ) : ?>
-				<a href="<?php echo esc_url( sp_product_service_url( $i ) ); ?>"><?php echo esc_html( sp_product_plain_title( (string) $meta['sections'][ $i ]['title'] ) ); ?></a>
-			<?php endfor; ?>
-		</div>
-	</nav>
-
 	<section class="section products-services">
 		<div class="container">
 			<div class="cards4">
