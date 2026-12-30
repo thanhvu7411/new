@@ -218,7 +218,14 @@ function kjs_ajax_quick_buy_product(): void {
 	if ( ! $image_id && $parent instanceof WC_Product ) {
 		$image_id = $parent->get_image_id();
 	}
-	$image = $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) : wc_placeholder_img_src( 'woocommerce_thumbnail' );
+	// Intermediate sizes were never generated on this store, so thumbnail URLs 404.
+	$image = $image_id ? wp_get_attachment_image_url( $image_id, 'large' ) : '';
+	if ( ! $image && $image_id ) {
+		$image = wp_get_attachment_image_url( $image_id, 'full' );
+	}
+	if ( ! $image ) {
+		$image = wc_placeholder_img_src( 'woocommerce_thumbnail' );
+	}
 
 	$max = $product->get_max_purchase_quantity();
 	if ( $max < 1 ) {
@@ -229,7 +236,7 @@ function kjs_ajax_quick_buy_product(): void {
 		array(
 			'id'           => $parent instanceof WC_Product ? $parent->get_id() : $product->get_id(),
 			'variation_id' => $product->is_type( 'variation' ) ? $product->get_id() : 0,
-			'name'         => $product->get_name(),
+			'name'         => html_entity_decode( wp_specialchars_decode( $product->get_name(), ENT_QUOTES ), ENT_QUOTES, 'UTF-8' ),
 			'image'        => $image ? (string) $image : '',
 			'price_html'   => function_exists( 'kjs_get_product_price_html' ) ? kjs_get_product_price_html( $product, 'md' ) : $product->get_price_html(),
 			'price'        => (float) wc_get_price_to_display( $product ),
