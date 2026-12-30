@@ -455,6 +455,50 @@ function kjs_home_product_filter_terms_mobile_order( array $terms ): array {
 }
 
 /**
+ * Mobile featured products follow the same group order as the mobile tabs.
+ *
+ * @param WP_Query $query Homepage product query.
+ */
+function kjs_home_products_apply_mobile_order( WP_Query $query ): void {
+	if ( empty( $query->posts ) || ! is_array( $query->posts ) ) {
+		return;
+	}
+	$rank = array(
+		'tao-do-say-kho'  => 0,
+		'combo-suc-khoe'  => 1,
+		'hop-qua-cao-cap' => 2,
+	);
+	usort(
+		$query->posts,
+		static function ( $a, $b ) use ( $rank ): int {
+			$a_rank = 100;
+			$b_rank = 100;
+			foreach ( array( $a, $b ) as $index => $post ) {
+				$slugs = wp_get_post_terms( (int) $post->ID, 'product_cat', array( 'fields' => 'slugs' ) );
+				$best  = 100;
+				if ( is_array( $slugs ) ) {
+					foreach ( $slugs as $slug ) {
+						if ( isset( $rank[ $slug ] ) && $rank[ $slug ] < $best ) {
+							$best = $rank[ $slug ];
+						}
+					}
+				}
+				if ( 0 === $index ) {
+					$a_rank = $best;
+				} else {
+					$b_rank = $best;
+				}
+			}
+			if ( $a_rank === $b_rank ) {
+				return ( (int) $a->menu_order <=> (int) $b->menu_order ) ?: strcasecmp( (string) $a->post_title, (string) $b->post_title );
+			}
+			return $a_rank <=> $b_rank;
+		}
+	);
+	$query->rewind_posts();
+}
+
+/**
  * Normalize product ID lists from meta / form input.
  *
  * @param mixed $raw Raw IDs.

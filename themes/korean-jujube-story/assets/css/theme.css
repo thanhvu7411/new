@@ -688,15 +688,30 @@ html,body{overflow-x:hidden}
 	margin:0!important;
 	float:none!important;
 }
+.kjs-product-slider--mobile{
+	padding:0 1.7rem;
+}
 .kjs-product-slider--mobile .kjs-product-slider__track{
-	gap:1rem;
-	padding-bottom:0.5rem;
+	gap:0;
+	padding:0.15rem 0 0.35rem;
 }
 .kjs-product-slider--mobile .kjs-product-slider__track > li.product,
 .kjs-product-slider--mobile .kjs-product-slider__track > li.kjs-home-product{
-	flex-basis:min(82vw,17rem);
-	width:min(82vw,17rem);
+	flex:0 0 100%;
+	width:100%;
+	max-width:none;
+	scroll-snap-align:start;
 }
+.kjs-product-slider--mobile .kjs-product-slider__nav{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	top:38%;
+	width:2.15rem;
+	height:2.15rem;
+}
+.kjs-product-slider--mobile .kjs-product-slider__nav--prev{left:0}
+.kjs-product-slider--mobile .kjs-product-slider__nav--next{right:0}
 
 /* Mobile homepage — 4 compact product cards (no Quy cách / Đặc điểm) */
 .kjs-mobile .kjs-home-products-mobile-list > li.product,
